@@ -700,6 +700,229 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<h3>RAG vs Fine-tuning vs Prompt Engineering (2026 interview decision framework)</h3>
+<p><strong>Tutor's framing:</strong> Interviewers love this question because it shows you understand trade-offs across the stack. Memorize the table, then narrate one real scenario from your work.</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>When it wins</th>
+<th>Cost / Latency</th>
+<th>Freshness</th>
+<th>When it loses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompt engineering</strong></td>
+<td>Simple tasks, clear instructions, few examples</td>
+<td>Lowest</td>
+<td>Instant</td>
+<td>Ambiguous domain knowledge, long context needed</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>Company knowledge, changing facts, citations required</td>
+<td>Medium</td>
+<td>Real-time (if index fresh)</td>
+<td>Style/behavior change, very specific domain (needs 1000s of examples)</td>
+</tr>
+<tr>
+<td><strong>Fine-tuning (LoRA)</strong></td>
+<td>Consistent style, domain vocabulary, output format</td>
+<td>High (GPU)</td>
+<td>Static until retrained</td>
+<td>Rapidly changing knowledge, one-off tasks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb (say this in interviews):</strong>
+1. Start with <strong>prompt + RAG</strong> (cheapest, most flexible).
+2. Add <strong>few-shot examples</strong> or <strong>CoT</strong> if accuracy is still low.
+3. Only <strong>fine-tune</strong> when you have 500–5000 high-quality labeled examples <strong>and</strong> the task is repetitive (support tone, legal clause extraction, code style).
+4. Never fine-tune to "teach facts" — that's what RAG is for.</p>
+<p><strong>Portfolio tip:</strong> Show a golden-set eval where RAG alone beat a fine-tuned baseline, or where LoRA + RAG hybrid won on both quality and cost.</p>
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> RAG is the most common enterprise AI interview topic in 2026. Expect questions on chunking trade-offs, hybrid search, production failure modes, and RAG vs fine-tuning.</p>
+<p><strong>Q: What is RAG and why is it preferred over fine-tuning for adding company knowledge?</strong></p>
+<blockquote>
+<p>RAG retrieves relevant documents at query time and injects them into the prompt. Fine-tuning bakes knowledge into model weights. RAG is preferred because: (1) knowledge can be updated without retraining, (2) you can trace exactly what sources the answer came from (citations), (3) significantly cheaper — no GPU training needed, (4) works with any LLM. Fine-tuning is better for changing the model's behavior/style, not for adding factual knowledge.</p>
+</blockquote>
+<p><strong>Q: Walk me through how you would build a RAG system for a 10,000-page PDF library.</strong></p>
+<blockquote>
+<p>(1) <strong>Chunking</strong>: split each PDF by page/section with RecursiveCharacterTextSplitter (1000 tokens, 200 overlap). Add metadata: filename, page number, section. (2) <strong>Embedding</strong>: use text-embedding-3-small for cost, batch 100 chunks per API call. (3) <strong>Storage</strong>: use pgvector (already have Postgres) or Qdrant for hybrid search. (4) <strong>Retrieval</strong>: hybrid retriever (BM25 + dense), retrieve k=10, then cross-encoder rerank to top-3. (5) <strong>Prompting</strong>: instruct LLM to cite sources. (6) <strong>Evaluation</strong>: RAGAS metrics for faithfulness and relevancy. (7) <strong>Monitoring</strong>: log queries, retrieved docs, and user feedback for continuous improvement.</p>
+</blockquote>
+<p><strong>Q: What is the difference between dense and sparse retrieval? When would you use hybrid?</strong></p>
+<blockquote>
+<p>Dense (semantic) uses embeddings to find meaning-similar documents — good for "how do I fix a bug?" matching "debugging techniques". Sparse (BM25) uses keyword frequency — good for exact matches, SKU numbers, names. Hybrid combines both: use when queries mix natural language with exact terms (e.g., "invoice #INV-2024 refund request").</p>
+</blockquote>
+<p><strong>Q: How do you prevent hallucination in RAG?</strong></p>
+<blockquote>
+<p>(1) Strict grounding prompt: "Answer ONLY from the provided context. If uncertain, say 'I don't know'." (2) Corrective RAG: grade retrieved docs before generating — if none are relevant, don't answer. (3) Citations: require the model to cite specific sources, making hallucinations detectable. (4) RAGAS evaluation: measure faithfulness score — high faithfulness means claims are supported by context. (5) Temperature = 0: deterministic output is less likely to invent facts.</p>
+</blockquote>
+<p><strong>Q: What production issues have you seen with RAG and how did you fix them?</strong></p>
+<blockquote>
+<p>Common issues: irrelevant retrieval (fix chunking, hybrid search, reranking), stale indexes (incremental upsert on doc change, version metadata), latency (cache query embeddings, smaller context, batch indexing offline), and hallucination (grounding prompt, CRAG, citations, logging retrieved chunk IDs). Always maintain a golden eval set and monitor precision@k plus user feedback on low-confidence answers.</p>
+</blockquote>
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Design RAG for 10M documents — what breaks first?</strong></p>
+<blockquote>
+<p>Naive flat vector index (recall/latency), duplicate chunks across versions, stale metadata, and unbounded context. Fixes: hierarchical retrieval, hybrid search, reranking, index sharding, incremental ingest with content hashes, and confidence-gated generation.</p>
+</blockquote>
+<p><strong>Q: What is HyDE and when does it help?</strong></p>
+<blockquote>
+<p>Hypothetical Document Embeddings: LLM generates a fake answer, embed that for retrieval. Helps short/vague queries match document wording — adds latency and cost; A/B on your golden set before enabling.</p>
+</blockquote>
+<hr />
+<h3>RAG vs Fine-tuning vs Prompt Engineering (2026 interview decision framework)</h3>
+<p><strong>Tutor's framing:</strong> Interviewers love this question because it shows you understand trade-offs across the stack. Memorize the table, then narrate one real scenario from your work.</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>When it wins</th>
+<th>Cost / Latency</th>
+<th>Freshness</th>
+<th>When it loses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompt engineering</strong></td>
+<td>Simple tasks, clear instructions, few examples</td>
+<td>Lowest</td>
+<td>Instant</td>
+<td>Ambiguous domain knowledge, long context needed</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>Company knowledge, changing facts, citations required</td>
+<td>Medium</td>
+<td>Real-time (if index fresh)</td>
+<td>Style/behavior change, very specific domain (needs 1000s of examples)</td>
+</tr>
+<tr>
+<td><strong>Fine-tuning (LoRA)</strong></td>
+<td>Consistent style, domain vocabulary, output format</td>
+<td>High (GPU)</td>
+<td>Static until retrained</td>
+<td>Rapidly changing knowledge, one-off tasks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb (say this in interviews):</strong>
+1. Start with <strong>prompt + RAG</strong> (cheapest, most flexible).
+2. Add <strong>few-shot examples</strong> or <strong>CoT</strong> if accuracy is still low.
+3. Only <strong>fine-tune</strong> when you have 500–5000 high-quality labeled examples <strong>and</strong> the task is repetitive (support tone, legal clause extraction, code style).
+4. Never fine-tune to "teach facts" — that's what RAG is for.</p>
+<p><strong>Portfolio tip:</strong> Show a golden-set eval where RAG alone beat a fine-tuned baseline, or where LoRA + RAG hybrid won on both quality and cost.</p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>5.10 Advanced retrieval topics (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Production RAG teams layer these on top of the basics in §5.2–5.9.</p>
+<h3>Contextual retrieval (Anthropic-style)</h3>
+<p>Embed chunks <strong>with surrounding document context</strong> prepended — reduces "lost context" when chunks are small.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="nf">contextualize_chunk</span><span class="p">(</span><span class="n">doc_title</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">section</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">chunk</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">llm</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">str</span><span class="p">:</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Prepend</span><span class="w"> </span><span class="n">generated</span><span class="w"> </span><span class="n">context</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="n">embedding</span>
+<span class="w">    </span><span class="n">context</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;Document: {doc_title}</span>
+<span class="s">Section: {section}</span>
+<span class="s">Chunk: {chunk}</span>
+<span class="s">&quot;</span>
+<span class="w">                         </span><span class="s">&quot;Write 1-2 sentences situating this chunk in the document.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="s">&quot;{context.content}</span>
+
+<span class="s">{chunk}&quot;</span>
+</code></pre></div>
+
+<h3>GraphRAG (when to use)</h3>
+<p>Use when answers require <strong>relationships across many documents</strong> (org charts, supply chains, legal citations). Pipeline: extract entities → build knowledge graph → community summaries → retrieve subgraph + text chunks. Tools: Microsoft GraphRAG, Neo4j + LLM extraction. Overkill for simple FAQ RAG.</p>
+<h3>Embedding index versioning</h3>
+<p>Never mix embedding models in one index. On model change: (1) version index name (<code>docs_v2_3small</code>), (2) dual-write during migration, (3) A/B retrieval quality, (4) cutover and delete old index.</p>
+<p><strong>Next:</strong> <a href="06_ml_deep_learning.html">Chapter 6 — ML &amp; Deep Learning: PyTorch &amp; GenAI Fine-Tuning →</a></p>
+<hr />
+<h3>RAG vs Fine-tuning vs Prompt Engineering (2026 interview decision framework)</h3>
+<p><strong>Tutor's framing:</strong> Interviewers love this question because it shows you understand trade-offs across the stack. Memorize the table, then narrate one real scenario from your work.</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>When it wins</th>
+<th>Cost / Latency</th>
+<th>Freshness</th>
+<th>When it loses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompt engineering</strong></td>
+<td>Simple tasks, clear instructions, few examples</td>
+<td>Lowest</td>
+<td>Instant</td>
+<td>Ambiguous domain knowledge, long context needed</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>Company knowledge, changing facts, citations required</td>
+<td>Medium</td>
+<td>Real-time (if index fresh)</td>
+<td>Style/behavior change, very specific domain (needs 1000s of examples)</td>
+</tr>
+<tr>
+<td><strong>Fine-tuning (LoRA)</strong></td>
+<td>Consistent style, domain vocabulary, output format</td>
+<td>High (GPU)</td>
+<td>Static until retrained</td>
+<td>Rapidly changing knowledge, one-off tasks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb (say this in interviews):</strong>
+1. Start with <strong>prompt + RAG</strong> (cheapest, most flexible).
+2. Add <strong>few-shot examples</strong> or <strong>CoT</strong> if accuracy is still low.
+3. Only <strong>fine-tune</strong> when you have 500–5000 high-quality labeled examples <strong>and</strong> the task is repetitive (support tone, legal clause extraction, code style).
+4. Never fine-tune to "teach facts" — that's what RAG is for.</p>
+<p><strong>Portfolio tip:</strong> Show a golden-set eval where RAG alone beat a fine-tuned baseline, or where LoRA + RAG hybrid won on both quality and cost.</p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>5.10 Advanced retrieval topics (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Production RAG teams layer these on top of the basics in §5.2–5.9.</p>
+<h3>Contextual retrieval (Anthropic-style)</h3>
+<p>Embed chunks <strong>with surrounding document context</strong> prepended — reduces "lost context" when chunks are small.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="nf">contextualize_chunk</span><span class="p">(</span><span class="n">doc_title</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">section</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">chunk</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">llm</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">str</span><span class="p">:</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Prepend</span><span class="w"> </span><span class="n">generated</span><span class="w"> </span><span class="n">context</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="n">embedding</span>
+<span class="w">    </span><span class="n">context</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;Document: {doc_title}\nSection: {section}\nChunk: {chunk}\n&quot;</span>
+<span class="w">                         </span><span class="s">&quot;Write 1-2 sentences situating this chunk in the document.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="s">&quot;{context.content}\n\n{chunk}&quot;</span>
+</code></pre></div>
+
+<h3>GraphRAG (when to use)</h3>
+<p>Use when answers require <strong>relationships across many documents</strong> (org charts, supply chains, legal citations). Pipeline: extract entities → build knowledge graph → community summaries → retrieve subgraph + text chunks. Tools: Microsoft GraphRAG, Neo4j + LLM extraction. Overkill for simple FAQ RAG.</p>
+<h3>Embedding index versioning</h3>
+<p>Never mix embedding models in one index. On model change: (1) version index name (<code>docs_v2_3small</code>), (2) dual-write during migration, (3) A/B retrieval quality, (4) cutover and delete old index.</p>
+<p><strong>Next:</strong> <a href="06_ml_deep_learning.html">Chapter 6 — ML &amp; Deep Learning: PyTorch &amp; GenAI Fine-Tuning →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>5.10 Advanced retrieval topics (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Production RAG teams layer these on top of the basics in §5.2–5.9.</p>
+<h3>Contextual retrieval (Anthropic-style)</h3>
+<p>Embed chunks <strong>with surrounding document context</strong> prepended — reduces "lost context" when chunks are small.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="nf">contextualize_chunk</span><span class="p">(</span><span class="n">doc_title</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">section</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">chunk</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">llm</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">str</span><span class="p">:</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Prepend</span><span class="w"> </span><span class="n">generated</span><span class="w"> </span><span class="n">context</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="n">embedding</span>
+<span class="w">    </span><span class="n">context</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;Document: {doc_title}\nSection: {section}\nChunk: {chunk}\n&quot;</span>
+<span class="w">                         </span><span class="s">&quot;Write 1-2 sentences situating this chunk in the document.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="s">&quot;{context.content}\n\n{chunk}&quot;</span>
+</code></pre></div>
+
+<h3>GraphRAG (when to use)</h3>
+<p>Use when answers require <strong>relationships across many documents</strong> (org charts, supply chains, legal citations). Pipeline: extract entities → build knowledge graph → community summaries → retrieve subgraph + text chunks. Tools: Microsoft GraphRAG, Neo4j + LLM extraction. Overkill for simple FAQ RAG.</p>
+<h3>Embedding index versioning</h3>
+<p>Never mix embedding models in one index. On model change: (1) version index name (<code>docs_v2_3small</code>), (2) dual-write during migration, (3) A/B retrieval quality, (4) cutover and delete old index.</p>
+<hr />
 <p><strong>Next:</strong> <a href="06_ml_deep_learning.html">Chapter 6 — ML &amp; Deep Learning →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

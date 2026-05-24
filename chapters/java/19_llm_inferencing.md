@@ -249,4 +249,209 @@ spec:
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Self-hosting questions test PagedAttention, batching, and cost/latency trade-offs — common in senior system design.
+
+**Q: What is PagedAttention and why does vLLM use it?**
+> KV cache memory is fragmented across requests like OS virtual memory. PagedAttention stores KV blocks in non-contiguous pages, reducing waste and allowing more concurrent requests on the same GPU — higher throughput vs naive HF serving.
+
+**Q: Explain continuous batching vs static batching.**
+> **Static:** wait until batch full, process, wait again — GPU idle between batches. **Continuous:** new requests join mid-batch as others finish — keeps GPU utilized. Critical for variable-length chat workloads.
+
+**Q: When does self-hosted inference beat API pricing?**
+> High stable volume (millions tokens/day), data can't leave VPC, or need custom LoRA adapters at scale. Break-even depends on GPU cost, utilization, and ops headcount — always run total cost of ownership vs API quote.
+
+**Q: What metrics do you benchmark on an inference server?**
+> Tokens/sec (throughput), time-to-first-token (TTFT), p95 latency under concurrent load, GPU memory utilization, and cost per 1M tokens. Compare at target concurrency (e.g., 50 simultaneous chats).
+
+---
+
+<!-- gap-section-2026 -->
+
+## 19.7 Inference server landscape (2026 supplement)
+
+**Tutor's framing:** vLLM is the default but not the only option.
+
+| Server | Strength |
+|--------|----------|
+| **vLLM** | Highest throughput, PagedAttention, OpenAI-compatible |
+| **TGI (Hugging Face)** | Tight HF model integration, production-ready on AWS/GCP |
+| **SGLang** | Strong multi-modal and structured generation throughput |
+
+**Speculative decoding:** Draft model proposes tokens; target model verifies — ~1.5–2× speedup with compatible model pairs.
+
+**Multi-LoRA serving:** vLLM can serve multiple LoRA adapters on one base model — route by `model` name in request header.
+
+---
+
+## 19.8 Quantization & load testing (2026 supplement)
+
+**Tutor's framing:** Senior interviews ask for numbers — VRAM, quality trade-off, and break-even vs API.
+
+### Quantization trade-off matrix
+
+| Format | VRAM (8B model) | Quality vs FP16 | When to use |
+|--------|-----------------|-----------------|-------------|
+| **FP16** | ~16 GB | Baseline | Max quality, plenty of VRAM |
+| **AWQ / GPTQ (4-bit)** | ~5–6 GB | ~1–2% eval drop | Production default on single GPU |
+| **INT8** | ~8 GB | Minimal drop | Middle ground if 4-bit too lossy |
+
+```bash
+# AWQ — common production choice
+vllm serve meta-llama/Llama-3.1-8B-Instruct --quantization awq --gpu-memory-utilization 0.9
+```
+
+### Break-even vs API (rough TCO)
+
+```java
+# Monthly cost comparison — adjust for your region and utilization
+API_COST_PER_1M_TOKENS = 0.60   # e.g. gpt-4o-mini blended in/out
+MONTHLY_TOKENS = 500_000_000    # 500M tokens/month
+
+api_monthly = (MONTHLY_TOKENS / 1_000_000) * API_COST_PER_1M_TOKENS  # ~$300
+
+GPU_HOUR = 2.50                 # e.g. A10G on-demand
+GPU_UTILIZATION = 0.65          # realistic avg — not 100%
+TOKENS_PER_GPU_HOUR = 2_000_000 # measure with your benchmark below
+gpu_hours_needed = MONTHLY_TOKENS / TOKENS_PER_GPU_HOUR
+gpu_monthly = gpu_hours_needed * GPU_HOUR / GPU_UTILIZATION  # ~$480 + ops
+
+print(f"API: ${api_monthly:,.0f}/mo | Self-host: ${gpu_monthly:,.0f}/mo + engineer time")
+# Self-host wins at higher volume, VPC-only data, or multi-LoRA — not always at 500M
+
+```
+
+### Concurrent load test (locust)
+
+```java
+# locustfile.py — run: locust -f locustfile.py --host http://localhost:8000
+from locust import HttpUser, task, between
+
+class ChatUser(HttpUser):
+    wait_time = between(1, 3)
+
+    @task
+    def chat(self):
+        self.client.post(
+            "/v1/chat/completions",
+            json={
+                "model": "meta-llama/Llama-3.1-8B-Instruct",
+                "messages": [{"role": "user", "content": "Summarize RAG in 2 sentences."}],
+                "max_tokens": 100,
+            },
+            headers={"Authorization": "Bearer not-needed"},
+        )
+# Watch: p95 latency, error rate, GPU util — target concurrency = expected peak users
+
+```
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: FP16 vs AWQ — how do you decide?**
+> Run your golden eval set on both; if faithfulness drops <2%, use AWQ for 3× VRAM savings. If domain is legal/medical, test on domain-specific golden set — generic benchmarks lie.
+
+**Q: What concurrency breaks vLLM first?**
+> KV cache exhaustion (OOM) or queue latency spike — scale replicas before single-GPU max batch. Monitor TTFT p95, not just average TPS.
+
+**Next:** [Chapter 20 — Google ADK, A2A, AutoGen & OpenAI APIs →](20_adk_autogen_openai.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 19.7 Inference server landscape (2026 supplement)
+
+**Tutor's framing:** vLLM is the default but not the only option.
+
+| Server | Strength |
+|--------|----------|
+| **vLLM** | Highest throughput, PagedAttention, OpenAI-compatible |
+| **TGI (Hugging Face)** | Tight HF model integration, production-ready on AWS/GCP |
+| **SGLang** | Strong multi-modal and structured generation throughput |
+
+**Speculative decoding:** Draft model proposes tokens; target model verifies — ~1.5–2× speedup with compatible model pairs.
+
+**Multi-LoRA serving:** vLLM can serve multiple LoRA adapters on one base model — route by `model` name in request header.
+
+---
+
+## 19.8 Quantization & load testing (2026 supplement)
+
+**Tutor's framing:** Senior interviews ask for numbers — VRAM, quality trade-off, and break-even vs API.
+
+### Quantization trade-off matrix
+
+| Format | VRAM (8B model) | Quality vs FP16 | When to use |
+|--------|-----------------|-----------------|-------------|
+| **FP16** | ~16 GB | Baseline | Max quality, plenty of VRAM |
+| **AWQ / GPTQ (4-bit)** | ~5–6 GB | ~1–2% eval drop | Production default on single GPU |
+| **INT8** | ~8 GB | Minimal drop | Middle ground if 4-bit too lossy |
+
+```bash
+# AWQ — common production choice
+vllm serve meta-llama/Llama-3.1-8B-Instruct --quantization awq --gpu-memory-utilization 0.9
+```
+
+### Break-even vs API (rough TCO)
+
+```java
+# Monthly cost comparison — adjust for your region and utilization
+API_COST_PER_1M_TOKENS = 0.60   # e.g. gpt-4o-mini blended in/out
+MONTHLY_TOKENS = 500_000_000    # 500M tokens/month
+
+api_monthly = (MONTHLY_TOKENS / 1_000_000) * API_COST_PER_1M_TOKENS  # ~$300
+
+GPU_HOUR = 2.50                 # e.g. A10G on-demand
+GPU_UTILIZATION = 0.65          # realistic avg — not 100%
+TOKENS_PER_GPU_HOUR = 2_000_000 # measure with your benchmark below
+gpu_hours_needed = MONTHLY_TOKENS / TOKENS_PER_GPU_HOUR
+gpu_monthly = gpu_hours_needed * GPU_HOUR / GPU_UTILIZATION  # ~$480 + ops
+
+print(f"API: ${api_monthly:,.0f}/mo | Self-host: ${gpu_monthly:,.0f}/mo + engineer time")
+# Self-host wins at higher volume, VPC-only data, or multi-LoRA — not always at 500M
+
+```
+
+### Concurrent load test (locust)
+
+```java
+# locustfile.py — run: locust -f locustfile.py --host http://localhost:8000
+from locust import HttpUser, task, between
+
+class ChatUser(HttpUser):
+    wait_time = between(1, 3)
+
+    @task
+    def chat(self):
+        self.client.post(
+            "/v1/chat/completions",
+            json={
+                "model": "meta-llama/Llama-3.1-8B-Instruct",
+                "messages": [{"role": "user", "content": "Summarize RAG in 2 sentences."}],
+                "max_tokens": 100,
+            },
+            headers={"Authorization": "Bearer not-needed"},
+        )
+# Watch: p95 latency, error rate, GPU util — target concurrency = expected peak users
+
+```
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: FP16 vs AWQ — how do you decide?**
+> Run your golden eval set on both; if faithfulness drops <2%, use AWQ for 3× VRAM savings. If domain is legal/medical, test on domain-specific golden set — generic benchmarks lie.
+
+**Q: What concurrency breaks vLLM first?**
+> KV cache exhaustion (OOM) or queue latency spike — scale replicas before single-GPU max batch. Monitor TTFT p95, not just average TPS.
+
+**Next:** [Chapter 20 — Google ADK, A2A, AutoGen & OpenAI APIs →](20_adk_autogen_openai.md)
+
+---
+
+
 **Next:** [Chapter 20 — Google ADK, A2A, AutoGen & OpenAI APIs →](20_adk_autogen_openai.md)

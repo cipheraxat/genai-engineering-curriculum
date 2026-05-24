@@ -549,6 +549,87 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </tbody>
 </table>
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Know when managed cloud RAG beats DIY LangChain4j — and IAM/VPC patterns for enterprise.</p>
+<p><strong>Q: Compare DIY RAG vs AWS Bedrock Knowledge Bases (or Azure/GCP equivalent).</strong></p>
+<blockquote>
+<p><strong>DIY:</strong> full control (hybrid search, custom rerankers, MCP tools) — more engineering. <strong>Managed:</strong> faster compliance path, built-in ingestion, less retrieval tuning — less flexibility. Choose managed for standard doc Q&A; DIY when proprietary tools, custom eval, or multi-tenant isolation rules dominate.</p>
+</blockquote>
+<p><strong>Q: How do you keep LLM traffic inside a corporate VPC?</strong></p>
+<blockquote>
+<p>Private endpoints (AWS PrivateLink, GCP Private Service Connect), VPC-SC perimeter, no public internet for embedding/inference calls. Document data residency (EU region for EU customers) in architecture review.</p>
+</blockquote>
+<p><strong>Q: When would you use Azure OpenAI vs direct OpenAI API?</strong></p>
+<blockquote>
+<p>Azure OpenAI when enterprise needs Microsoft contract, private networking, and regional deployment on Microsoft's footprint. Direct API for fastest model access and simpler dev. Same SDK patterns with different <code>base_url</code>.</p>
+</blockquote>
+<p><strong>Q: Name the three major cloud AI stacks and one strength each.</strong></p>
+<blockquote>
+<p><strong>AWS:</strong> Bedrock + SageMaker ecosystem. <strong>GCP:</strong> Vertex AI + Gemini integration. <strong>Azure:</strong> OpenAI on Azure + Azure AI Search for hybrid retrieval. AI engineers should map company cloud to managed services in interviews.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>18.5 Managed RAG &amp; current SDKs (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Cloud vendors bundle retrieval — know when managed RAG beats DIY LangChain4j.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Managed RAG product</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AWS Bedrock</strong></td>
+<td>Knowledge Bases for Amazon Bedrock</td>
+</tr>
+<tr>
+<td><strong>GCP Vertex AI</strong></td>
+<td>Vertex AI Search (formerly Enterprise Search)</td>
+</tr>
+<tr>
+<td><strong>Azure</strong></td>
+<td>Azure AI Search + Azure OpenAI on your data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SDK refresh:</strong> Google recommends <code>google-genai</code> over legacy <code>vertexai.generative_models</code> for new projects. Always verify model IDs in provider console — e.g. <code>claude-sonnet-4-20250514</code>, <code>gemini-2.5-flash</code> (IDs change frequently).</p>
+<p><strong>Enterprise IAM:</strong> Use VPC-SC / private endpoints so document embeddings and queries never traverse public internet.</p>
+<p><strong>Next:</strong> <a href="19_llm_inferencing.html">Chapter 19 — LLM Inferencing (vLLM) →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>18.5 Managed RAG &amp; current SDKs (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Cloud vendors bundle retrieval — know when managed RAG beats DIY LangChain4j.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Managed RAG product</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AWS Bedrock</strong></td>
+<td>Knowledge Bases for Amazon Bedrock</td>
+</tr>
+<tr>
+<td><strong>GCP Vertex AI</strong></td>
+<td>Vertex AI Search (formerly Enterprise Search)</td>
+</tr>
+<tr>
+<td><strong>Azure</strong></td>
+<td>Azure AI Search + Azure OpenAI on your data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SDK refresh:</strong> Google recommends <code>google-genai</code> over legacy <code>vertexai.generative_models</code> for new projects. Always verify model IDs in provider console — e.g. <code>claude-sonnet-4-20250514</code>, <code>gemini-2.5-flash</code> (IDs change frequently).</p>
+<p><strong>Enterprise IAM:</strong> Use VPC-SC / private endpoints so document embeddings and queries never traverse public internet.</p>
+<p><strong>Next:</strong> <a href="19_llm_inferencing.html">Chapter 19 — LLM Inferencing (vLLM) →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="19_llm_inferencing.html">Chapter 19 — LLM Inferencing (vLLM) →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

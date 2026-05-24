@@ -46,7 +46,7 @@
 ### Infrastructure & DevOps
 13. Containers & Microservices — [Python](python/13_containers_microservices.md) · [Java](java/13_containers_microservices.md)
 14. Infrastructure-as-Code — [Python](python/14_infrastructure_as_code.md) · [Java](java/14_infrastructure_as_code.md)
-15. REST Web APIs — [Python](python/15_rest_web_apis.md) · [Java](java/15_rest_soap_apis.md)
+15. REST Web APIs — [Python](python/15_rest_web_apis.md) · [Java](java/15_rest_web_apis.md)
 16. CI/CD Pipelines — [Python](python/16_cicd_pipelines.md) · [Java](java/16_cicd_pipelines.md)
 17. Observability & Monitoring — [Python](python/17_observability.md) · [Java](java/17_observability.md)
 

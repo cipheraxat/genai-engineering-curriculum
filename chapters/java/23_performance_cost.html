@@ -637,6 +637,294 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<h2>23.5 Worked cost model &amp; latency budget (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Senior interviews want numbers, not slogans. Use this template in system design rounds.</p>
+<h3>Monthly cost estimate (1M RAG requests)</h3>
+<p>Assume per request: 2,000 input tokens (system + 5 chunks), 400 output tokens, <code>gpt-4o-mini</code> pricing ~$0.15/1M input and ~$0.60/1M output (verify current provider pricing).</p>
+<div class="codehilite"><pre><span></span><code><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1_000_000</span>
+<span class="n">INPUT_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2_000</span>
+<span class="n">OUTPUT_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">400</span>
+<span class="n">PRICE_INPUT_PER_1M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.15</span>
+<span class="n">PRICE_OUTPUT_PER_1M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.60</span>
+
+<span class="n">llm_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">(</span><span class="n">INPUT_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PRICE_INPUT_PER_1M</span>
+<span class="w">    </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">OUTPUT_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PRICE_OUTPUT_PER_1M</span>
+<span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="err">≈</span><span class="w"> </span><span class="n">$300</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">$240</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">$540</span><span class="o">/</span><span class="n">mo</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">only</span>
+
+<span class="n">embedding_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">500</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.02</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="n">embed</span><span class="w"> </span><span class="n">only</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Add</span><span class="w"> </span><span class="n">reranker</span><span class="w"> </span><span class="n">API</span><span class="p">,</span><span class="w"> </span><span class="n">vector</span><span class="w"> </span><span class="n">DB</span><span class="w"> </span><span class="n">hosting</span><span class="p">,</span><span class="w"> </span><span class="n">GPU</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">self</span><span class="o">-</span><span class="n">hosted</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">often</span><span class="w"> </span><span class="mi">2</span><span class="err">–</span><span class="mi">3</span><span class="err">×</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="n">item</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;LLM API (mini): ${llm_monthly:,.0f}/mo&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Cost levers to narrate in interviews:</strong> model routing (−40–60% on easy queries), prompt caching on static prefix (−30–50% on repeated system+RAG context), semantic cache on FAQs (−20–40% hit rate dependent), batch API for offline jobs (−50%), smaller embedding model for query-only paths.</p>
+<h3>End-to-end latency budget (p95 target: 8s)</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Typical p95</th>
+<th>Optimization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query embedding</td>
+<td>30–80 ms</td>
+<td>Cache embedding by query hash</td>
+</tr>
+<tr>
+<td>Hybrid retrieve k=20</td>
+<td>80–150 ms</td>
+<td>HNSW tuning, shard by tenant</td>
+</tr>
+<tr>
+<td>Cross-encoder rerank</td>
+<td>150–300 ms</td>
+<td>Rerank top-20 → top-5 only</td>
+</tr>
+<tr>
+<td>LLM TTFT</td>
+<td>200–500 ms</td>
+<td>Smaller model route, vLLM batching</td>
+</tr>
+<tr>
+<td>Token generation (400 tok)</td>
+<td>2–4 s</td>
+<td>Streaming (perceived latency ↓)</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>~3–5 s</strong></td>
+<td>Parallel embed + classify where possible</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Interview</span><span class="w"> </span><span class="n">must</span><span class="o">-</span><span class="n">say</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;I&#39;d trace each span in Langfuse/Datadog before optimizing generation.&quot;</span>
+<span class="n">LATENCY_BUDGET_MS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;embed_query&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;retrieve&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;rerank&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;llm_ttft&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;generation&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3000</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">LATENCY_BUDGET_MS</span><span class="p">.</span><span class="na">values</span><span class="p">())</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8000</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Fits 8s p95 with network margin&quot;</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Walk through cutting a $50k/month AI bill by half without killing quality.</strong></p>
+<blockquote>
+<p>(1) Measure: cost per tenant/feature/model in traces. (2) Route 60% of traffic to mini tier with golden-set regression check. (3) Prompt-cache static system+RAG prefix. (4) Semantic cache top FAQs with TTL + index version invalidation. (5) Right-size retrieval k and reranker. (6) Batch nightly jobs off real-time path.</p>
+</blockquote>
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Cost/latency optimization is a daily senior task — prompt caching, routing, and caching layers.</p>
+<p><strong>Q: How does prompt caching reduce LLM cost?</strong></p>
+<blockquote>
+<p>Providers cache identical prefix tokens (system prompt + static RAG context). Structure prompts: static content first, variable user query last. Changing prefix invalidates cache — keep retrieved docs stable across turns when possible.</p>
+</blockquote>
+<p><strong>Q: Compare semantic cache vs exact cache for RAG.</strong></p>
+<blockquote>
+<p><strong>Exact:</strong> hash query string — cheap, misses paraphrases. <strong>Semantic:</strong> embed query, match similar past Q&amp;A — higher hit rate, risk of stale/wrong answer if index updated. Use TTL + invalidate on index version bump.</p>
+</blockquote>
+<p><strong>Q: How do you decompose end-to-end RAG latency?</strong></p>
+<blockquote>
+<p>Embed query → vector search → rerank → LLM TTFT → token generation. Profile each span in traces. Typical wins: cache embeddings, reduce k before rerank, smaller/faster reranker, route easy queries to smaller model.</p>
+</blockquote>
+<p><strong>Q: When do you route requests to a smaller model?</strong></p>
+<blockquote>
+<p>Classifier or heuristic routes FAQs to haiku/mini tier; complex reasoning to flagship. Measure quality regression on golden set per route. Cascade: try cheap model, escalate if confidence low.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>23.4 Provider cost levers (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Beyond semantic caching — use vendor features designed for cost.</p>
+<p><strong>Prompt caching (OpenAI/Anthropic):</strong> Repeated system prompts and RAG context prefixes cache at ~50–90% discount — structure prompts with static prefix first, variable user query last.</p>
+<p><strong>Batch API:</strong> Non-real-time workloads (nightly summarization, bulk embedding) use batch endpoints at ~50% lower cost with 24h SLA.</p>
+<p><strong>KV-cache aware context:</strong> Keep system prompt + retrieved docs stable across turns — changing prefix invalidates cache and increases cost.</p>
+<hr />
+<h2>23.5 Worked cost model &amp; latency budget (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Senior interviews want numbers, not slogans. Use this template in system design rounds.</p>
+<h3>Monthly cost estimate (1M RAG requests)</h3>
+<p>Assume per request: 2,000 input tokens (system + 5 chunks), 400 output tokens, <code>gpt-4o-mini</code> pricing ~$0.15/1M input and ~$0.60/1M output (verify current provider pricing).</p>
+<div class="codehilite"><pre><span></span><code><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1_000_000</span>
+<span class="n">INPUT_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2_000</span>
+<span class="n">OUTPUT_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">400</span>
+<span class="n">PRICE_INPUT_PER_1M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.15</span>
+<span class="n">PRICE_OUTPUT_PER_1M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.60</span>
+
+<span class="n">llm_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">(</span><span class="n">INPUT_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PRICE_INPUT_PER_1M</span>
+<span class="w">    </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">OUTPUT_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PRICE_OUTPUT_PER_1M</span>
+<span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="err">≈</span><span class="w"> </span><span class="n">$300</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">$240</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">$540</span><span class="o">/</span><span class="n">mo</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">only</span>
+
+<span class="n">embedding_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">500</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.02</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="n">embed</span><span class="w"> </span><span class="n">only</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Add</span><span class="w"> </span><span class="n">reranker</span><span class="w"> </span><span class="n">API</span><span class="p">,</span><span class="w"> </span><span class="n">vector</span><span class="w"> </span><span class="n">DB</span><span class="w"> </span><span class="n">hosting</span><span class="p">,</span><span class="w"> </span><span class="n">GPU</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">self</span><span class="o">-</span><span class="n">hosted</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">often</span><span class="w"> </span><span class="mi">2</span><span class="err">–</span><span class="mi">3</span><span class="err">×</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="n">item</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;LLM API (mini): ${llm_monthly:,.0f}/mo&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Cost levers to narrate in interviews:</strong> model routing (−40–60% on easy queries), prompt caching on static prefix (−30–50% on repeated system+RAG context), semantic cache on FAQs (−20–40% hit rate dependent), batch API for offline jobs (−50%), smaller embedding model for query-only paths.</p>
+<h3>End-to-end latency budget (p95 target: 8s)</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Typical p95</th>
+<th>Optimization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query embedding</td>
+<td>30–80 ms</td>
+<td>Cache embedding by query hash</td>
+</tr>
+<tr>
+<td>Hybrid retrieve k=20</td>
+<td>80–150 ms</td>
+<td>HNSW tuning, shard by tenant</td>
+</tr>
+<tr>
+<td>Cross-encoder rerank</td>
+<td>150–300 ms</td>
+<td>Rerank top-20 → top-5 only</td>
+</tr>
+<tr>
+<td>LLM TTFT</td>
+<td>200–500 ms</td>
+<td>Smaller model route, vLLM batching</td>
+</tr>
+<tr>
+<td>Token generation (400 tok)</td>
+<td>2–4 s</td>
+<td>Streaming (perceived latency ↓)</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>~3–5 s</strong></td>
+<td>Parallel embed + classify where possible</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Interview</span><span class="w"> </span><span class="n">must</span><span class="o">-</span><span class="n">say</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;I&#39;d trace each span in Langfuse/Datadog before optimizing generation.&quot;</span>
+<span class="n">LATENCY_BUDGET_MS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;embed_query&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;retrieve&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;rerank&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;llm_ttft&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;generation&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3000</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">LATENCY_BUDGET_MS</span><span class="p">.</span><span class="na">values</span><span class="p">())</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8000</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Fits 8s p95 with network margin&quot;</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Walk through cutting a $50k/month AI bill by half without killing quality.</strong></p>
+<blockquote>
+<p>(1) Measure: cost per tenant/feature/model in traces. (2) Route 60% of traffic to mini tier with golden-set regression check. (3) Prompt-cache static system+RAG prefix. (4) Semantic cache top FAQs with TTL + index version invalidation. (5) Right-size retrieval k and reranker. (6) Batch nightly jobs off real-time path.</p>
+</blockquote>
+<p><strong>Next:</strong> <a href="24_mlops.html">Chapter 24 — MLOps for LLM Applications →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>23.4 Provider cost levers (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Beyond semantic caching — use vendor features designed for cost.</p>
+<p><strong>Prompt caching (OpenAI/Anthropic):</strong> Repeated system prompts and RAG context prefixes cache at ~50–90% discount — structure prompts with static prefix first, variable user query last.</p>
+<p><strong>Batch API:</strong> Non-real-time workloads (nightly summarization, bulk embedding) use batch endpoints at ~50% lower cost with 24h SLA.</p>
+<p><strong>KV-cache aware context:</strong> Keep system prompt + retrieved docs stable across turns — changing prefix invalidates cache and increases cost.</p>
+<hr />
+<h2>23.5 Worked cost model &amp; latency budget (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Senior interviews want numbers, not slogans. Use this template in system design rounds.</p>
+<h3>Monthly cost estimate (1M RAG requests)</h3>
+<p>Assume per request: 2,000 input tokens (system + 5 chunks), 400 output tokens, <code>gpt-4o-mini</code> pricing ~$0.15/1M input and ~$0.60/1M output (verify current provider pricing).</p>
+<div class="codehilite"><pre><span></span><code><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1_000_000</span>
+<span class="n">INPUT_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2_000</span>
+<span class="n">OUTPUT_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">400</span>
+<span class="n">PRICE_INPUT_PER_1M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.15</span>
+<span class="n">PRICE_OUTPUT_PER_1M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.60</span>
+
+<span class="n">llm_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">(</span><span class="n">INPUT_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PRICE_INPUT_PER_1M</span>
+<span class="w">    </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">OUTPUT_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PRICE_OUTPUT_PER_1M</span>
+<span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="err">≈</span><span class="w"> </span><span class="n">$300</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">$240</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">$540</span><span class="o">/</span><span class="n">mo</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">only</span>
+
+<span class="n">embedding_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">REQUESTS_PER_MONTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">500</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.02</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="n">embed</span><span class="w"> </span><span class="n">only</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Add</span><span class="w"> </span><span class="n">reranker</span><span class="w"> </span><span class="n">API</span><span class="p">,</span><span class="w"> </span><span class="n">vector</span><span class="w"> </span><span class="n">DB</span><span class="w"> </span><span class="n">hosting</span><span class="p">,</span><span class="w"> </span><span class="n">GPU</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">self</span><span class="o">-</span><span class="n">hosted</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">often</span><span class="w"> </span><span class="mi">2</span><span class="err">–</span><span class="mi">3</span><span class="err">×</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="n">item</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;LLM API (mini): ${llm_monthly:,.0f}/mo&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Cost levers to narrate in interviews:</strong> model routing (−40–60% on easy queries), prompt caching on static prefix (−30–50% on repeated system+RAG context), semantic cache on FAQs (−20–40% hit rate dependent), batch API for offline jobs (−50%), smaller embedding model for query-only paths.</p>
+<h3>End-to-end latency budget (p95 target: 8s)</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Typical p95</th>
+<th>Optimization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query embedding</td>
+<td>30–80 ms</td>
+<td>Cache embedding by query hash</td>
+</tr>
+<tr>
+<td>Hybrid retrieve k=20</td>
+<td>80–150 ms</td>
+<td>HNSW tuning, shard by tenant</td>
+</tr>
+<tr>
+<td>Cross-encoder rerank</td>
+<td>150–300 ms</td>
+<td>Rerank top-20 → top-5 only</td>
+</tr>
+<tr>
+<td>LLM TTFT</td>
+<td>200–500 ms</td>
+<td>Smaller model route, vLLM batching</td>
+</tr>
+<tr>
+<td>Token generation (400 tok)</td>
+<td>2–4 s</td>
+<td>Streaming (perceived latency ↓)</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>~3–5 s</strong></td>
+<td>Parallel embed + classify where possible</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Interview</span><span class="w"> </span><span class="n">must</span><span class="o">-</span><span class="n">say</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;I&#39;d trace each span in Langfuse/Datadog before optimizing generation.&quot;</span>
+<span class="n">LATENCY_BUDGET_MS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;embed_query&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;retrieve&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;rerank&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;llm_ttft&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;generation&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3000</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">LATENCY_BUDGET_MS</span><span class="p">.</span><span class="na">values</span><span class="p">())</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8000</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Fits 8s p95 with network margin&quot;</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Walk through cutting a $50k/month AI bill by half without killing quality.</strong></p>
+<blockquote>
+<p>(1) Measure: cost per tenant/feature/model in traces. (2) Route 60% of traffic to mini tier with golden-set regression check. (3) Prompt-cache static system+RAG prefix. (4) Semantic cache top FAQs with TTL + index version invalidation. (5) Right-size retrieval k and reranker. (6) Batch nightly jobs off real-time path.</p>
+</blockquote>
+<p><strong>Next:</strong> <a href="24_mlops.html">Chapter 24 — MLOps for LLM Applications →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="24_mlops.html">Chapter 24 — MLOps for LLM Applications →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

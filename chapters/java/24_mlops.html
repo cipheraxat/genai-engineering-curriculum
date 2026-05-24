@@ -714,6 +714,65 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> LLMOps = versioning model + prompt + index together. Interviewers ask about rollback and drift.</p>
+<p><strong>Q: What three artifacts must you version together in LLMOps?</strong></p>
+<blockquote>
+<p><strong>Model</strong> (or API model ID), <strong>prompt</strong> (registry tag), <strong>index</strong> (embedding model + chunk pipeline version). Deploying new prompt against old index (or vice versa) causes silent quality regression.</p>
+</blockquote>
+<p><strong>Q: How do you detect retrieval drift in production?</strong></p>
+<blockquote>
+<p>Weekly job: compare distribution of retrieval similarity scores and faithfulness vs baseline; alert on &gt;10% shift. Trigger re-index or chunking review when source corpus or embedding model changes.</p>
+</blockquote>
+<p><strong>Q: Describe an LLM incident rollback runbook.</strong></p>
+<blockquote>
+<p>(1) Revert prompt registry to last known good tag, (2) swap vector index alias to previous version, (3) pin model version in gateway, (4) canary verify on golden set, (5) post-mortem — add failing case to eval set.</p>
+</blockquote>
+<p><strong>Q: What do you log in MLflow for a RAG experiment?</strong></p>
+<blockquote>
+<p>embedding_model, chunk_size, overlap, prompt_version, reranker, top_k, eval faithfulness/relevancy scores — enables reproducible comparison across pipeline changes.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>24.5 LLMOps artifacts &amp; rollback (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> LLMOps tracks three versioned artifacts together: <strong>model</strong>, <strong>prompt</strong>, <strong>index</strong>.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">MLflow</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="n">RAG</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="n">per</span><span class="w"> </span><span class="n">experiment</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
+<span class="n">mlflow</span><span class="p">.</span><span class="na">log_params</span><span class="p">({</span>
+<span class="w">    </span><span class="s">&quot;embedding_model&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;text-embedding-3-small&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;chunk_size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;prompt_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;support_v4&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;index_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2026-05-01&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;reranker&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;cross-encoder/ms-marco-MiniLM-L-6-v2&quot;</span><span class="p">,</span>
+<span class="p">})</span>
+</code></pre></div>
+
+<p><strong>Drift detection:</strong> Weekly job compares retrieval similarity distribution and faithfulness score vs baseline — alert on &gt;10% shift.</p>
+<p><strong>Rollback runbook:</strong> (1) revert prompt registry tag, (2) swap index alias to previous version, (3) pin model version in gateway — test on canary before full rollback.</p>
+<p><strong>Next:</strong> <a href="25_security.html">Chapter 25 — Security Best Practices →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>24.5 LLMOps artifacts &amp; rollback (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> LLMOps tracks three versioned artifacts together: <strong>model</strong>, <strong>prompt</strong>, <strong>index</strong>.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">MLflow</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="n">RAG</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="n">per</span><span class="w"> </span><span class="n">experiment</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
+<span class="n">mlflow</span><span class="p">.</span><span class="na">log_params</span><span class="p">({</span>
+<span class="w">    </span><span class="s">&quot;embedding_model&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;text-embedding-3-small&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;chunk_size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;prompt_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;support_v4&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;index_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2026-05-01&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;reranker&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;cross-encoder/ms-marco-MiniLM-L-6-v2&quot;</span><span class="p">,</span>
+<span class="p">})</span>
+</code></pre></div>
+
+<p><strong>Drift detection:</strong> Weekly job compares retrieval similarity distribution and faithfulness score vs baseline — alert on &gt;10% shift.</p>
+<p><strong>Rollback runbook:</strong> (1) revert prompt registry tag, (2) swap index alias to previous version, (3) pin model version in gateway — test on canary before full rollback.</p>
+<p><strong>Next:</strong> <a href="25_security.html">Chapter 25 — Security Best Practices →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="25_security.html">Chapter 25 — Security Best Practices →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

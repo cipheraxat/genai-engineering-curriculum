@@ -596,6 +596,82 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What is LCEL and what problems does it solve?</strong></p>
+<blockquote>
+<p>LCEL (LangChain4j Expression Language) is a declarative way to compose chains using the pipe operator (<code>|</code>). It solves: (1) consistent async/sync interfaces so you don't write two versions of the same chain, (2) built-in streaming for all components, (3) parallel execution with <code>RunnableParallel</code>, (4) easy swapping of components (change LLM provider without rewriting the chain).</p>
+</blockquote>
+<p><strong>Q: When would you choose LangGraph4j over a simple LangChain4j chain?</strong></p>
+<blockquote>
+<p>Use LangGraph4j when you need: (1) loops — the agent might need to retry or gather more info, (2) conditional branching based on state, (3) human-in-the-loop approval workflows, (4) persistent state across multiple API calls, (5) multi-agent systems where agents communicate. Simple Q&amp;A or RAG chains don't need LangGraph4j.</p>
+</blockquote>
+<p><strong>Q: How does LangGraph4j handle errors and retries?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">from</span><span class="w"> </span><span class="n">langgraph</span><span class="p">.</span><span class="na">graph</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">StateGraph</span>
+
+<span class="n">def</span><span class="w"> </span><span class="nf">flaky_node</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;Node that might fail.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">some_condition</span><span class="p">:</span>
+<span class="w">        </span><span class="n">raise</span><span class="w"> </span><span class="nf">ValueError</span><span class="p">(</span><span class="s">&quot;External service failed&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;result&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;success&quot;</span><span class="p">}</span>
+
+<span class="err">#</span><span class="w"> </span><span class="n">Add</span><span class="w"> </span><span class="n">retry</span><span class="w"> </span><span class="n">logic</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="n">itself</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="n">edges</span>
+<span class="n">graph</span><span class="p">.</span><span class="na">add_conditional_edges</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;flaky_node&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">lambda</span><span class="w"> </span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;retry&quot;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;error&quot;</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s">&quot;next_step&quot;</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Q: How do you persist LangGraph4j state across server restarts?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">from</span><span class="w"> </span><span class="n">langgraph</span><span class="p">.</span><span class="na">checkpoint</span><span class="p">.</span><span class="na">postgres</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">PostgresSaver</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psycopg</span>
+
+<span class="err">#</span><span class="w"> </span><span class="n">Production</span><span class="o">-</span><span class="n">grade</span><span class="w"> </span><span class="n">persistence</span>
+<span class="n">conn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">psycopg</span><span class="p">.</span><span class="na">connect</span><span class="p">(</span><span class="s">&quot;postgresql:// user:pass@host/db&quot;</span><span class="p">)</span>
+<span class="n">checkpointer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PostgresSaver</span><span class="p">(</span><span class="n">conn</span><span class="p">)</span>
+<span class="n">checkpointer</span><span class="p">.</span><span class="na">setup</span><span class="p">()</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">Creates</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">checkpoint</span><span class="w"> </span><span class="n">tables</span>
+
+<span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">graph</span><span class="p">.</span><span class="na">compile</span><span class="p">(</span><span class="n">checkpointer</span><span class="o">=</span><span class="n">checkpointer</span><span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">stored</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="n">PostgreSQL</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">survives</span><span class="w"> </span><span class="n">restarts</span><span class="p">,</span><span class="w"> </span><span class="n">scales</span><span class="w"> </span><span class="n">horizontally</span>
+</code></pre></div>
+
+<p><strong>Q: How would you implement a tool that the agent can call to query your database?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">from</span><span class="w"> </span><span class="n">langchain_core</span><span class="p">.</span><span class="na">tools</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">tool</span>
+<span class="n">from</span><span class="w"> </span><span class="n">sqlalchemy</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">create_engine</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>
+
+<span class="n">engine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_engine</span><span class="p">(</span><span class="s">&quot;postgresql:// ...&quot;</span><span class="p">)</span>
+
+<span class="nd">@tool</span>
+<span class="n">def</span><span class="w"> </span><span class="nf">query_orders</span><span class="p">(</span><span class="n">customer_id</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;all&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">str</span><span class="p">:</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;Query orders for a customer. </span>
+<span class="s">    Status can be: &#39;pending&#39;, &#39;shipped&#39;, &#39;delivered&#39;, or &#39;all&#39;.</span>
+<span class="s">    &quot;&quot;&quot;</span>
+<span class="w">    </span><span class="n">with</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">connect</span><span class="p">()</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">conn</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;all&quot;</span><span class="p">:</span>
+<span class="w">            </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">conn</span><span class="p">.</span><span class="na">execute</span><span class="p">(</span>
+<span class="w">                </span><span class="n">text</span><span class="p">(</span><span class="s">&quot;SELECT * FROM orders WHERE customer_id = :cid LIMIT 10&quot;</span><span class="p">),</span>
+<span class="w">                </span><span class="p">{</span><span class="s">&quot;cid&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">customer_id</span><span class="p">}</span>
+<span class="w">            </span><span class="p">)</span>
+<span class="w">        </span><span class="k">else</span><span class="p">:</span>
+<span class="w">            </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">conn</span><span class="p">.</span><span class="na">execute</span><span class="p">(</span>
+<span class="w">                </span><span class="n">text</span><span class="p">(</span><span class="s">&quot;SELECT * FROM orders WHERE customer_id = :cid AND status = :s LIMIT 10&quot;</span><span class="p">),</span>
+<span class="w">                </span><span class="p">{</span><span class="s">&quot;cid&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;s&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">status</span><span class="p">}</span>
+<span class="w">            </span><span class="p">)</span>
+<span class="w">        </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="n">dict</span><span class="p">(</span><span class="n">row</span><span class="p">.</span><span class="na">_mapping</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="n">result</span><span class="o">]</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nf">str</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s">&quot;No orders found&quot;</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: LangChain4j vs LangGraph4j — when do you pick Graph?</strong></p>
+<blockquote>
+<p>Use <strong>LangGraph4j</strong> when you need cycles (agent loops), checkpointing, human-in-the-loop interrupts, or explicit state machines. Use <strong>LCEL chains</strong> for linear RAG (retrieve → format → generate). Graph adds complexity — justify it with persistence or branching requirements.</p>
+</blockquote>
+<p><strong>Q: How do you prevent infinite agent loops?</strong></p>
+<blockquote>
+<p>Max iteration count, token budget, duplicate-action detection, structured stopping conditions in graph edges, and timeout on tool calls. Log each loop iteration in traces for debugging.</p>
+</blockquote>
+<hr />
 <p><strong>Next:</strong> <a href="04_model_context_protocol.html">Chapter 4 — Model Context Protocol (MCP) →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

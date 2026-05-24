@@ -449,4 +449,192 @@ var sentenceSplitter  = new DocumentBySentenceSplitter(500, 50);  // Max 500 cha
 
 ---
 
+### RAG vs Fine-tuning vs Prompt Engineering (2026 interview decision framework)
+
+**Tutor's framing:** Interviewers love this question because it shows you understand trade-offs across the stack. Memorize the table, then narrate one real scenario from your work.
+
+| Technique | When it wins | Cost / Latency | Freshness | When it loses |
+|-----------|--------------|----------------|-----------|---------------|
+| **Prompt engineering** | Simple tasks, clear instructions, few examples | Lowest | Instant | Ambiguous domain knowledge, long context needed |
+| **RAG** | Company knowledge, changing facts, citations required | Medium | Real-time (if index fresh) | Style/behavior change, very specific domain (needs 1000s of examples) |
+| **Fine-tuning (LoRA)** | Consistent style, domain vocabulary, output format | High (GPU) | Static until retrained | Rapidly changing knowledge, one-off tasks |
+
+**Rule of thumb (say this in interviews):**
+1. Start with **prompt + RAG** (cheapest, most flexible).
+2. Add **few-shot examples** or **CoT** if accuracy is still low.
+3. Only **fine-tune** when you have 500–5000 high-quality labeled examples **and** the task is repetitive (support tone, legal clause extraction, code style).
+4. Never fine-tune to "teach facts" — that's what RAG is for.
+
+**Portfolio tip:** Show a golden-set eval where RAG alone beat a fine-tuned baseline, or where LoRA + RAG hybrid won on both quality and cost.
+
+---
+
+## Interview Questions & Answers
+
+**Tutor's framing:** RAG is the most common enterprise AI interview topic in 2026. Expect questions on chunking trade-offs, hybrid search, production failure modes, and RAG vs fine-tuning.
+
+**Q: What is RAG and why is it preferred over fine-tuning for adding company knowledge?**
+> RAG retrieves relevant documents at query time and injects them into the prompt. Fine-tuning bakes knowledge into model weights. RAG is preferred because: (1) knowledge can be updated without retraining, (2) you can trace exactly what sources the answer came from (citations), (3) significantly cheaper — no GPU training needed, (4) works with any LLM. Fine-tuning is better for changing the model's behavior/style, not for adding factual knowledge.
+
+**Q: Walk me through how you would build a RAG system for a 10,000-page PDF library.**
+> (1) **Chunking**: split each PDF by page/section with RecursiveCharacterTextSplitter (1000 tokens, 200 overlap). Add metadata: filename, page number, section. (2) **Embedding**: use text-embedding-3-small for cost, batch 100 chunks per API call. (3) **Storage**: use pgvector (already have Postgres) or Qdrant for hybrid search. (4) **Retrieval**: hybrid retriever (BM25 + dense), retrieve k=10, then cross-encoder rerank to top-3. (5) **Prompting**: instruct LLM to cite sources. (6) **Evaluation**: RAGAS metrics for faithfulness and relevancy. (7) **Monitoring**: log queries, retrieved docs, and user feedback for continuous improvement.
+
+**Q: What is the difference between dense and sparse retrieval? When would you use hybrid?**
+> Dense (semantic) uses embeddings to find meaning-similar documents — good for "how do I fix a bug?" matching "debugging techniques". Sparse (BM25) uses keyword frequency — good for exact matches, SKU numbers, names. Hybrid combines both: use when queries mix natural language with exact terms (e.g., "invoice #INV-2024 refund request").
+
+**Q: How do you prevent hallucination in RAG?**
+> (1) Strict grounding prompt: "Answer ONLY from the provided context. If uncertain, say 'I don't know'." (2) Corrective RAG: grade retrieved docs before generating — if none are relevant, don't answer. (3) Citations: require the model to cite specific sources, making hallucinations detectable. (4) RAGAS evaluation: measure faithfulness score — high faithfulness means claims are supported by context. (5) Temperature = 0: deterministic output is less likely to invent facts.
+
+**Q: What production issues have you seen with RAG and how did you fix them?**
+> Common issues: irrelevant retrieval (fix chunking, hybrid search, reranking), stale indexes (incremental upsert on doc change, version metadata), latency (cache query embeddings, smaller context, batch indexing offline), and hallucination (grounding prompt, CRAG, citations, logging retrieved chunk IDs). Always maintain a golden eval set and monitor precision@k plus user feedback on low-confidence answers.
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: Design RAG for 10M documents — what breaks first?**
+> Naive flat vector index (recall/latency), duplicate chunks across versions, stale metadata, and unbounded context. Fixes: hierarchical retrieval, hybrid search, reranking, index sharding, incremental ingest with content hashes, and confidence-gated generation.
+
+**Q: What is HyDE and when does it help?**
+> Hypothetical Document Embeddings: LLM generates a fake answer, embed that for retrieval. Helps short/vague queries match document wording — adds latency and cost; A/B on your golden set before enabling.
+
+---
+
+### RAG vs Fine-tuning vs Prompt Engineering (2026 interview decision framework)
+
+**Tutor's framing:** Interviewers love this question because it shows you understand trade-offs across the stack. Memorize the table, then narrate one real scenario from your work.
+
+| Technique | When it wins | Cost / Latency | Freshness | When it loses |
+|-----------|--------------|----------------|-----------|---------------|
+| **Prompt engineering** | Simple tasks, clear instructions, few examples | Lowest | Instant | Ambiguous domain knowledge, long context needed |
+| **RAG** | Company knowledge, changing facts, citations required | Medium | Real-time (if index fresh) | Style/behavior change, very specific domain (needs 1000s of examples) |
+| **Fine-tuning (LoRA)** | Consistent style, domain vocabulary, output format | High (GPU) | Static until retrained | Rapidly changing knowledge, one-off tasks |
+
+**Rule of thumb (say this in interviews):**
+1. Start with **prompt + RAG** (cheapest, most flexible).
+2. Add **few-shot examples** or **CoT** if accuracy is still low.
+3. Only **fine-tune** when you have 500–5000 high-quality labeled examples **and** the task is repetitive (support tone, legal clause extraction, code style).
+4. Never fine-tune to "teach facts" — that's what RAG is for.
+
+**Portfolio tip:** Show a golden-set eval where RAG alone beat a fine-tuned baseline, or where LoRA + RAG hybrid won on both quality and cost.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 5.10 Advanced retrieval topics (2026 supplement)
+
+**Tutor's framing:** Production RAG teams layer these on top of the basics in §5.2–5.9.
+
+### Contextual retrieval (Anthropic-style)
+
+Embed chunks **with surrounding document context** prepended — reduces "lost context" when chunks are small.
+
+```java
+def contextualize_chunk(doc_title: str, section: str, chunk: str, llm) -> str:
+    # Prepend generated context before embedding
+    context = llm.invoke(f"Document: {doc_title}
+Section: {section}
+Chunk: {chunk}
+"
+                         "Write 1-2 sentences situating this chunk in the document.")
+    return f"{context.content}
+
+{chunk}"
+
+```
+
+### GraphRAG (when to use)
+
+Use when answers require **relationships across many documents** (org charts, supply chains, legal citations). Pipeline: extract entities → build knowledge graph → community summaries → retrieve subgraph + text chunks. Tools: Microsoft GraphRAG, Neo4j + LLM extraction. Overkill for simple FAQ RAG.
+
+### Embedding index versioning
+
+Never mix embedding models in one index. On model change: (1) version index name (`docs_v2_3small`), (2) dual-write during migration, (3) A/B retrieval quality, (4) cutover and delete old index.
+
+**Next:** [Chapter 6 — ML & Deep Learning: PyTorch & GenAI Fine-Tuning →](06_ml_deep_learning.md)
+
+---
+
+### RAG vs Fine-tuning vs Prompt Engineering (2026 interview decision framework)
+
+**Tutor's framing:** Interviewers love this question because it shows you understand trade-offs across the stack. Memorize the table, then narrate one real scenario from your work.
+
+| Technique | When it wins | Cost / Latency | Freshness | When it loses |
+|-----------|--------------|----------------|-----------|---------------|
+| **Prompt engineering** | Simple tasks, clear instructions, few examples | Lowest | Instant | Ambiguous domain knowledge, long context needed |
+| **RAG** | Company knowledge, changing facts, citations required | Medium | Real-time (if index fresh) | Style/behavior change, very specific domain (needs 1000s of examples) |
+| **Fine-tuning (LoRA)** | Consistent style, domain vocabulary, output format | High (GPU) | Static until retrained | Rapidly changing knowledge, one-off tasks |
+
+**Rule of thumb (say this in interviews):**
+1. Start with **prompt + RAG** (cheapest, most flexible).
+2. Add **few-shot examples** or **CoT** if accuracy is still low.
+3. Only **fine-tune** when you have 500–5000 high-quality labeled examples **and** the task is repetitive (support tone, legal clause extraction, code style).
+4. Never fine-tune to "teach facts" — that's what RAG is for.
+
+**Portfolio tip:** Show a golden-set eval where RAG alone beat a fine-tuned baseline, or where LoRA + RAG hybrid won on both quality and cost.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 5.10 Advanced retrieval topics (2026 supplement)
+
+**Tutor's framing:** Production RAG teams layer these on top of the basics in §5.2–5.9.
+
+### Contextual retrieval (Anthropic-style)
+
+Embed chunks **with surrounding document context** prepended — reduces "lost context" when chunks are small.
+
+```java
+def contextualize_chunk(doc_title: str, section: str, chunk: str, llm) -> str:
+    # Prepend generated context before embedding
+    context = llm.invoke(f"Document: {doc_title}\nSection: {section}\nChunk: {chunk}\n"
+                         "Write 1-2 sentences situating this chunk in the document.")
+    return f"{context.content}\n\n{chunk}"
+
+```
+
+### GraphRAG (when to use)
+
+Use when answers require **relationships across many documents** (org charts, supply chains, legal citations). Pipeline: extract entities → build knowledge graph → community summaries → retrieve subgraph + text chunks. Tools: Microsoft GraphRAG, Neo4j + LLM extraction. Overkill for simple FAQ RAG.
+
+### Embedding index versioning
+
+Never mix embedding models in one index. On model change: (1) version index name (`docs_v2_3small`), (2) dual-write during migration, (3) A/B retrieval quality, (4) cutover and delete old index.
+
+**Next:** [Chapter 6 — ML & Deep Learning: PyTorch & GenAI Fine-Tuning →](06_ml_deep_learning.md)
+
+---
+
+
+<!-- gap-section-2026 -->
+
+## 5.10 Advanced retrieval topics (2026 supplement)
+
+**Tutor's framing:** Production RAG teams layer these on top of the basics in §5.2–5.9.
+
+### Contextual retrieval (Anthropic-style)
+
+Embed chunks **with surrounding document context** prepended — reduces "lost context" when chunks are small.
+
+```java
+def contextualize_chunk(doc_title: str, section: str, chunk: str, llm) -> str:
+    # Prepend generated context before embedding
+    context = llm.invoke(f"Document: {doc_title}\nSection: {section}\nChunk: {chunk}\n"
+                         "Write 1-2 sentences situating this chunk in the document.")
+    return f"{context.content}\n\n{chunk}"
+
+```
+
+### GraphRAG (when to use)
+
+Use when answers require **relationships across many documents** (org charts, supply chains, legal citations). Pipeline: extract entities → build knowledge graph → community summaries → retrieve subgraph + text chunks. Tools: Microsoft GraphRAG, Neo4j + LLM extraction. Overkill for simple FAQ RAG.
+
+### Embedding index versioning
+
+Never mix embedding models in one index. On model change: (1) version index name (`docs_v2_3small`), (2) dual-write during migration, (3) A/B retrieval quality, (4) cutover and delete old index.
+
+---
+
+
 **Next:** [Chapter 6 — ML & Deep Learning →](06_ml_deep_learning.md)

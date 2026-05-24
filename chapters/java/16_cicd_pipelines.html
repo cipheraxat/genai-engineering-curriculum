@@ -272,7 +272,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <div class="chapter-nav-inner">
       <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
       <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
-      <a class="nav-btn nav-prev" href="15_rest_soap_apis.html">← Ch 15</a>
+      <a class="nav-btn nav-prev" href="15_rest_web_apis.html">← Ch 15</a>
       <a class="nav-btn nav-next" href="17_observability.html">Ch 17 →</a>
       <span class="nav-current">Chapter 16</span>
     </div>
@@ -620,12 +620,65 @@ dvc<span class="w"> </span>checkout
 </tbody>
 </table>
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> 2026 AI teams block merges on eval regression — not only unit tests. Interviewers ask how CI differs for LLM apps.</p>
+<p><strong>Q: What belongs in CI for a RAG application beyond unit tests?</strong></p>
+<blockquote>
+<p>Golden-set eval (RAGAS faithfulness, answer relevancy), prompt regression tests, embedding/index version pins, optional LLM-as-judge on sampled traces, and security scans (gitleaks for API keys in prompts/notebooks).</p>
+</blockquote>
+<p><strong>Q: How do you version artifacts that must deploy together?</strong></p>
+<blockquote>
+<p>Bundle <strong>prompt version + embedding model + index version + reranker</strong> in one release manifest. CI fails if any component changes without re-running evals. Canary 5% traffic before full rollout.</p>
+</blockquote>
+<p><strong>Q: Describe a canary deploy for a new prompt version.</strong></p>
+<blockquote>
+<p>Route 5% traffic to <code>prompt_v4</code>, compare faithfulness/latency/cost in observability (Chapter 17) for 24–48h. Auto-rollback if faithfulness drops &gt;5% vs baseline. Full promote only after threshold pass.</p>
+</blockquote>
+<p><strong>Q: How do eval gates differ from traditional test gates?</strong></p>
+<blockquote>
+<p>LLM outputs are non-deterministic — use statistical thresholds over golden sets, not exact string match. Flaky tests get retry with temperature=0; track score distributions, not single pass/fail per run.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>16.6 Eval gates in CI (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> AI CI fails the build when eval scores regress — not only when unit tests fail.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># GitHub Actions — block merge if RAG quality drops</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run DeepEval golden set</span>
+<span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">    </span><span class="no">deepeval test run tests/golden_rag_tests.py --exit-on-failure</span>
+<span class="w">  </span><span class="nt">env</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">OPENAI_API_KEY</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.OPENAI_API_KEY }}</span>
+</code></pre></div>
+
+<p><strong>Version in pipeline artifacts:</strong> <code>prompt_v3.yaml</code>, <code>embedding_model=text-embedding-3-small</code>, <code>index_version=2026-05-01</code> — deploy all three together.</p>
+<p><strong>Canary deploy:</strong> Route 5% traffic to new prompt/model; compare faithfulness and latency in observability stack before full rollout.</p>
+<p><strong>Next:</strong> <a href="17_observability.html">Chapter 17 — Observability &amp; Monitoring →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>16.6 Eval gates in CI (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> AI CI fails the build when eval scores regress — not only when unit tests fail.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># GitHub Actions — block merge if RAG quality drops</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run DeepEval golden set</span>
+<span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">    </span><span class="no">deepeval test run tests/golden_rag_tests.py --exit-on-failure</span>
+<span class="w">  </span><span class="nt">env</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">OPENAI_API_KEY</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.OPENAI_API_KEY }}</span>
+</code></pre></div>
+
+<p><strong>Version in pipeline artifacts:</strong> <code>prompt_v3.yaml</code>, <code>embedding_model=text-embedding-3-small</code>, <code>index_version=2026-05-01</code> — deploy all three together.</p>
+<p><strong>Canary deploy:</strong> Route 5% traffic to new prompt/model; compare faithfulness and latency in observability stack before full rollout.</p>
+<p><strong>Next:</strong> <a href="17_observability.html">Chapter 17 — Observability &amp; Monitoring →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="17_observability.html">Chapter 17 — Observability &amp; Monitoring →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">
       <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
       <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
-      <a class="nav-btn nav-prev" href="15_rest_soap_apis.html">← Ch 15</a>
+      <a class="nav-btn nav-prev" href="15_rest_web_apis.html">← Ch 15</a>
       <a class="nav-btn nav-next" href="17_observability.html">Ch 17 →</a>
       <span class="nav-current">Chapter 16</span>
     </div>

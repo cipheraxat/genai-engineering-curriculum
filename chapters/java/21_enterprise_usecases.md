@@ -429,4 +429,94 @@ public class GenAIPOC {
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Senior candidates translate business ambiguity into build/buy/comply decisions — not just architecture diagrams.
+
+**Q: Build vs buy for an enterprise copilot?**
+> **Buy** (Microsoft Copilot, Glean) when workflows are standard and time-to-value beats customization. **Build** when proprietary data/tools (MCP), strict eval/governance, or vertical workflows (legal cite-check, support ticket actions) require control.
+
+**Q: What adoption metrics prove GenAI ROI?**
+> Weekly active users, queries per seat, task completion rate, thumbs-down rate, escalation-to-human rate, and time saved (sampled user studies). Technology success = usage + quality, not demo quality.
+
+**Q: How do data residency requirements affect architecture?**
+> EU PII → EU-region embedding + inference + vector store; some sectors require on-prem. Document in ADR; never replicate production indexes across regions without legal review.
+
+**Q: Walk through prioritizing three GenAI use cases for a Fortune 500.**
+> Score on: (1) data readiness, (2) measurable KPI, (3) risk tier, (4) integration complexity. Start with low-risk high-volume (support KB RAG) before agentic write actions (create tickets, send emails).
+
+---
+
+<!-- gap-section-2026 -->
+
+## 21.5 Enterprise decision framework (2026 supplement)
+
+**Tutor's framing:** Senior engineers translate ambiguity into build/buy/comply decisions.
+
+**Data residency:** EU data → EU region embedding + inference; some sectors require on-prem vector DB. Document decision in architecture review.
+
+**Build vs buy copilot:** Buy (Microsoft Copilot, Glean) when standard workflows; build when proprietary data, custom tools (MCP), or strict eval/governance requirements.
+
+**Adoption metrics:** Track active users, queries per week, thumbs-down rate, escalation to human — technology succeeds only if teams use it.
+
+---
+
+## 21.6 System design capstone: multi-tenant RAG at 10M documents
+
+**Tutor's framing:** This is the narrative senior interviews expect — use it as a 35-minute whiteboard script. Tie each step to course chapters.
+
+### Requirements (clarify first)
+
+- 10M documents, ~50 KB avg, multi-tenant SaaS (1000+ customers)
+- P95 latency < 8s end-to-end; faithfulness ≥ 0.85 on golden set
+- EU tenants: data never leaves `eu-west-1`
+- Zero cross-tenant retrieval (hard requirement)
+
+### Architecture (numbered flow)
+
+```
+Ingest → Normalize → Chunk+metadata → Embed → Index (per-tenant filter)
+  → Query embed → Hybrid retrieve (k=20) → Cross-encoder rerank (k=5)
+  → CRAG grade → Generate w/ citations → Log trace → Feedback loop
+```
+
+| Layer | Decision | Tradeoff | Chapter |
+|-------|----------|----------|---------|
+| **Ingest** | Unstructured/Docling, content_hash incremental | Quality vs speed | 11 |
+| **Chunk** | 800 tokens, 150 overlap, contextual headers | Recall vs context size | 5 |
+| **Index** | Qdrant/OpenSearch hybrid, HNSW, `tenant_id` mandatory filter | Cost vs ops | 9, 10 |
+| **Retrieve** | BM25 + dense, RRF fusion | Latency +20ms, recall +15% | 10 |
+| **Rerank** | cross-encoder top-5 from top-20 | +200ms, precision ↑ | 10 |
+| **Generate** | GPT-4o-mini default, cite or refuse | Cost vs quality | 8, 15 |
+| **Eval** | RAGAS in CI, 200 golden Q/A per tenant tier | Blocks bad deploys | 7, 16 |
+| **Ops** | Langfuse traces, index alias rollback | MTTR < 15 min | 17, 24 |
+
+### Scaling 10M docs
+
+- **Shard** by `tenant_id` + document hash prefix — avoid single 10M-vector flat index
+- **Async ingest queue** — SQS + embedding workers; never block API on re-index
+- **Cache** query embeddings (Redis, 1h TTL) + prompt prefix caching for static system prompt
+- **Read path SLA:** embed 50ms + retrieve 100ms + rerank 200ms + LLM 3–5s
+
+### Failure modes (say these aloud in interviews)
+
+| Failure | Symptom | Fix |
+|---------|---------|-----|
+| Stale index | Wrong policy answers | Incremental upsert on `content_hash` change |
+| Bad chunks | Right doc, wrong paragraph | Layout-aware PDF parse, smaller chunks |
+| Cross-tenant leak | Customer A sees B's doc | Metadata filter in vector DB query, integration test per tenant |
+| Hallucination | Confident wrong cite | CRAG + require citation span in context |
+| Cost spike | One tenant exhausts budget | Per-tenant token budget + model routing (Ch. 23) |
+
+### Rollback runbook (30 seconds in interview)
+
+1. Revert prompt registry tag → `support_v3`
+2. Swap index alias `docs_prod` → previous version
+3. Canary 5% traffic, compare faithfulness on golden set
+4. Post-mortem: add failing query to eval set
+
+> **Portfolio tip:** Build a scaled-down version (10k docs, 3 tenants) with README eval scores and a trace screenshot — stronger than slides alone.
+
 **Next:** [Chapter 22 — Responsible AI & Ethics →](22_responsible_ai.md)

@@ -250,4 +250,33 @@ System.out.println(chatCompletions.getChoices().getFirst()
 
 ---
 
-**Next:** [Chapter 15 — REST/SOAP APIs & Integrations →](15_rest_soap_apis.md)
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** System design interviews expect you to provision the full AI stack — not just a VM.
+
+**Q: What resources do you Terraform for a production RAG system?**
+> Object storage (raw docs), ingestion workers, vector DB (pgvector RDS / managed Qdrant), GPU autoscaling group or EKS node pool, API gateway with WAF, secrets manager, observability (CloudWatch/Datadog), and per-environment indexes (`docs_staging`, `docs_prod`).
+
+**Q: How do you prevent staging from touching production AI data?**
+> Separate indexes, separate API keys, separate S3 buckets, and IAM boundaries in Terraform workspaces. Never share a vector index alias across envs. Promote via CI artifact (prompt version + index version) together.
+
+**Q: What tags matter for AI FinOps?**
+> `team`, `project`, `model`, `feature`, `environment` on every GPU instance, API gateway, and embedding job. Finance asks for cost per product line — tags enable chargeback in Cost Explorer / billing exports.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 14.6 IaC for AI-specific resources (2026 supplement)
+
+**Tutor's framing:** Terraform modules for AI include more than VMs — vector DBs, GPU pools, and prompt artifact storage.
+
+**Provision together:** vector DB (pgvector RDS / Qdrant cluster), object storage for raw docs, GPU autoscaling group for vLLM, API gateway with rate limits.
+
+**Environment promotion:** Dev/staging/prod each get isolated indexes (`docs_dev`, `docs_prod`) — never point staging API at production vector index.
+
+**FinOps tags:** Tag resources with `team`, `project`, `model` for cost allocation — CFOs ask for AI spend breakdowns in 2026.
+
+**Next:** [Chapter 15 — REST Web APIs (Spring Boot) →](15_rest_web_apis.md)

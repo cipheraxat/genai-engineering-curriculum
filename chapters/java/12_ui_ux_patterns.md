@@ -89,4 +89,57 @@ function SuggestedActions({ onSelect }) {
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Product-minded AI engineers differentiate on trust UX — citations, feedback loops, and graceful failure — not just model quality.
+
+**Q: How should a RAG chat UI display sources to build user trust?**
+> Inline citation chips linked to expandable source cards (title, snippet, page). Never hide retrieval entirely. If no sources pass confidence threshold, show "I couldn't find supporting docs" instead of a confident wrong answer.
+
+**Q: What feedback mechanisms should you log in production?**
+> Thumbs up/down per message, optional free-text on downvote, copy/export transcript, and "escalate to human" with full context (question, answer, retrieved chunk IDs). Feed downvotes into golden eval sets (Chapter 7).
+
+**Q: How do you design for low-confidence answers?**
+> Three states: (1) high confidence + citations, (2) partial — answer with "based on limited sources" warning, (3) refuse — suggest rephrasing or human help. Never identical UI for all three; users learn when to trust the bot.
+
+**Q: What accessibility requirements matter for streaming chat?**
+> `aria-live="polite"` on the message region, keyboard-navigable suggested prompts, focus management after send, sufficient color contrast on citation links. Regulated buyers (finance, healthcare) ask this explicitly.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 12.4 Production UX requirements (2026 supplement)
+
+**Tutor's framing:** Enterprise and regulated buyers expect accessibility and audit-friendly UX — not just a chat bubble.
+
+**Accessibility (WCAG):** Streamed text must live in an `aria-live="polite"` region; citation links need discernible names; keyboard navigation for suggested actions.
+
+**Human escalation flow:** When confidence is low or user clicks "Talk to human," preserve conversation transcript + retrieved sources for the support agent — don't discard context.
+
+**Complete streaming chat checklist:** loading state → token stream → citation cards per claim → thumbs up/down → "I don't know" empty state → error retry → copy/export transcript.
+
+**Next:** [Chapter 13 — Containerization & Microservices Architecture →](13_containers_microservices.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 12.4 Production UX requirements (2026 supplement)
+
+**Tutor's framing:** Enterprise and regulated buyers expect accessibility and audit-friendly UX — not just a chat bubble.
+
+**Accessibility (WCAG):** Streamed text must live in an `aria-live="polite"` region; citation links need discernible names; keyboard navigation for suggested actions.
+
+**Human escalation flow:** When confidence is low or user clicks "Talk to human," preserve conversation transcript + retrieved sources for the support agent — don't discard context.
+
+**Complete streaming chat checklist:** loading state → token stream → citation cards per claim → thumbs up/down → "I don't know" empty state → error retry → copy/export transcript.
+
+**Next:** [Chapter 13 — Containerization & Microservices Architecture →](13_containers_microservices.md)
+
+---
+
+
 **Next:** [Chapter 13 — Containerization & Microservices Architecture →](13_containers_microservices.md)

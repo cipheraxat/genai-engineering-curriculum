@@ -650,6 +650,30 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </table>
 <p><strong>Rule of thumb:</strong> Use <strong>DJL</strong> for deep learning / LLM inference. Use <strong>Tribuo</strong> for classical ML. Use <strong>Spark MLlib</strong> for massive-scale distributed training.</p>
 <hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: Explain backpropagation in simple terms.</strong></p>
+<blockquote>
+<p>During training, we measure how wrong the model is (forward pass → loss). Backpropagation then calculates how much each weight contributed to the error, working backwards from output to input using the chain rule of calculus. The gradient tells us in which direction to nudge each weight to reduce the error. The optimizer (e.g., Adam) uses these gradients to update all weights simultaneously.</p>
+</blockquote>
+<p><strong>Q: What is overfitting and how do you prevent it?</strong></p>
+<blockquote>
+<p>Overfitting occurs when the model memorizes training data instead of learning generalizable patterns (high train accuracy, low validation accuracy). Prevention strategies: (1) <strong>Dropout</strong>: randomly zero out neurons during training, forcing redundancy. (2) <strong>Early stopping</strong>: stop training when validation loss stops improving. (3) <strong>Weight decay (L2)</strong>: penalize large weights in the loss function. (4) <strong>Data augmentation</strong>: artificially increase training set size. (5) <strong>Reduce model complexity</strong>: fewer layers or parameters.</p>
+</blockquote>
+<p><strong>Q: Why use LoRA instead of full fine-tuning for LLMs?</strong></p>
+<blockquote>
+<p>A 7B parameter LLM needs ~28GB GPU RAM for full fine-tuning (4 bytes/parameter). Most teams don't have this hardware. LoRA trains only tiny "adapter" matrices (rank 16 ≈ 0.1% of parameters), reducing GPU RAM to ~8GB while achieving similar task performance. The original weights are frozen (don't change), so you can easily switch between LoRA adapters for different tasks on the same base model.</p>
+</blockquote>
+<p><strong>Q: What's the difference between cross-entropy loss and MSE loss?</strong></p>
+<blockquote>
+<p>MSE (Mean Squared Error) measures squared difference between prediction and target — used for regression (predicting a number). Cross-entropy measures the difference between two probability distributions — used for classification (predicting a class). For sentiment analysis, cross-entropy is correct: it penalizes confidently wrong predictions much more than uncertain ones.</p>
+</blockquote>
+<p><strong>Q: How would you fine-tune a model for a domain-specific task with only 500 labeled examples?</strong></p>
+<blockquote>
+<p>With only 500 examples, full fine-tuning risks overfitting. Strategy: (1) Use a smaller pretrained model (DistilBERT, not BERT-large). (2) Freeze most layers — only train the last 2 transformer blocks + classifier head. (3) Use aggressive regularization: dropout 0.4, weight decay 0.1. (4) Data augmentation: paraphrase with back-translation, synonym replacement. (5) Consider few-shot prompting with GPT-4o — might outperform fine-tuning on 500 examples with zero GPU cost.</p>
+</blockquote>
+<p><strong>See also:</strong> Ch. 5 "RAG vs Fine-tuning vs Prompt Engineering decision framework" — use that table before deciding to fine-tune.</p>
+<hr />
 <p><strong>Next:</strong> <a href="07_model_evaluation.html">Chapter 7 — Model Evaluation Frameworks &amp; LLM Metrics →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

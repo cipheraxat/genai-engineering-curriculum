@@ -597,6 +597,99 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p><strong>Pick your depth areas</strong> based on what your team needs most. Breadth comes naturally from working across the stack.</p>
 <hr />
 <p><strong>← <a href="README.html">Back to Index</a></strong></p>
+<hr />
+<h2>27.6 2026 interview reading list (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Curated map from this course to what interviewers test — revisit these chapters before loops.</p>
+<table>
+<thead>
+<tr>
+<th>Interview round</th>
+<th>Review these chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Screening</strong></td>
+<td>1, 5, 8, 9</td>
+</tr>
+<tr>
+<td><strong>RAG deep-dive</strong></td>
+<td>5, 10, 7, 11</td>
+</tr>
+<tr>
+<td><strong>Agents / MCP</strong></td>
+<td>3, 4, 20</td>
+</tr>
+<tr>
+<td><strong>System design</strong></td>
+<td>21 §21.6, 13, 19, 23</td>
+</tr>
+<tr>
+<td><strong>Security / governance</strong></td>
+<td>25, 22, 26</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weekly habit:</strong> One golden-set eval run after any prompt, embedding, or index change — same discipline as unit tests.</p>
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Interviewers ask how you stay current — show a system, not "I read Twitter."</p>
+<p><strong>Q: How do you evaluate a new LLM or framework without hype-driven adoption?</strong></p>
+<blockquote>
+<p>Structured matrix: setup time, quality on your golden set, latency, cost, maintainability. Compare against current baseline with same eval harness (Chapter 7) — go/no-go on data, not blog posts.</p>
+</blockquote>
+<p><strong>Q: What skills should an AI engineer prioritize learning in 2026?</strong></p>
+<blockquote>
+<p>Production RAG (hybrid + rerank + eval), agent orchestration (LangGraph4j + MCP), observability/cost control, and system design for multi-tenant AI. Foundation: Java Virtual Threads / CompletableFuture, API design, vector search.</p>
+</blockquote>
+<p><strong>Q: How do you prepare for an AI system design interview?</strong></p>
+<blockquote>
+<p>Practice the capstone in Chapter 21 §21.6: multi-tenant RAG for 10M docs, support agent with tools, eval/monitoring/rollback story. Narrate tradeoffs and failure modes.</p>
+</blockquote>
+<p><strong>Q: What would you build in a portfolio to stand out?</strong></p>
+<blockquote>
+<p>End-to-end RAG or agent with: citations, golden eval scores in README, trace dashboard screenshot, cost estimate, and documented failure you fixed (e.g., hybrid search improved recall 20%).</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>27.6 2026 interview reading list (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Curated map from this course to what interviewers test — revisit these chapters before loops.</p>
+<table>
+<thead>
+<tr>
+<th>Interview round</th>
+<th>Review these chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Screening</strong></td>
+<td>1, 5, 8, 9</td>
+</tr>
+<tr>
+<td><strong>RAG deep-dive</strong></td>
+<td>5, 10, 7, 11</td>
+</tr>
+<tr>
+<td><strong>Agents / MCP</strong></td>
+<td>3, 4, 20</td>
+</tr>
+<tr>
+<td><strong>System design</strong></td>
+<td>21 §21.6, 13, 19, 23</td>
+</tr>
+<tr>
+<td><strong>Security / governance</strong></td>
+<td>25, 22, 26</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weekly habit:</strong> One golden-set eval run after any prompt, embedding, or index change — same discipline as unit tests.</p>
+<p><strong>Next:</strong> <a href="../index.html">← Back to Index</a> · <a href="21_enterprise_usecases.html#216-system-design-capstone-multi-tenant-rag-at-10m-documents">Chapter 21 — System design capstone →</a></p>
+<hr />
+<p><strong>Next:</strong> <a href="../index.html">← Back to Index</a> · <a href="21_enterprise_usecases.html#216-system-design-capstone-multi-tenant-rag-at-10m-documents">Chapter 21 — System design capstone →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">
       <a class="nav-btn nav-back" href="../index.html">← All chapters</a>

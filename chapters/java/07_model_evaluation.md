@@ -324,4 +324,32 @@ class RagEvaluationTest {
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: How do you evaluate a RAG system before deploying to production?**
+> Four-layer evaluation: (1) **Retrieval quality**: check context precision (are retrieved docs relevant?) and recall (do we find all relevant docs?). Measure with annotated test set. (2) **Generation quality**: use RAGAS metrics — faithfulness (does answer stay in context?) and answer relevancy. (3) **End-to-end correctness**: compare against reference answers using LLM-as-judge or exact match. (4) **Non-functional**: latency P95, token cost per query, error rates under load.
+
+**Q: What is the difference between faithfulness and hallucination in LLM evaluation?**
+> They measure the same thing from different angles. Faithfulness (0-1) measures how well the answer is grounded in the provided context — a faithful answer only makes claims supported by the context. Hallucination rate (0-1) measures what fraction of the answer's claims are NOT in the context. A faithfulness of 0.9 corresponds roughly to a hallucination rate of 0.1.
+
+**Q: Why is LLM-as-judge sometimes unreliable and how do you mitigate it?**
+> Issues: (1) **Position bias** — LLMs favor the first answer in comparisons. Mitigation: randomize order. (2) **Verbosity bias** — LLMs prefer longer, more detailed answers. Mitigation: explicitly instruct to prefer conciseness. (3) **Self-enhancement** — GPT-4 prefers GPT-4 outputs. Mitigation: use a different model for judging. (4) **Inconsistency** — same input → different scores. Mitigation: temperature=0, few-shot examples with calibrated scores, run 3× and average.
+
+**Q: How would you set up continuous evaluation for a production RAG system?**
+> (1) **Log everything**: store every {question, retrieved_docs, answer} in a database. (2) **Automated nightly eval**: run RAGAS on a random sample of 100 queries per night; alert if faithfulness drops below threshold. (3) **User feedback**: add 👍/👎 buttons; monitor approval rate. (4) **Regression suite**: maintain 200 golden Q&A pairs; run on every deployment. (5) **Drift detection**: monitor embedding distribution of incoming queries — if queries shift, retrieval quality may degrade.
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: Explain RAGAS metrics an interviewer expects you to name.**
+> **Faithfulness:** answer grounded in context. **Answer relevancy:** response addresses question. **Context precision/recall:** retrieval quality. Use on golden set in CI; sample production traces for online monitoring.
+
+**Q: LLM-as-judge — pitfalls?**
+> Judge model bias, position bias, and cost. Mitigate: rubric-based prompts, multiple judges, human audit sample, never sole gate for safety-critical decisions.
+
+---
+
+
 **Next:** [Chapter 8 — Prompt Engineering Techniques →](08_prompt_engineering.md)

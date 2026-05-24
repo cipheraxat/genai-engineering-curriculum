@@ -369,4 +369,46 @@ class RAGIntegrationTest {
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Agile for AI means eval-driven acceptance criteria — not "looks good in demo."
+
+**Q: What is eval-driven development for GenAI?**
+> Define golden Q&A set before prompt tuning. Acceptance: faithfulness ≥ X, relevancy ≥ Y on golden set + no safety regressions. Same story can't close without CI eval pass — analogous to TDD red-green for LLM features.
+
+**Q: How do you write a user story for a RAG feature?**
+> Include: data sources, eval thresholds, citation requirement, latency budget, and rollback plan. Example AC: "Given golden set, faithfulness ≥ 0.85; every answer cites ≥1 source or refuses."
+
+**Q: How do sprints differ for AI vs traditional backend teams?**
+> More time on data quality, eval iteration, and prompt/registry review. Demo includes eval dashboard delta, not only UI. Spikes for retrieval quality before feature commits.
+
+**Q: Post-mortem for a production hallucination incident — what steps?**
+> Roll back prompt/index, identify trace IDs, root-cause (bad chunk? missing rerank?), add case to golden set, fix pipeline, re-run eval gate before redeploy.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 26.4 Eval-driven delivery (2026 supplement)
+
+**Tutor's framing:** TDD for GenAI means golden datasets before prompt tuning.
+
+**Golden-set workflow:** (1) collect 50–200 real user questions, (2) label ideal answers + source docs, (3) commit `eval/golden.jsonl` to git, (4) CI runs RAGAS/DeepEval on every PR touching prompts or retrieval.
+
+**Story acceptance criteria template:**
+```
+Given the golden eval set,
+When I deploy prompt version X,
+Then faithfulness >= 0.85 AND answer_relevancy >= 0.80 AND no regression on safety cases.
+```
+
+**Incident response for model regressions:** Roll back prompt/index (see Ch 24), post-mortem with trace IDs, add failing case to golden set to prevent recurrence.
+
+**Next:** [Chapter 27 — Continuous Learning & Staying Current →](27_continuous_learning.md)
+
+---
+
+
 **Next:** [Chapter 27 — Continuous Learning & Staying Current →](27_continuous_learning.md)

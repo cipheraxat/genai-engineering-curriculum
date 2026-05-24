@@ -192,4 +192,31 @@ String answer = assistant.answer("What produces ATP?");
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: What is the difference between a bi-encoder and a cross-encoder? When do you use each?**
+> A **bi-encoder** (like text-embedding-3) encodes query and document independently into vectors, then measures similarity. Fast — you can pre-compute document embeddings and search in milliseconds, but less accurate. A **cross-encoder** takes both query and document as input together and outputs a relevance score — much more accurate but ~100× slower because you can't pre-compute. **Use bi-encoder for first-pass retrieval (speed), cross-encoder for reranking top results (accuracy).**
+
+**Q: What is NDCG and why use it over simple precision/recall for evaluating retrieval?**
+> NDCG (Normalized Discounted Cumulative Gain) is a ranking metric that rewards finding relevant documents in the TOP positions. Precision@5 doesn't distinguish between: [relevant, irrelevant, relevant, irrelevant, relevant] and [irrelevant, irrelevant, relevant, relevant, relevant]. NDCG gives the first ranking a higher score because the relevant docs appear earlier. This matters because in RAG, you typically only use the top 3 results — if relevant docs are ranked 4th and 5th, they don't help you.
+
+**Q: How do you handle documents in multiple languages in a semantic search system?**
+> Options: (1) **Multilingual embeddings**: use models like `multilingual-e5-large` or Cohere's multilingual embedding model that map different languages to the same semantic space — "cat" and "chat" (French) are close in the vector space. (2) **Translation pipeline**: translate all documents to English at index time, then search in English. Simpler but loses nuance. (3) **Language-specific indexes**: separate indexes per language; route queries to the right index after language detection. Best when queries are clearly in one language.
+
+**Q: Walk me through what happens when a user submits a query to your retrieval system.**
+> (1) Query preprocessing: clean input, detect language, extract key terms. (2) Parallel retrieval: simultaneously run BM25 (keyword) and ANN (semantic) search on the vector DB. (3) Score fusion: combine keyword and semantic scores (e.g., 40% BM25 + 60% cosine). (4) Candidate pool: typically top 15-20 docs after fusion. (5) Cross-encoder reranking: run cross-encoder on all candidates, get more accurate relevance scores. (6) Threshold + trim: drop docs below minimum relevance, keep top 3-5. (7) Contextual compression: optionally use LLM to extract only relevant sentences from each chunk. (8) Return to generator.
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Interview must-say:** "Bi-encoder for recall, cross-encoder for precision" — vector search gets top-20 candidates cheaply; reranker sorts top-5 accurately before the LLM sees context.
+
+**Q: Why reciprocal rank fusion (RRF) for hybrid search?**
+> BM25 and dense scores aren't on the same scale — RRF merges ranked lists without normalizing raw scores. Robust default when you don't have labeled data to tune fusion weights.
+
+---
+
+
 **Next:** [Chapter 11 — Structured & Unstructured Data Processing →](11_data_processing.md)

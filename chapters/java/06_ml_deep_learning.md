@@ -298,4 +298,28 @@ Criteria<String, String> criteria = Criteria.builder()
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: Explain backpropagation in simple terms.**
+> During training, we measure how wrong the model is (forward pass → loss). Backpropagation then calculates how much each weight contributed to the error, working backwards from output to input using the chain rule of calculus. The gradient tells us in which direction to nudge each weight to reduce the error. The optimizer (e.g., Adam) uses these gradients to update all weights simultaneously.
+
+**Q: What is overfitting and how do you prevent it?**
+> Overfitting occurs when the model memorizes training data instead of learning generalizable patterns (high train accuracy, low validation accuracy). Prevention strategies: (1) **Dropout**: randomly zero out neurons during training, forcing redundancy. (2) **Early stopping**: stop training when validation loss stops improving. (3) **Weight decay (L2)**: penalize large weights in the loss function. (4) **Data augmentation**: artificially increase training set size. (5) **Reduce model complexity**: fewer layers or parameters.
+
+**Q: Why use LoRA instead of full fine-tuning for LLMs?**
+> A 7B parameter LLM needs ~28GB GPU RAM for full fine-tuning (4 bytes/parameter). Most teams don't have this hardware. LoRA trains only tiny "adapter" matrices (rank 16 ≈ 0.1% of parameters), reducing GPU RAM to ~8GB while achieving similar task performance. The original weights are frozen (don't change), so you can easily switch between LoRA adapters for different tasks on the same base model.
+
+**Q: What's the difference between cross-entropy loss and MSE loss?**
+> MSE (Mean Squared Error) measures squared difference between prediction and target — used for regression (predicting a number). Cross-entropy measures the difference between two probability distributions — used for classification (predicting a class). For sentiment analysis, cross-entropy is correct: it penalizes confidently wrong predictions much more than uncertain ones.
+
+**Q: How would you fine-tune a model for a domain-specific task with only 500 labeled examples?**
+> With only 500 examples, full fine-tuning risks overfitting. Strategy: (1) Use a smaller pretrained model (DistilBERT, not BERT-large). (2) Freeze most layers — only train the last 2 transformer blocks + classifier head. (3) Use aggressive regularization: dropout 0.4, weight decay 0.1. (4) Data augmentation: paraphrase with back-translation, synonym replacement. (5) Consider few-shot prompting with GPT-4o — might outperform fine-tuning on 500 examples with zero GPU cost.
+
+**See also:** Ch. 5 "RAG vs Fine-tuning vs Prompt Engineering decision framework" — use that table before deciding to fine-tune.
+
+---
+
+
 **Next:** [Chapter 7 — Model Evaluation Frameworks & LLM Metrics →](07_model_evaluation.md)

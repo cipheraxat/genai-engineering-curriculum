@@ -728,6 +728,164 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Senior candidates translate business ambiguity into build/buy/comply decisions — not just architecture diagrams.</p>
+<p><strong>Q: Build vs buy for an enterprise copilot?</strong></p>
+<blockquote>
+<p><strong>Buy</strong> (Microsoft Copilot, Glean) when workflows are standard and time-to-value beats customization. <strong>Build</strong> when proprietary data/tools (MCP), strict eval/governance, or vertical workflows (legal cite-check, support ticket actions) require control.</p>
+</blockquote>
+<p><strong>Q: What adoption metrics prove GenAI ROI?</strong></p>
+<blockquote>
+<p>Weekly active users, queries per seat, task completion rate, thumbs-down rate, escalation-to-human rate, and time saved (sampled user studies). Technology success = usage + quality, not demo quality.</p>
+</blockquote>
+<p><strong>Q: How do data residency requirements affect architecture?</strong></p>
+<blockquote>
+<p>EU PII → EU-region embedding + inference + vector store; some sectors require on-prem. Document in ADR; never replicate production indexes across regions without legal review.</p>
+</blockquote>
+<p><strong>Q: Walk through prioritizing three GenAI use cases for a Fortune 500.</strong></p>
+<blockquote>
+<p>Score on: (1) data readiness, (2) measurable KPI, (3) risk tier, (4) integration complexity. Start with low-risk high-volume (support KB RAG) before agentic write actions (create tickets, send emails).</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>21.5 Enterprise decision framework (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Senior engineers translate ambiguity into build/buy/comply decisions.</p>
+<p><strong>Data residency:</strong> EU data → EU region embedding + inference; some sectors require on-prem vector DB. Document decision in architecture review.</p>
+<p><strong>Build vs buy copilot:</strong> Buy (Microsoft Copilot, Glean) when standard workflows; build when proprietary data, custom tools (MCP), or strict eval/governance requirements.</p>
+<p><strong>Adoption metrics:</strong> Track active users, queries per week, thumbs-down rate, escalation to human — technology succeeds only if teams use it.</p>
+<hr />
+<h2>21.6 System design capstone: multi-tenant RAG at 10M documents</h2>
+<p><strong>Tutor's framing:</strong> This is the narrative senior interviews expect — use it as a 35-minute whiteboard script. Tie each step to course chapters.</p>
+<h3>Requirements (clarify first)</h3>
+<ul>
+<li>10M documents, ~50 KB avg, multi-tenant SaaS (1000+ customers)</li>
+<li>P95 latency &lt; 8s end-to-end; faithfulness ≥ 0.85 on golden set</li>
+<li>EU tenants: data never leaves <code>eu-west-1</code></li>
+<li>Zero cross-tenant retrieval (hard requirement)</li>
+</ul>
+<h3>Architecture (numbered flow)</h3>
+<div class="codehilite"><pre><span></span><code><span class="nv">Ingest</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Normalize</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Chunk</span><span class="o">+</span><span class="nv">metadata</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Embed</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Index</span><span class="w"> </span><span class="ss">(</span><span class="nv">per</span><span class="o">-</span><span class="nv">tenant</span><span class="w"> </span><span class="nv">filter</span><span class="ss">)</span>
+<span class="w">  </span>→<span class="w"> </span><span class="nv">Query</span><span class="w"> </span><span class="nv">embed</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Hybrid</span><span class="w"> </span><span class="nv">retrieve</span><span class="w"> </span><span class="ss">(</span><span class="nv">k</span><span class="o">=</span><span class="mi">20</span><span class="ss">)</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Cross</span><span class="o">-</span><span class="nv">encoder</span><span class="w"> </span><span class="nv">rerank</span><span class="w"> </span><span class="ss">(</span><span class="nv">k</span><span class="o">=</span><span class="mi">5</span><span class="ss">)</span>
+<span class="w">  </span>→<span class="w"> </span><span class="nv">CRAG</span><span class="w"> </span><span class="nv">grade</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Generate</span><span class="w"> </span><span class="nv">w</span><span class="o">/</span><span class="w"> </span><span class="nv">citations</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Log</span><span class="w"> </span><span class="nv">trace</span><span class="w"> </span>→<span class="w"> </span><span class="nv">Feedback</span><span class="w"> </span><span class="k">loop</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Decision</th>
+<th>Tradeoff</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ingest</strong></td>
+<td>Unstructured/Docling, content_hash incremental</td>
+<td>Quality vs speed</td>
+<td>11</td>
+</tr>
+<tr>
+<td><strong>Chunk</strong></td>
+<td>800 tokens, 150 overlap, contextual headers</td>
+<td>Recall vs context size</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>Index</strong></td>
+<td>Qdrant/OpenSearch hybrid, HNSW, <code>tenant_id</code> mandatory filter</td>
+<td>Cost vs ops</td>
+<td>9, 10</td>
+</tr>
+<tr>
+<td><strong>Retrieve</strong></td>
+<td>BM25 + dense, RRF fusion</td>
+<td>Latency +20ms, recall +15%</td>
+<td>10</td>
+</tr>
+<tr>
+<td><strong>Rerank</strong></td>
+<td>cross-encoder top-5 from top-20</td>
+<td>+200ms, precision ↑</td>
+<td>10</td>
+</tr>
+<tr>
+<td><strong>Generate</strong></td>
+<td>GPT-4o-mini default, cite or refuse</td>
+<td>Cost vs quality</td>
+<td>8, 15</td>
+</tr>
+<tr>
+<td><strong>Eval</strong></td>
+<td>RAGAS in CI, 200 golden Q/A per tenant tier</td>
+<td>Blocks bad deploys</td>
+<td>7, 16</td>
+</tr>
+<tr>
+<td><strong>Ops</strong></td>
+<td>Langfuse traces, index alias rollback</td>
+<td>MTTR &lt; 15 min</td>
+<td>17, 24</td>
+</tr>
+</tbody>
+</table>
+<h3>Scaling 10M docs</h3>
+<ul>
+<li><strong>Shard</strong> by <code>tenant_id</code> + document hash prefix — avoid single 10M-vector flat index</li>
+<li><strong>Async ingest queue</strong> — SQS + embedding workers; never block API on re-index</li>
+<li><strong>Cache</strong> query embeddings (Redis, 1h TTL) + prompt prefix caching for static system prompt</li>
+<li><strong>Read path SLA:</strong> embed 50ms + retrieve 100ms + rerank 200ms + LLM 3–5s</li>
+</ul>
+<h3>Failure modes (say these aloud in interviews)</h3>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stale index</td>
+<td>Wrong policy answers</td>
+<td>Incremental upsert on <code>content_hash</code> change</td>
+</tr>
+<tr>
+<td>Bad chunks</td>
+<td>Right doc, wrong paragraph</td>
+<td>Layout-aware PDF parse, smaller chunks</td>
+</tr>
+<tr>
+<td>Cross-tenant leak</td>
+<td>Customer A sees B's doc</td>
+<td>Metadata filter in vector DB query, integration test per tenant</td>
+</tr>
+<tr>
+<td>Hallucination</td>
+<td>Confident wrong cite</td>
+<td>CRAG + require citation span in context</td>
+</tr>
+<tr>
+<td>Cost spike</td>
+<td>One tenant exhausts budget</td>
+<td>Per-tenant token budget + model routing (Ch. 23)</td>
+</tr>
+</tbody>
+</table>
+<h3>Rollback runbook (30 seconds in interview)</h3>
+<ol>
+<li>Revert prompt registry tag → <code>support_v3</code></li>
+<li>Swap index alias <code>docs_prod</code> → previous version</li>
+<li>Canary 5% traffic, compare faithfulness on golden set</li>
+<li>Post-mortem: add failing query to eval set</li>
+</ol>
+<blockquote>
+<p><strong>Portfolio tip:</strong> Build a scaled-down version (10k docs, 3 tenants) with README eval scores and a trace screenshot — stronger than slides alone.</p>
+</blockquote>
 <p><strong>Next:</strong> <a href="22_responsible_ai.html">Chapter 22 — Responsible AI &amp; Ethics →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

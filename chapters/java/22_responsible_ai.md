@@ -873,4 +873,57 @@ Rule of thumb: use JGuardrails when you need a pre-built, composable pipeline wi
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Governance questions are weighted heavily in regulated industries — tie ethics to operational controls.
+
+**Q: Summarize OWASP LLM Top 10 risks you'd mitigate in RAG.**
+> Prompt injection (malicious docs + user input), insecure output handling (XSS from LLM HTML), excessive agency (tools without confirmation), sensitive info disclosure (PII in retrieval), supply chain (untrusted MCP servers). Defense: ingest sanitization, output filtering, least-privilege tools.
+
+**Q: What is a model card and what must it include?**
+> Intended use, limitations, training/eval data summary, benchmark scores on golden set, known failure modes, last updated, human oversight path. Required for EU AI Act high-risk documentation.
+
+**Q: How do you operationalize red-teaming for LLM apps?**
+> Scheduled adversarial prompt suites (garak, custom injection sets) in staging CI; block deploy on critical failures; rotate attack sets quarterly; log incidents with trace IDs and add cases to golden set.
+
+**Q: How do you handle biased or harmful outputs in production?**
+> Pre-deploy bias eval on golden set, output classifiers for blocked categories, human review queue for flagged traces, incident runbook with rollback (Chapter 24), and user reporting flow.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 22.8 Compliance & red-teaming (2026 supplement)
+
+**Tutor's framing:** Regulated enterprises need checklists, not slide decks.
+
+**EU AI Act / NIST AI RMF (operational):** Document model purpose, data sources, human oversight path, and incident response for harmful outputs. High-risk use cases require conformity assessments.
+
+**Red-team automation:** Run scheduled prompt injection suites (garak, custom adversarial sets) in CI staging — block deploy on critical failures.
+
+**Model cards:** For each deployed model/prompt version, publish: intended use, limitations, eval scores on golden set, last updated date.
+
+**Next:** [Chapter 23 — Performance & Cost Optimization →](23_performance_cost.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 22.8 Compliance & red-teaming (2026 supplement)
+
+**Tutor's framing:** Regulated enterprises need checklists, not slide decks.
+
+**EU AI Act / NIST AI RMF (operational):** Document model purpose, data sources, human oversight path, and incident response for harmful outputs. High-risk use cases require conformity assessments.
+
+**Red-team automation:** Run scheduled prompt injection suites (garak, custom adversarial sets) in CI staging — block deploy on critical failures.
+
+**Model cards:** For each deployed model/prompt version, publish: intended use, limitations, eval scores on golden set, last updated date.
+
+**Next:** [Chapter 23 — Performance & Cost Optimization →](23_performance_cost.md)
+
+---
+
+
 **Next:** [Chapter 23 — Performance & Cost Optimization →](23_performance_cost.md)

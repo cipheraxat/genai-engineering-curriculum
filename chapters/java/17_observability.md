@@ -324,4 +324,101 @@ public class ServiceNowClient {
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: What's the difference between metrics, logs, and traces?**
+> **Metrics** are aggregated numbers over time — request rate, error %, P99 latency. They tell you *that* something is wrong ("error rate is 15%"). **Logs** are timestamped records of individual events — they tell you *what happened* ("request from user X failed with ConnectionError at 14:32:01"). **Traces** follow a request across multiple services — they tell you *where the bottleneck is* ("the request spent 120ms in retrieval, 330ms waiting for the LLM, 50ms in post-processing"). You need all three: metrics for alerting, logs for diagnosis, traces for root-cause analysis.
+
+**Q: How would you set up monitoring for a RAG system specifically?**
+> Beyond standard API monitoring, add GenAI-specific metrics: (1) **Token usage by model/endpoint** — tracks cost. (2) **RAG quality scores** (faithfulness, relevancy) — run async evaluation on sampled requests. (3) **Retrieval metrics**: number of docs retrieved, average similarity score of retrieved docs. (4) **User feedback**: thumbs up/down rate. (5) **Context window usage**: what % of context window is typically used. Track these in Prometheus, visualize in Grafana, alert when quality drops below threshold.
+
+**Q: What is cardinality and why does it matter for Prometheus labels?**
+> Cardinality is the number of unique label value combinations. A label like `model` might have 5 values (low cardinality, fine). A label like `user_id` could have 1 million values — that would create 1M separate time series, consuming enormous memory in Prometheus. **Rule of thumb**: never use unbounded values (user IDs, request IDs, full URLs) as Prometheus labels. Keep cardinality under ~10,000 per metric. If you need per-user analysis, use logs (which are event-based, not aggregated by label).
+
+**Q: How do you trace a request across multiple microservices?**
+> Use distributed tracing with a correlation ID. (1) The API gateway generates a `trace-id` (UUID) for each request and adds it to headers. (2) Each service passes this header to downstream calls. (3) Each service creates a "span" — a timed segment of work — and reports it with the trace ID to a collector (Jaeger, Zipkin, Datadog). (4) The collector assembles the full trace: you see the entire call tree with timing for each service/operation. OpenTelemetry is the standard SDK for this — use it so you can swap between Jaeger, Datadog, etc. without changing your code.
+
+---
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Interview must-say:** "I'd split the trace into embed → retrieve → rerank → generate spans and fix the slowest segment first — most RAG regressions are retrieval, not the LLM."
+
+**Q: RAG latency is high — how do you decompose it in a system design answer?**
+> Report p50/p95 per stage: query embedding, vector search, rerank, LLM time-to-first-token, total generation. Optimize the dominant segment (often too many chunks sent to the model or missing query embedding cache).
+
+**Q: What GenAI metrics belong on a production dashboard?**
+> Faithfulness/relevancy (sampled), retrieval hit rate, avg similarity score, tokens in/out, cost per tenant, p95 end-to-end latency, and thumbs-up/down rate — alert on eval regression, not only HTTP 5xx.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 17.9 LLM-native observability (2026 supplement)
+
+**Tutor's framing:** Generic APM misses retrieval faithfulness — use LLM-aware tracing.
+
+```java
+# Langfuse — trace RAG pipeline (conceptual)
+Langfuse4j / Micrometer tracing
+
+@Observed / custom span
+def rag_query(question: str):
+    docs = retriever.invoke(question)  # Logged as span
+    answer = llm.invoke(format_prompt(docs, question))
+    return answer
+
+```
+
+**LLM-specific metrics to dashboard:** retrieval hit rate, avg similarity score, faithfulness score (sampled), tokens in/out per request, cost USD per tenant, p95 latency by model tier.
+
+**Cost attribution:** Tag every trace with `tenant_id`, `feature`, `model` — finance teams require per-product AI cost reports.
+
+**Next:** [Chapter 18 — Cloud AI Platforms →](18_cloud_platforms.md)
+
+---
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Interview must-say:** "I'd split the trace into embed → retrieve → rerank → generate spans and fix the slowest segment first — most RAG regressions are retrieval, not the LLM."
+
+**Q: RAG latency is high — how do you decompose it in a system design answer?**
+> Report p50/p95 per stage: query embedding, vector search, rerank, LLM time-to-first-token, total generation. Optimize the dominant segment (often too many chunks sent to the model or missing query embedding cache).
+
+**Q: What GenAI metrics belong on a production dashboard?**
+> Faithfulness/relevancy (sampled), retrieval hit rate, avg similarity score, tokens in/out, cost per tenant, p95 end-to-end latency, and thumbs-up/down rate — alert on eval regression, not only HTTP 5xx.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 17.9 LLM-native observability (2026 supplement)
+
+**Tutor's framing:** Generic APM misses retrieval faithfulness — use LLM-aware tracing.
+
+```java
+# Langfuse — trace RAG pipeline (conceptual)
+Langfuse4j / Micrometer tracing
+
+@Observed / custom span
+def rag_query(question: str):
+    docs = retriever.invoke(question)  # Logged as span
+    answer = llm.invoke(format_prompt(docs, question))
+    return answer
+
+```
+
+**LLM-specific metrics to dashboard:** retrieval hit rate, avg similarity score, faithfulness score (sampled), tokens in/out per request, cost USD per tenant, p95 latency by model tier.
+
+**Cost attribution:** Tag every trace with `tenant_id`, `feature`, `model` — finance teams require per-product AI cost reports.
+
+**Next:** [Chapter 18 — Cloud AI Platforms →](18_cloud_platforms.md)
+
+---
+
+
 **Next:** [Chapter 18 — Cloud AI Platforms →](18_cloud_platforms.md)

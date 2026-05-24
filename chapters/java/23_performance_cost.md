@@ -343,4 +343,238 @@ public class PromptCompressor {
 
 ---
 
+## 23.5 Worked cost model & latency budget (2026 supplement)
+
+**Tutor's framing:** Senior interviews want numbers, not slogans. Use this template in system design rounds.
+
+### Monthly cost estimate (1M RAG requests)
+
+Assume per request: 2,000 input tokens (system + 5 chunks), 400 output tokens, `gpt-4o-mini` pricing ~$0.15/1M input and ~$0.60/1M output (verify current provider pricing).
+
+```java
+REQUESTS_PER_MONTH = 1_000_000
+INPUT_TOKENS = 2_000
+OUTPUT_TOKENS = 400
+PRICE_INPUT_PER_1M = 0.15
+PRICE_OUTPUT_PER_1M = 0.60
+
+llm_monthly = REQUESTS_PER_MONTH * (
+    (INPUT_TOKENS / 1_000_000) * PRICE_INPUT_PER_1M
+    + (OUTPUT_TOKENS / 1_000_000) * PRICE_OUTPUT_PER_1M
+)
+# ≈ $300 + $240 = $540/mo LLM only
+
+embedding_monthly = REQUESTS_PER_MONTH * (500 / 1_000_000) * 0.02  # query embed only
+# Add reranker API, vector DB hosting, GPU if self-hosted — often 2–3× LLM line item
+
+print(f"LLM API (mini): ${llm_monthly:,.0f}/mo")
+```
+
+**Cost levers to narrate in interviews:** model routing (−40–60% on easy queries), prompt caching on static prefix (−30–50% on repeated system+RAG context), semantic cache on FAQs (−20–40% hit rate dependent), batch API for offline jobs (−50%), smaller embedding model for query-only paths.
+
+### End-to-end latency budget (p95 target: 8s)
+
+| Stage | Typical p95 | Optimization |
+|-------|-------------|----------------|
+| Query embedding | 30–80 ms | Cache embedding by query hash |
+| Hybrid retrieve k=20 | 80–150 ms | HNSW tuning, shard by tenant |
+| Cross-encoder rerank | 150–300 ms | Rerank top-20 → top-5 only |
+| LLM TTFT | 200–500 ms | Smaller model route, vLLM batching |
+| Token generation (400 tok) | 2–4 s | Streaming (perceived latency ↓) |
+| **Total** | **~3–5 s** | Parallel embed + classify where possible |
+
+```java
+# Interview must-say: "I'd trace each span in Langfuse/Datadog before optimizing generation."
+LATENCY_BUDGET_MS = {
+    "embed_query": 50,
+    "retrieve": 120,
+    "rerank": 200,
+    "llm_ttft": 400,
+    "generation": 3000,
+}
+assert sum(LATENCY_BUDGET_MS.values()) < 8000, "Fits 8s p95 with network margin"
+```
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: Walk through cutting a $50k/month AI bill by half without killing quality.**
+> (1) Measure: cost per tenant/feature/model in traces. (2) Route 60% of traffic to mini tier with golden-set regression check. (3) Prompt-cache static system+RAG prefix. (4) Semantic cache top FAQs with TTL + index version invalidation. (5) Right-size retrieval k and reranker. (6) Batch nightly jobs off real-time path.
+
+---
+
+
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Cost/latency optimization is a daily senior task — prompt caching, routing, and caching layers.
+
+**Q: How does prompt caching reduce LLM cost?**
+> Providers cache identical prefix tokens (system prompt + static RAG context). Structure prompts: static content first, variable user query last. Changing prefix invalidates cache — keep retrieved docs stable across turns when possible.
+
+**Q: Compare semantic cache vs exact cache for RAG.**
+> **Exact:** hash query string — cheap, misses paraphrases. **Semantic:** embed query, match similar past Q&A — higher hit rate, risk of stale/wrong answer if index updated. Use TTL + invalidate on index version bump.
+
+**Q: How do you decompose end-to-end RAG latency?**
+> Embed query → vector search → rerank → LLM TTFT → token generation. Profile each span in traces. Typical wins: cache embeddings, reduce k before rerank, smaller/faster reranker, route easy queries to smaller model.
+
+**Q: When do you route requests to a smaller model?**
+> Classifier or heuristic routes FAQs to haiku/mini tier; complex reasoning to flagship. Measure quality regression on golden set per route. Cascade: try cheap model, escalate if confidence low.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 23.4 Provider cost levers (2026 supplement)
+
+**Tutor's framing:** Beyond semantic caching — use vendor features designed for cost.
+
+**Prompt caching (OpenAI/Anthropic):** Repeated system prompts and RAG context prefixes cache at ~50–90% discount — structure prompts with static prefix first, variable user query last.
+
+**Batch API:** Non-real-time workloads (nightly summarization, bulk embedding) use batch endpoints at ~50% lower cost with 24h SLA.
+
+**KV-cache aware context:** Keep system prompt + retrieved docs stable across turns — changing prefix invalidates cache and increases cost.
+
+---
+
+## 23.5 Worked cost model & latency budget (2026 supplement)
+
+**Tutor's framing:** Senior interviews want numbers, not slogans. Use this template in system design rounds.
+
+### Monthly cost estimate (1M RAG requests)
+
+Assume per request: 2,000 input tokens (system + 5 chunks), 400 output tokens, `gpt-4o-mini` pricing ~$0.15/1M input and ~$0.60/1M output (verify current provider pricing).
+
+```java
+REQUESTS_PER_MONTH = 1_000_000
+INPUT_TOKENS = 2_000
+OUTPUT_TOKENS = 400
+PRICE_INPUT_PER_1M = 0.15
+PRICE_OUTPUT_PER_1M = 0.60
+
+llm_monthly = REQUESTS_PER_MONTH * (
+    (INPUT_TOKENS / 1_000_000) * PRICE_INPUT_PER_1M
+    + (OUTPUT_TOKENS / 1_000_000) * PRICE_OUTPUT_PER_1M
+)
+# ≈ $300 + $240 = $540/mo LLM only
+
+embedding_monthly = REQUESTS_PER_MONTH * (500 / 1_000_000) * 0.02  # query embed only
+# Add reranker API, vector DB hosting, GPU if self-hosted — often 2–3× LLM line item
+
+print(f"LLM API (mini): ${llm_monthly:,.0f}/mo")
+```
+
+**Cost levers to narrate in interviews:** model routing (−40–60% on easy queries), prompt caching on static prefix (−30–50% on repeated system+RAG context), semantic cache on FAQs (−20–40% hit rate dependent), batch API for offline jobs (−50%), smaller embedding model for query-only paths.
+
+### End-to-end latency budget (p95 target: 8s)
+
+| Stage | Typical p95 | Optimization |
+|-------|-------------|----------------|
+| Query embedding | 30–80 ms | Cache embedding by query hash |
+| Hybrid retrieve k=20 | 80–150 ms | HNSW tuning, shard by tenant |
+| Cross-encoder rerank | 150–300 ms | Rerank top-20 → top-5 only |
+| LLM TTFT | 200–500 ms | Smaller model route, vLLM batching |
+| Token generation (400 tok) | 2–4 s | Streaming (perceived latency ↓) |
+| **Total** | **~3–5 s** | Parallel embed + classify where possible |
+
+```java
+# Interview must-say: "I'd trace each span in Langfuse/Datadog before optimizing generation."
+LATENCY_BUDGET_MS = {
+    "embed_query": 50,
+    "retrieve": 120,
+    "rerank": 200,
+    "llm_ttft": 400,
+    "generation": 3000,
+}
+assert sum(LATENCY_BUDGET_MS.values()) < 8000, "Fits 8s p95 with network margin"
+```
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: Walk through cutting a $50k/month AI bill by half without killing quality.**
+> (1) Measure: cost per tenant/feature/model in traces. (2) Route 60% of traffic to mini tier with golden-set regression check. (3) Prompt-cache static system+RAG prefix. (4) Semantic cache top FAQs with TTL + index version invalidation. (5) Right-size retrieval k and reranker. (6) Batch nightly jobs off real-time path.
+
+**Next:** [Chapter 24 — MLOps for LLM Applications →](24_mlops.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 23.4 Provider cost levers (2026 supplement)
+
+**Tutor's framing:** Beyond semantic caching — use vendor features designed for cost.
+
+**Prompt caching (OpenAI/Anthropic):** Repeated system prompts and RAG context prefixes cache at ~50–90% discount — structure prompts with static prefix first, variable user query last.
+
+**Batch API:** Non-real-time workloads (nightly summarization, bulk embedding) use batch endpoints at ~50% lower cost with 24h SLA.
+
+**KV-cache aware context:** Keep system prompt + retrieved docs stable across turns — changing prefix invalidates cache and increases cost.
+
+---
+
+## 23.5 Worked cost model & latency budget (2026 supplement)
+
+**Tutor's framing:** Senior interviews want numbers, not slogans. Use this template in system design rounds.
+
+### Monthly cost estimate (1M RAG requests)
+
+Assume per request: 2,000 input tokens (system + 5 chunks), 400 output tokens, `gpt-4o-mini` pricing ~$0.15/1M input and ~$0.60/1M output (verify current provider pricing).
+
+```java
+REQUESTS_PER_MONTH = 1_000_000
+INPUT_TOKENS = 2_000
+OUTPUT_TOKENS = 400
+PRICE_INPUT_PER_1M = 0.15
+PRICE_OUTPUT_PER_1M = 0.60
+
+llm_monthly = REQUESTS_PER_MONTH * (
+    (INPUT_TOKENS / 1_000_000) * PRICE_INPUT_PER_1M
+    + (OUTPUT_TOKENS / 1_000_000) * PRICE_OUTPUT_PER_1M
+)
+# ≈ $300 + $240 = $540/mo LLM only
+
+embedding_monthly = REQUESTS_PER_MONTH * (500 / 1_000_000) * 0.02  # query embed only
+# Add reranker API, vector DB hosting, GPU if self-hosted — often 2–3× LLM line item
+
+print(f"LLM API (mini): ${llm_monthly:,.0f}/mo")
+```
+
+**Cost levers to narrate in interviews:** model routing (−40–60% on easy queries), prompt caching on static prefix (−30–50% on repeated system+RAG context), semantic cache on FAQs (−20–40% hit rate dependent), batch API for offline jobs (−50%), smaller embedding model for query-only paths.
+
+### End-to-end latency budget (p95 target: 8s)
+
+| Stage | Typical p95 | Optimization |
+|-------|-------------|----------------|
+| Query embedding | 30–80 ms | Cache embedding by query hash |
+| Hybrid retrieve k=20 | 80–150 ms | HNSW tuning, shard by tenant |
+| Cross-encoder rerank | 150–300 ms | Rerank top-20 → top-5 only |
+| LLM TTFT | 200–500 ms | Smaller model route, vLLM batching |
+| Token generation (400 tok) | 2–4 s | Streaming (perceived latency ↓) |
+| **Total** | **~3–5 s** | Parallel embed + classify where possible |
+
+```java
+# Interview must-say: "I'd trace each span in Langfuse/Datadog before optimizing generation."
+LATENCY_BUDGET_MS = {
+    "embed_query": 50,
+    "retrieve": 120,
+    "rerank": 200,
+    "llm_ttft": 400,
+    "generation": 3000,
+}
+assert sum(LATENCY_BUDGET_MS.values()) < 8000, "Fits 8s p95 with network margin"
+```
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: Walk through cutting a $50k/month AI bill by half without killing quality.**
+> (1) Measure: cost per tenant/feature/model in traces. (2) Route 60% of traffic to mini tier with golden-set regression check. (3) Prompt-cache static system+RAG prefix. (4) Semantic cache top FAQs with TTL + index version invalidation. (5) Right-size retrieval k and reranker. (6) Batch nightly jobs off real-time path.
+
+**Next:** [Chapter 24 — MLOps for LLM Applications →](24_mlops.md)
+
+---
+
+
 **Next:** [Chapter 24 — MLOps for LLM Applications →](24_mlops.md)

@@ -611,6 +611,85 @@ tokens_prompt &gt; 10000
 </tbody>
 </table>
 <hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What's the difference between metrics, logs, and traces?</strong></p>
+<blockquote>
+<p><strong>Metrics</strong> are aggregated numbers over time — request rate, error %, P99 latency. They tell you <em>that</em> something is wrong ("error rate is 15%"). <strong>Logs</strong> are timestamped records of individual events — they tell you <em>what happened</em> ("request from user X failed with ConnectionError at 14:32:01"). <strong>Traces</strong> follow a request across multiple services — they tell you <em>where the bottleneck is</em> ("the request spent 120ms in retrieval, 330ms waiting for the LLM, 50ms in post-processing"). You need all three: metrics for alerting, logs for diagnosis, traces for root-cause analysis.</p>
+</blockquote>
+<p><strong>Q: How would you set up monitoring for a RAG system specifically?</strong></p>
+<blockquote>
+<p>Beyond standard API monitoring, add GenAI-specific metrics: (1) <strong>Token usage by model/endpoint</strong> — tracks cost. (2) <strong>RAG quality scores</strong> (faithfulness, relevancy) — run async evaluation on sampled requests. (3) <strong>Retrieval metrics</strong>: number of docs retrieved, average similarity score of retrieved docs. (4) <strong>User feedback</strong>: thumbs up/down rate. (5) <strong>Context window usage</strong>: what % of context window is typically used. Track these in Prometheus, visualize in Grafana, alert when quality drops below threshold.</p>
+</blockquote>
+<p><strong>Q: What is cardinality and why does it matter for Prometheus labels?</strong></p>
+<blockquote>
+<p>Cardinality is the number of unique label value combinations. A label like <code>model</code> might have 5 values (low cardinality, fine). A label like <code>user_id</code> could have 1 million values — that would create 1M separate time series, consuming enormous memory in Prometheus. <strong>Rule of thumb</strong>: never use unbounded values (user IDs, request IDs, full URLs) as Prometheus labels. Keep cardinality under ~10,000 per metric. If you need per-user analysis, use logs (which are event-based, not aggregated by label).</p>
+</blockquote>
+<p><strong>Q: How do you trace a request across multiple microservices?</strong></p>
+<blockquote>
+<p>Use distributed tracing with a correlation ID. (1) The API gateway generates a <code>trace-id</code> (UUID) for each request and adds it to headers. (2) Each service passes this header to downstream calls. (3) Each service creates a "span" — a timed segment of work — and reports it with the trace ID to a collector (Jaeger, Zipkin, Datadog). (4) The collector assembles the full trace: you see the entire call tree with timing for each service/operation. OpenTelemetry is the standard SDK for this — use it so you can swap between Jaeger, Datadog, etc. without changing your code.</p>
+</blockquote>
+<hr />
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Interview must-say:</strong> "I'd split the trace into embed → retrieve → rerank → generate spans and fix the slowest segment first — most RAG regressions are retrieval, not the LLM."</p>
+<p><strong>Q: RAG latency is high — how do you decompose it in a system design answer?</strong></p>
+<blockquote>
+<p>Report p50/p95 per stage: query embedding, vector search, rerank, LLM time-to-first-token, total generation. Optimize the dominant segment (often too many chunks sent to the model or missing query embedding cache).</p>
+</blockquote>
+<p><strong>Q: What GenAI metrics belong on a production dashboard?</strong></p>
+<blockquote>
+<p>Faithfulness/relevancy (sampled), retrieval hit rate, avg similarity score, tokens in/out, cost per tenant, p95 end-to-end latency, and thumbs-up/down rate — alert on eval regression, not only HTTP 5xx.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>17.9 LLM-native observability (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Generic APM misses retrieval faithfulness — use LLM-aware tracing.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Langfuse</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">trace</span><span class="w"> </span><span class="n">RAG</span><span class="w"> </span><span class="nf">pipeline</span><span class="w"> </span><span class="p">(</span><span class="n">conceptual</span><span class="p">)</span>
+<span class="n">Langfuse4j</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Micrometer</span><span class="w"> </span><span class="n">tracing</span>
+
+<span class="nd">@Observed</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">custom</span><span class="w"> </span><span class="n">span</span>
+<span class="n">def</span><span class="w"> </span><span class="nf">rag_query</span><span class="p">(</span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">):</span>
+<span class="w">    </span><span class="n">docs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">retriever</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="n">question</span><span class="p">)</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">Logged</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">span</span>
+<span class="w">    </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="n">format_prompt</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span><span class="w"> </span><span class="n">question</span><span class="p">))</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">answer</span>
+</code></pre></div>
+
+<p><strong>LLM-specific metrics to dashboard:</strong> retrieval hit rate, avg similarity score, faithfulness score (sampled), tokens in/out per request, cost USD per tenant, p95 latency by model tier.</p>
+<p><strong>Cost attribution:</strong> Tag every trace with <code>tenant_id</code>, <code>feature</code>, <code>model</code> — finance teams require per-product AI cost reports.</p>
+<p><strong>Next:</strong> <a href="18_cloud_platforms.html">Chapter 18 — Cloud AI Platforms →</a></p>
+<hr />
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Interview must-say:</strong> "I'd split the trace into embed → retrieve → rerank → generate spans and fix the slowest segment first — most RAG regressions are retrieval, not the LLM."</p>
+<p><strong>Q: RAG latency is high — how do you decompose it in a system design answer?</strong></p>
+<blockquote>
+<p>Report p50/p95 per stage: query embedding, vector search, rerank, LLM time-to-first-token, total generation. Optimize the dominant segment (often too many chunks sent to the model or missing query embedding cache).</p>
+</blockquote>
+<p><strong>Q: What GenAI metrics belong on a production dashboard?</strong></p>
+<blockquote>
+<p>Faithfulness/relevancy (sampled), retrieval hit rate, avg similarity score, tokens in/out, cost per tenant, p95 end-to-end latency, and thumbs-up/down rate — alert on eval regression, not only HTTP 5xx.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>17.9 LLM-native observability (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Generic APM misses retrieval faithfulness — use LLM-aware tracing.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Langfuse</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">trace</span><span class="w"> </span><span class="n">RAG</span><span class="w"> </span><span class="nf">pipeline</span><span class="w"> </span><span class="p">(</span><span class="n">conceptual</span><span class="p">)</span>
+<span class="n">Langfuse4j</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Micrometer</span><span class="w"> </span><span class="n">tracing</span>
+
+<span class="nd">@Observed</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">custom</span><span class="w"> </span><span class="n">span</span>
+<span class="n">def</span><span class="w"> </span><span class="nf">rag_query</span><span class="p">(</span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">):</span>
+<span class="w">    </span><span class="n">docs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">retriever</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="n">question</span><span class="p">)</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">Logged</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">span</span>
+<span class="w">    </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">llm</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="n">format_prompt</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span><span class="w"> </span><span class="n">question</span><span class="p">))</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">answer</span>
+</code></pre></div>
+
+<p><strong>LLM-specific metrics to dashboard:</strong> retrieval hit rate, avg similarity score, faithfulness score (sampled), tokens in/out per request, cost USD per tenant, p95 latency by model tier.</p>
+<p><strong>Cost attribution:</strong> Tag every trace with <code>tenant_id</code>, <code>feature</code>, <code>model</code> — finance teams require per-product AI cost reports.</p>
+<p><strong>Next:</strong> <a href="18_cloud_platforms.html">Chapter 18 — Cloud AI Platforms →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="18_cloud_platforms.html">Chapter 18 — Cloud AI Platforms →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

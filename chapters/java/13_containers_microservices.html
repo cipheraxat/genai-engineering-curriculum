@@ -572,6 +572,45 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Senior loops ask how you'd deploy RAG + inference on Kubernetes — GPU scheduling, secrets, and health checks.</p>
+<p><strong>Q: How do you containerize a RAG microservice stack?</strong></p>
+<blockquote>
+<p>Separate images: (1) API gateway / Spring Boot, (2) embedding worker (CPU), (3) optional vLLM inference (GPU). Shared secrets via K8s Secrets or External Secrets Operator — never bake API keys into images. Readiness probe checks vector DB + model loaded.</p>
+</blockquote>
+<p><strong>Q: How do you request GPUs in Kubernetes for vLLM?</strong></p>
+<blockquote>
+<p>Install NVIDIA device plugin; set <code>resources.limits.nvidia.com/gpu: 1</code> on the pod; use <code>nodeSelector</code> or taints/tolerations for GPU node pools. Embedding workers stay on CPU pools to save GPU budget.</p>
+</blockquote>
+<p><strong>Q: Liveness vs readiness for an LLM serving pod?</strong></p>
+<blockquote>
+<p><strong>Liveness:</strong> process responds (restart if hung). <strong>Readiness:</strong> model weights loaded, GPU memory allocated, dependency health (vector DB ping). Don't route traffic until readiness passes — cold-start can take minutes.</p>
+</blockquote>
+<p><strong>Q: How do you scale RAG under load?</strong></p>
+<blockquote>
+<p>Horizontally scale stateless API replicas; embedding workers via queue (Redis/SQS); cache query embeddings; vector DB read replicas or sharding. GPU inference scales on queue depth + autoscaling policies, not raw HTTP RPS alone.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>13.5 GPU &amp; secrets for AI workloads (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> GenAI microservices differ from typical APIs — GPU memory and API keys need special handling.</p>
+<p><strong>Kubernetes GPU node pools:</strong> Label nodes <code>nvidia.com/gpu=true</code>; request <code>resources.limits.nvidia.com/gpu: 1</code> for vLLM pods. Use separate pools for inference vs embedding workers.</p>
+<p><strong>Secrets:</strong> Never bake <code>OPENAI_API_KEY</code> into images — use K8s Secrets, AWS Secrets Manager, or External Secrets Operator. Rotate keys without redeploying app code.</p>
+<p><strong>Health checks:</strong> Liveness = process up; readiness = model loaded + vector DB reachable. Embedding workers should expose queue depth metrics.</p>
+<p><strong>Next:</strong> <a href="14_infrastructure_as_code.html">Chapter 14 — Infrastructure-as-Code &amp; Cloud Platforms →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>13.5 GPU &amp; secrets for AI workloads (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> GenAI microservices differ from typical APIs — GPU memory and API keys need special handling.</p>
+<p><strong>Kubernetes GPU node pools:</strong> Label nodes <code>nvidia.com/gpu=true</code>; request <code>resources.limits.nvidia.com/gpu: 1</code> for vLLM pods. Use separate pools for inference vs embedding workers.</p>
+<p><strong>Secrets:</strong> Never bake <code>OPENAI_API_KEY</code> into images — use K8s Secrets, AWS Secrets Manager, or External Secrets Operator. Rotate keys without redeploying app code.</p>
+<p><strong>Health checks:</strong> Liveness = process up; readiness = model loaded + vector DB reachable. Embedding workers should expose queue depth metrics.</p>
+<p><strong>Next:</strong> <a href="14_infrastructure_as_code.html">Chapter 14 — Infrastructure-as-Code &amp; Cloud Platforms →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="14_infrastructure_as_code.html">Chapter 14 — Infrastructure-as-Code &amp; Cloud Platforms →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

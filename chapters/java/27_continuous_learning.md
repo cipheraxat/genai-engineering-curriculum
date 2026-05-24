@@ -298,3 +298,63 @@ public class PersonalKnowledgeBase {
 ---
 
 **← [Back to Index](README.md)**
+
+---
+
+
+## 27.6 2026 interview reading list (2026 supplement)
+
+**Tutor's framing:** Curated map from this course to what interviewers test — revisit these chapters before loops.
+
+| Interview round | Review these chapters |
+|-----------------|----------------------|
+| **Screening** | 1, 5, 8, 9 |
+| **RAG deep-dive** | 5, 10, 7, 11 |
+| **Agents / MCP** | 3, 4, 20 |
+| **System design** | 21 §21.6, 13, 19, 23 |
+| **Security / governance** | 25, 22, 26 |
+
+**Weekly habit:** One golden-set eval run after any prompt, embedding, or index change — same discipline as unit tests.
+
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Interviewers ask how you stay current — show a system, not "I read Twitter."
+
+**Q: How do you evaluate a new LLM or framework without hype-driven adoption?**
+> Structured matrix: setup time, quality on your golden set, latency, cost, maintainability. Compare against current baseline with same eval harness (Chapter 7) — go/no-go on data, not blog posts.
+
+**Q: What skills should an AI engineer prioritize learning in 2026?**
+> Production RAG (hybrid + rerank + eval), agent orchestration (LangGraph4j + MCP), observability/cost control, and system design for multi-tenant AI. Foundation: Java Virtual Threads / CompletableFuture, API design, vector search.
+
+**Q: How do you prepare for an AI system design interview?**
+> Practice the capstone in Chapter 21 §21.6: multi-tenant RAG for 10M docs, support agent with tools, eval/monitoring/rollback story. Narrate tradeoffs and failure modes.
+
+**Q: What would you build in a portfolio to stand out?**
+> End-to-end RAG or agent with: citations, golden eval scores in README, trace dashboard screenshot, cost estimate, and documented failure you fixed (e.g., hybrid search improved recall 20%).
+
+---
+
+<!-- gap-section-2026 -->
+
+## 27.6 2026 interview reading list (2026 supplement)
+
+**Tutor's framing:** Curated map from this course to what interviewers test — revisit these chapters before loops.
+
+| Interview round | Review these chapters |
+|-----------------|----------------------|
+| **Screening** | 1, 5, 8, 9 |
+| **RAG deep-dive** | 5, 10, 7, 11 |
+| **Agents / MCP** | 3, 4, 20 |
+| **System design** | 21 §21.6, 13, 19, 23 |
+| **Security / governance** | 25, 22, 26 |
+
+**Weekly habit:** One golden-set eval run after any prompt, embedding, or index change — same discipline as unit tests.
+
+**Next:** [← Back to Index](../index.html) · [Chapter 21 — System design capstone →](21_enterprise_usecases.md#216-system-design-capstone-multi-tenant-rag-at-10m-documents)
+
+---
+
+
+**Next:** [← Back to Index](../index.html) · [Chapter 21 — System design capstone →](21_enterprise_usecases.md#216-system-design-capstone-multi-tenant-rag-at-10m-documents)

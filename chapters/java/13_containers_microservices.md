@@ -295,4 +295,57 @@ resilience4j:
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Senior loops ask how you'd deploy RAG + inference on Kubernetes — GPU scheduling, secrets, and health checks.
+
+**Q: How do you containerize a RAG microservice stack?**
+> Separate images: (1) API gateway / Spring Boot, (2) embedding worker (CPU), (3) optional vLLM inference (GPU). Shared secrets via K8s Secrets or External Secrets Operator — never bake API keys into images. Readiness probe checks vector DB + model loaded.
+
+**Q: How do you request GPUs in Kubernetes for vLLM?**
+> Install NVIDIA device plugin; set `resources.limits.nvidia.com/gpu: 1` on the pod; use `nodeSelector` or taints/tolerations for GPU node pools. Embedding workers stay on CPU pools to save GPU budget.
+
+**Q: Liveness vs readiness for an LLM serving pod?**
+> **Liveness:** process responds (restart if hung). **Readiness:** model weights loaded, GPU memory allocated, dependency health (vector DB ping). Don't route traffic until readiness passes — cold-start can take minutes.
+
+**Q: How do you scale RAG under load?**
+> Horizontally scale stateless API replicas; embedding workers via queue (Redis/SQS); cache query embeddings; vector DB read replicas or sharding. GPU inference scales on queue depth + autoscaling policies, not raw HTTP RPS alone.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 13.5 GPU & secrets for AI workloads (2026 supplement)
+
+**Tutor's framing:** GenAI microservices differ from typical APIs — GPU memory and API keys need special handling.
+
+**Kubernetes GPU node pools:** Label nodes `nvidia.com/gpu=true`; request `resources.limits.nvidia.com/gpu: 1` for vLLM pods. Use separate pools for inference vs embedding workers.
+
+**Secrets:** Never bake `OPENAI_API_KEY` into images — use K8s Secrets, AWS Secrets Manager, or External Secrets Operator. Rotate keys without redeploying app code.
+
+**Health checks:** Liveness = process up; readiness = model loaded + vector DB reachable. Embedding workers should expose queue depth metrics.
+
+**Next:** [Chapter 14 — Infrastructure-as-Code & Cloud Platforms →](14_infrastructure_as_code.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 13.5 GPU & secrets for AI workloads (2026 supplement)
+
+**Tutor's framing:** GenAI microservices differ from typical APIs — GPU memory and API keys need special handling.
+
+**Kubernetes GPU node pools:** Label nodes `nvidia.com/gpu=true`; request `resources.limits.nvidia.com/gpu: 1` for vLLM pods. Use separate pools for inference vs embedding workers.
+
+**Secrets:** Never bake `OPENAI_API_KEY` into images — use K8s Secrets, AWS Secrets Manager, or External Secrets Operator. Rotate keys without redeploying app code.
+
+**Health checks:** Liveness = process up; readiness = model loaded + vector DB reachable. Embedding workers should expose queue depth metrics.
+
+**Next:** [Chapter 14 — Infrastructure-as-Code & Cloud Platforms →](14_infrastructure_as_code.md)
+
+---
+
+
 **Next:** [Chapter 14 — Infrastructure-as-Code & Cloud Platforms →](14_infrastructure_as_code.md)

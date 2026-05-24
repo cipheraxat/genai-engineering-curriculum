@@ -609,6 +609,119 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Know the API landscape — chat.completions vs Responses API vs agents — and when multi-agent adds complexity without value.</p>
+<p><strong>Q: chat.completions vs OpenAI Responses API — when use which?</strong></p>
+<blockquote>
+<p><strong>chat.completions:</strong> stateless, you orchestrate RAG/tools/MCP yourself — maximum control. <strong>Responses API:</strong> built-in tool loop and state — faster agent prototypes. Use completions for production RAG you own; Responses for agentic flows with MCP tools.</p>
+</blockquote>
+<p><strong>Q: What is the Assistants API status in 2026?</strong></p>
+<blockquote>
+<p>Legacy — new projects migrate to Responses API + Agents SDK. Mention migration path in interviews if maintaining older apps.</p>
+</blockquote>
+<p><strong>Q: When would you use AutoGen or LangGraph4j over a single agent?</strong></p>
+<blockquote>
+<p>When tasks decompose into roles (researcher, coder, reviewer) with clear handoffs. Avoid multi-agent when a single ReAct loop + MCP tools suffices — each agent adds latency, cost, and failure modes.</p>
+</blockquote>
+<p><strong>Q: How do you debug multi-agent failures in production?</strong></p>
+<blockquote>
+<p>Trace every handoff with shared <code>trace_id</code>, log tool inputs/outputs (redacted), record token cost per agent, replay failed runs in staging. Langfuse/LangSmith for visual trace replay.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>20.5 OpenAI Responses API &amp; agents (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> The Assistants API (<code>client.beta.assistants</code>) is legacy — new projects use the <strong>Responses API</strong> and <strong>Agents SDK</strong>, with MCP for tools.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Responses</span><span class="w"> </span><span class="n">API</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">stateful</span><span class="p">,</span><span class="w"> </span><span class="n">tool</span><span class="o">-</span><span class="n">enabled</span><span class="w"> </span><span class="p">(</span><span class="mi">2026</span><span class="w"> </span><span class="n">pattern</span><span class="p">)</span>
+<span class="n">from</span><span class="w"> </span><span class="n">openai</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">OpenAI</span>
+
+<span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAI</span><span class="p">()</span>
+<span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">responses</span><span class="p">.</span><span class="na">create</span><span class="p">(</span>
+<span class="w">    </span><span class="n">model</span><span class="o">=</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">input</span><span class="o">=</span><span class="s">&quot;What&#39;s the weather in Paris?&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">tools</span><span class="o">=[</span><span class="p">{</span><span class="s">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;mcp&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;server_label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;weather&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;server_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;https://mcp.example.com/sse&quot;</span><span class="p">}</span><span class="o">]</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">print</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">output_text</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>When to use what:</strong></p>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Status</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chat.completions</code></td>
+<td>Current</td>
+<td>Stateless, full control, RAG you manage</td>
+</tr>
+<tr>
+<td><code>responses</code></td>
+<td>Current</td>
+<td>Agentic loops, built-in tool orchestration</td>
+</tr>
+<tr>
+<td><code>beta.assistants</code></td>
+<td>Legacy</td>
+<td>Existing apps only — migrate to Responses</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Multi-agent observability:</strong> Log every agent handoff with <code>trace_id</code>, input/output summary, and latency — debug multi-agent failures by replaying the trace (Langfuse, LangSmith).</p>
+<p><strong>Next:</strong> <a href="21_enterprise_usecases.html">Chapter 21 — Enterprise GenAI Use Cases →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>20.5 OpenAI Responses API &amp; agents (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> The Assistants API (<code>client.beta.assistants</code>) is legacy — new projects use the <strong>Responses API</strong> and <strong>Agents SDK</strong>, with MCP for tools.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Responses</span><span class="w"> </span><span class="n">API</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">stateful</span><span class="p">,</span><span class="w"> </span><span class="n">tool</span><span class="o">-</span><span class="n">enabled</span><span class="w"> </span><span class="p">(</span><span class="mi">2026</span><span class="w"> </span><span class="n">pattern</span><span class="p">)</span>
+<span class="n">from</span><span class="w"> </span><span class="n">openai</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">OpenAI</span>
+
+<span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAI</span><span class="p">()</span>
+<span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">responses</span><span class="p">.</span><span class="na">create</span><span class="p">(</span>
+<span class="w">    </span><span class="n">model</span><span class="o">=</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">input</span><span class="o">=</span><span class="s">&quot;What&#39;s the weather in Paris?&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">tools</span><span class="o">=[</span><span class="p">{</span><span class="s">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;mcp&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;server_label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;weather&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;server_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;https://mcp.example.com/sse&quot;</span><span class="p">}</span><span class="o">]</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">print</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">output_text</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>When to use what:</strong></p>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Status</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chat.completions</code></td>
+<td>Current</td>
+<td>Stateless, full control, RAG you manage</td>
+</tr>
+<tr>
+<td><code>responses</code></td>
+<td>Current</td>
+<td>Agentic loops, built-in tool orchestration</td>
+</tr>
+<tr>
+<td><code>beta.assistants</code></td>
+<td>Legacy</td>
+<td>Existing apps only — migrate to Responses</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Multi-agent observability:</strong> Log every agent handoff with <code>trace_id</code>, input/output summary, and latency — debug multi-agent failures by replaying the trace (Langfuse, LangSmith).</p>
+<p><strong>Next:</strong> <a href="21_enterprise_usecases.html">Chapter 21 — Enterprise GenAI Use Cases →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="21_enterprise_usecases.html">Chapter 21 — Enterprise GenAI Use Cases →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

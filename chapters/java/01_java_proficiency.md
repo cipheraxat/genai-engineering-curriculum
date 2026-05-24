@@ -454,4 +454,111 @@ String answer = assistant.answer("How is AI used in healthcare?");
 
 ---
 
+## Interview Questions & Answers
+
+**Q: How has AI engineering changed from 2023 to 2026?**
+> Early LLM apps were single-prompt demos. Today, production systems are **compound AI**: RAG for fresh knowledge, agents with MCP tools for actions, structured outputs for reliability, and eval/observability for trust. The engineer's job shifted from prompt writing to system design — orchestration, retrieval, validation, and cost control.
+
+**Q: Why is Python the default language for GenAI engineering?**
+> Python has first-class SDKs (OpenAI, Anthropic, Google), the dominant orchestration frameworks (LangChain4j, LangGraph4j), ML libraries (PyTorch, Transformers), and the fastest iteration cycle for prototypes that become production. Async Python maps directly to I/O-bound LLM workloads.
+
+**Q: What is the GIL and does it affect async Python?**
+> The Global Interpreter Lock (GIL) prevents true multi-threading for CPU-bound tasks. However, async/await is about **concurrency** (not parallelism) — while one coroutine awaits I/O, Python runs another. The GIL is released during I/O waits, so async works perfectly for LLM API calls.
+
+**Q: When would you use `async def` vs. regular `def` for an LLM call?**
+> Use `async def` when: the function makes network calls (LLM APIs), DB queries, or file I/O, and you want other code to run concurrently. Use regular `def` for CPU-bound work. Mixing them requires `asyncio.to_thread()` to run sync code without blocking the event loop.
+
+**Q: How would you handle a scenario where you need to process 1000 documents with embeddings but don't want to hit rate limits?**
+
+```java
+import asyncio
+from asyncio import Semaphore
+
+async def embed_with_rate_limit(texts: list[str], max_concurrent: int = 10) -> list[list[float]]:
+    """Process texts in parallel but cap at max_concurrent requests."""
+    # Semaphore = a counter-based lock that allows up to N concurrent accesses
+    # Semaphore(10) means: at most 10 tasks can hold the semaphore simultaneously
+    # When the 11th task tries to acquire it, it BLOCKS until one of the 10 releases
+    semaphore = Semaphore(max_concurrent)
+
+    async def embed_one(text: str) -> list[float]:
+        # 'async with semaphore' acquires the semaphore (decrements counter)
+        # If counter = 0 (10 requests in flight), this PAUSES until one finishes
+        # When this function returns, semaphore is released (counter incremented)
+        async with semaphore:
+            response = await async_client.embeddings.create(
+                model="text-embedding-3-small", input=[text]
+            )
+            return response.data[0].embedding   # The 1536-dimensional embedding vector
+
+    # Create ALL tasks at once — but semaphore ensures only 10 run simultaneously
+    # Without the semaphore, all 1000 tasks would launch at once → rate limit error (429)
+    tasks = [embed_one(text) for text in texts]
+
+    # gather starts all tasks; semaphore controls how many actually run at any moment
+    # Results are returned in the SAME ORDER as tasks (even though they may finish out of order)
+    return await asyncio.gather(*tasks)
+
+```
+
+**Q: What's the difference between a generator and an iterator?**
+> All generators are iterators, but not all iterators are generators. An iterator is any object implementing `__iter__` and `__next__`. A generator is a function using `yield` — Python auto-creates the iterator object. Generators are simpler to write; iterators give more control (e.g., stateful class with `__next__`).
+
+---
+
+<!-- gap-section-2026 -->
+
+## 1.10 Java Virtual Threads / CompletableFuture patterns for production (2026 supplement)
+
+**Tutor's framing:** Interviewers ask about structured concurrency and connection pooling — not just `asyncio.gather`.
+
+### `asyncio.TaskGroup` (Python 3.11+)
+
+```java
+import asyncio
+
+async def fetch_all(prompts: list[str]) -> list[str]:
+    results: list[str] = []
+
+    async def one(p: str) -> None:
+        r = await client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": p}],
+        )
+        results.append(r.choices[0].message.content)
+
+    async with asyncio.TaskGroup() as tg:
+        for p in prompts:
+            tg.create_task(one(p))
+    return results
+# TaskGroup cancels siblings on first exception — safer than bare gather for production
+
+```
+
+### httpx connection pooling (Spring Boot + OpenAI)
+
+```java
+import httpx
+from openai import AsyncOpenAI
+
+# Reuse TCP connections — avoids handshake per request
+http_client = httpx.AsyncClient(limits=httpx.Limits(max_connections=100))
+client = AsyncOpenAI(http_client=http_client)
+
+```
+
+### Interview must-say phrases
+
+- **`gather`** — parallel I/O when all tasks must complete; order preserved
+- **`TaskGroup`** — same, but fail-fast with automatic cancellation
+- **`Semaphore(10)`** — cap concurrent API calls to respect rate limits
+- **Never block the event loop** — CPU work via `asyncio.to_thread()`
+
+---
+
+**Next:** [Chapter 2 — JavaScript, AJAX & React for AI Apps →](02_javascript_frontend.md)
+
+---
+
+
 **Next:** [Chapter 2 — JavaScript, AJAX, jQuery & Angular/React →](02_javascript_frontend.md)

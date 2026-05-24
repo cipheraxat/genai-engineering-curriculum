@@ -318,4 +318,71 @@ dvc checkout
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** 2026 AI teams block merges on eval regression — not only unit tests. Interviewers ask how CI differs for LLM apps.
+
+**Q: What belongs in CI for a RAG application beyond unit tests?**
+> Golden-set eval (RAGAS faithfulness, answer relevancy), prompt regression tests, embedding/index version pins, optional LLM-as-judge on sampled traces, and security scans (gitleaks for API keys in prompts/notebooks).
+
+**Q: How do you version artifacts that must deploy together?**
+> Bundle **prompt version + embedding model + index version + reranker** in one release manifest. CI fails if any component changes without re-running evals. Canary 5% traffic before full rollout.
+
+**Q: Describe a canary deploy for a new prompt version.**
+> Route 5% traffic to `prompt_v4`, compare faithfulness/latency/cost in observability (Chapter 17) for 24–48h. Auto-rollback if faithfulness drops >5% vs baseline. Full promote only after threshold pass.
+
+**Q: How do eval gates differ from traditional test gates?**
+> LLM outputs are non-deterministic — use statistical thresholds over golden sets, not exact string match. Flaky tests get retry with temperature=0; track score distributions, not single pass/fail per run.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 16.6 Eval gates in CI (2026 supplement)
+
+**Tutor's framing:** AI CI fails the build when eval scores regress — not only when unit tests fail.
+
+```yaml
+# GitHub Actions — block merge if RAG quality drops
+- name: Run DeepEval golden set
+  run: |
+    deepeval test run tests/golden_rag_tests.py --exit-on-failure
+  env:
+    OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+```
+
+**Version in pipeline artifacts:** `prompt_v3.yaml`, `embedding_model=text-embedding-3-small`, `index_version=2026-05-01` — deploy all three together.
+
+**Canary deploy:** Route 5% traffic to new prompt/model; compare faithfulness and latency in observability stack before full rollout.
+
+**Next:** [Chapter 17 — Observability & Monitoring →](17_observability.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 16.6 Eval gates in CI (2026 supplement)
+
+**Tutor's framing:** AI CI fails the build when eval scores regress — not only when unit tests fail.
+
+```yaml
+# GitHub Actions — block merge if RAG quality drops
+- name: Run DeepEval golden set
+  run: |
+    deepeval test run tests/golden_rag_tests.py --exit-on-failure
+  env:
+    OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+```
+
+**Version in pipeline artifacts:** `prompt_v3.yaml`, `embedding_model=text-embedding-3-small`, `index_version=2026-05-01` — deploy all three together.
+
+**Canary deploy:** Route 5% traffic to new prompt/model; compare faithfulness and latency in observability stack before full rollout.
+
+**Next:** [Chapter 17 — Observability & Monitoring →](17_observability.md)
+
+---
+
+
 **Next:** [Chapter 17 — Observability & Monitoring →](17_observability.md)

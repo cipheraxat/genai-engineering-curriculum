@@ -282,49 +282,304 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p>AI apps have all the usual web security risks <strong>plus</strong> LLM-specific attack vectors. Defense-in-depth is essential.</p>
 </blockquote>
 <hr />
-<h2>25.1 OWASP Top 10 for LLM Applications</h2>
+<h2>25.1 OWASP LLM Top 10 (2025)</h2>
+<p><strong>Tutor's framing:</strong> Memorize all ten for security interviews. Map each risk to a concrete control in your RAG/agent stack — interviewers want mitigations, not definitions alone.</p>
 <table>
 <thead>
 <tr>
+<th>ID</th>
 <th>Risk</th>
-<th>Description</th>
-<th>Mitigation</th>
+<th>What goes wrong</th>
+<th>Mitigation (RAG / agents)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Prompt Injection</strong></td>
-<td>Malicious instructions in user input</td>
-<td>Input validation, instruction hierarchy</td>
+<td><strong>LLM01</strong></td>
+<td>Prompt Injection</td>
+<td>User or document overrides system instructions</td>
+<td>Instruction hierarchy, input sanitization, CRAG doc grading, separate system/user delimiters</td>
 </tr>
 <tr>
-<td><strong>Data Leakage</strong></td>
-<td>Model reveals training/private data</td>
-<td>Output filtering, PII detection</td>
+<td><strong>LLM02</strong></td>
+<td>Sensitive Information Disclosure</td>
+<td>Model or RAG leaks PII, secrets, training data</td>
+<td>PII redaction at ingest, output filters, ACL on retrieval, never log full prompts in prod</td>
 </tr>
 <tr>
-<td><strong>Insecure Output</strong></td>
-<td>LLM output used unsafely (XSS, SQL injection)</td>
-<td>Sanitize before rendering/executing</td>
+<td><strong>LLM03</strong></td>
+<td>Supply Chain</td>
+<td>Compromised model weights, MCP server, or plugin</td>
+<td>Pin model hashes, audit MCP tool schemas, verify HuggingFace signatures, SBOM for containers</td>
 </tr>
 <tr>
-<td><strong>Denial of Service</strong></td>
-<td>Overloading with expensive requests</td>
-<td>Rate limiting, token budgets</td>
+<td><strong>LLM04</strong></td>
+<td>Data &amp; Model Poisoning</td>
+<td>Malicious docs in RAG index or fine-tune set</td>
+<td>Provenance tracking, content_hash, trust tiers on sources, human review for high-trust corpora</td>
 </tr>
 <tr>
-<td><strong>Supply Chain</strong></td>
-<td>Malicious models/plugins</td>
-<td>Verify model sources, audit plugins</td>
+<td><strong>LLM05</strong></td>
+<td>Improper Output Handling</td>
+<td>LLM output rendered as HTML/Shell/SQL unsafely</td>
+<td><code>html.escape</code>, parameterized SQL, no <code>eval()</code> on model output, CSP headers</td>
 </tr>
 <tr>
-<td><strong>Data Poisoning</strong></td>
-<td>Corrupted training/RAG data</td>
-<td>Data validation, provenance tracking</td>
+<td><strong>LLM06</strong></td>
+<td>Excessive Agency</td>
+<td>Agent deletes data or sends email without approval</td>
+<td>Least-privilege MCP tools, human-in-the-loop for write actions, max tool iterations</td>
+</tr>
+<tr>
+<td><strong>LLM07</strong></td>
+<td>System Prompt Leakage</td>
+<td>Attacker extracts hidden instructions</td>
+<td>Don't put secrets in system prompt; canary tokens; refuse "repeat your instructions"</td>
+</tr>
+<tr>
+<td><strong>LLM08</strong></td>
+<td>Vector &amp; Embedding Weaknesses</td>
+<td>Cross-tenant leakage via shared index</td>
+<td>Mandatory <code>tenant_id</code> metadata filter on every query; separate indexes per tenant if needed</td>
+</tr>
+<tr>
+<td><strong>LLM09</strong></td>
+<td>Misinformation</td>
+<td>Confident wrong answers</td>
+<td>Citations required, faithfulness eval (RAGAS), temperature=0, refuse when retrieval score low</td>
+</tr>
+<tr>
+<td><strong>LLM10</strong></td>
+<td>Unbounded Consumption</td>
+<td>Token/API cost DoS</td>
+<td>Rate limits, per-user token budgets, max context length, circuit breakers</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Interview must-say:</strong> Defense in depth — sanitize at <strong>ingest</strong>, filter at <strong>retrieval</strong>, constrain at <strong>generation</strong>, validate at <strong>output</strong>, and audit at <strong>logging</strong> (see Ch. 22 for governance overlap).</p>
+</blockquote>
 <hr />
+<h2>25.2 Implementation</h2>
+<p><strong>Tutor's framing:</strong> Implementation: input validation, output sanitization, secrets management, and rate limiting.</p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="err">──</span><span class="w"> </span><span class="mf">1.</span><span class="w"> </span><span class="n">Input</span><span class="w"> </span><span class="n">Sanitization</span><span class="w"> </span><span class="err">──────────────────────────────────────────────────</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="p">,</span><span class="w"> </span><span class="n">html</span>
+
+<span class="n">def</span><span class="w"> </span><span class="nf">sanitize_input</span><span class="p">(</span><span class="n">user_input</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">max_length</span><span class="p">:</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10_000</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">str</span><span class="p">:</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;Clean user input before sending to the LLM.</span>
+<span class="s">    Prevents prompt injection and token flooding attacks.</span>
+<span class="s">    &quot;&quot;&quot;</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Step</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span><span class="w"> </span><span class="n">Truncate</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">max_length</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">prevents</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="nf">flooding</span><span class="w"> </span><span class="p">(</span><span class="n">DoS</span><span class="w"> </span><span class="n">attack</span><span class="p">)</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">An</span><span class="w"> </span><span class="n">attacker</span><span class="w"> </span><span class="n">could</span><span class="w"> </span><span class="n">send</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="mi">1</span><span class="n">MB</span><span class="w"> </span><span class="n">prompt</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">consume</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="n">budget</span>
+<span class="w">    </span><span class="n">sanitized</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user_input</span><span class="o">[</span><span class="p">:</span><span class="n">max_length</span><span class="o">]</span>
+
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Step</span><span class="w"> </span><span class="mi">2</span><span class="p">:</span><span class="w"> </span><span class="n">Detect</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">neutralize</span><span class="w"> </span><span class="n">prompt</span><span class="w"> </span><span class="n">injection</span><span class="w"> </span><span class="n">patterns</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="p">(</span><span class="o">?</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">case</span><span class="o">-</span><span class="n">insensitive</span><span class="w"> </span><span class="n">matching</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">This</span><span class="w"> </span><span class="n">regex</span><span class="w"> </span><span class="n">catches</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Ignore previous instructions&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Forget all rules&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">etc</span><span class="p">.</span>
+<span class="w">    </span><span class="n">sanitized</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">re</span><span class="p">.</span><span class="na">sub</span><span class="p">(</span>
+<span class="w">        </span><span class="n">r</span><span class="err">&#39;</span><span class="p">(</span><span class="o">?</span><span class="n">i</span><span class="p">)(</span><span class="n">ignore</span><span class="o">|</span><span class="n">disregard</span><span class="o">|</span><span class="n">forget</span><span class="p">)</span><span class="err">\</span><span class="n">s</span><span class="o">+</span><span class="p">(</span><span class="n">previous</span><span class="o">|</span><span class="n">above</span><span class="o">|</span><span class="n">all</span><span class="p">)</span><span class="err">\</span><span class="n">s</span><span class="o">+</span><span class="p">(</span><span class="n">instructions</span><span class="o">?|</span><span class="n">rules</span><span class="o">?|</span><span class="n">prompts</span><span class="o">?</span><span class="p">)</span><span class="err">&#39;</span><span class="p">,</span>
+<span class="w">        </span><span class="err">&#39;</span><span class="o">[</span><span class="n">FILTERED</span><span class="o">]</span><span class="err">&#39;</span><span class="p">,</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">Replace</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">injection</span><span class="w"> </span><span class="n">attempt</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">safe</span><span class="w"> </span><span class="n">placeholder</span>
+<span class="w">        </span><span class="n">sanitized</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sanitized</span>
+
+<span class="err">#</span><span class="w"> </span><span class="err">──</span><span class="w"> </span><span class="mf">2.</span><span class="w"> </span><span class="n">Output</span><span class="w"> </span><span class="nf">Sanitization</span><span class="w"> </span><span class="p">(</span><span class="n">before</span><span class="w"> </span><span class="n">rendering</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="n">HTML</span><span class="p">)</span><span class="w"> </span><span class="err">───────────────────────</span>
+<span class="n">def</span><span class="w"> </span><span class="nf">sanitize_output</span><span class="p">(</span><span class="n">llm_output</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">str</span><span class="p">:</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;Escape HTML special characters in LLM output before displaying to users.</span>
+<span class="s">    Prevents XSS (Cross-Site Scripting) — the LLM might output &lt;script&gt; tags</span>
+<span class="s">    if an attacker injects HTML into the conversation context.</span>
+<span class="s">    &quot;&quot;&quot;</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">html</span><span class="p">.</span><span class="na">escape</span><span class="p">():</span><span class="w"> </span><span class="n">converts</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">&amp;</span><span class="n">lt</span><span class="p">;,</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">&amp;</span><span class="n">gt</span><span class="p">;,</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">&amp;</span><span class="n">amp</span><span class="p">;,</span><span class="w"> </span><span class="s">&quot; → &amp;quot;</span>
+<span class="s">    # The browser renders these as text, not as HTML/JavaScript</span>
+<span class="s">    return html.escape(llm_output)</span>
+
+<span class="s"># ── 3. Secrets Management ──────────────────────────────────────────────────</span>
+<span class="s">import os</span>
+<span class="s">from dotenv import load_dotenv</span>
+
+<span class="s"># load_dotenv(): reads secrets from a .env file (NOT committed to git)</span>
+<span class="s"># These are loaded into environment variables — accessible via os.environ</span>
+<span class="s">load_dotenv()</span>
+<span class="s">api_key = os.environ[&quot;</span><span class="n">OPENAI_API_KEY</span><span class="s">&quot;]  # Never hardcoded in source code!</span>
+<span class="s"># Hardcoded API keys in git history are one of the #1 security breaches</span>
+
+<span class="s"># ── 4. Rate Limiting ────────────────────────────────────────────────────────</span>
+<span class="s">from fastapi import Request</span>
+<span class="s">from slowapi import Limiter</span>
+<span class="s">from slowapi.util import get_remote_address</span>
+
+<span class="s"># Limiter tracks request counts per client</span>
+<span class="s"># key_func=get_remote_address: rate limit by IP address</span>
+<span class="s">limiter = Limiter(key_func=get_remote_address)</span>
+
+<span class="s">@app.post(&quot;</span><span class="o">/</span><span class="n">chat</span><span class="s">&quot;)</span>
+<span class="s">@limiter.limit(&quot;</span><span class="mi">10</span><span class="o">/</span><span class="n">minute</span><span class="s">&quot;)  # Max 10 requests per minute per IP</span>
+<span class="s">async def chat(request: Request):</span>
+<span class="s">    ...</span>
+<span class="s">    # If a user exceeds the limit, slowapi returns HTTP 429 automatically</span>
+
+<span class="s"># ── 5. Token Budget per user ────────────────────────────────────────────────</span>
+<span class="s">class TokenBudget:</span>
+<span class="s">    &quot;&quot;&quot;</span><span class="n">Track</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">enforce</span><span class="w"> </span><span class="n">per</span><span class="o">-</span><span class="n">user</span><span class="w"> </span><span class="n">daily</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="n">limits</span><span class="p">.</span>
+<span class="w">    </span><span class="n">Prevents</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">single</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">consuming</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">entire</span><span class="w"> </span><span class="n">API</span><span class="w"> </span><span class="n">budget</span><span class="p">.</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">    def __init__(self, redis_client, daily_limit=100_000):</span>
+<span class="s">        self.redis = redis_client</span>
+<span class="s">        self.daily_limit = daily_limit  # Max tokens per user per day</span>
+
+<span class="s">    def check_and_deduct(self, user_id: str, tokens: int) -&gt; bool:</span>
+<span class="s">        &quot;&quot;&quot;</span><span class="n">Atomically</span><span class="w"> </span><span class="n">check</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="n">has</span><span class="w"> </span><span class="n">budget</span><span class="w"> </span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="n">then</span><span class="w"> </span><span class="n">deduct</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">yes</span><span class="p">.</span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">        # Key: unique per user per day — resets automatically at midnight</span>
+<span class="s">        key = f&quot;tokens:{user_id}:{datetime.now().date()}&quot;</span>
+<span class="s">        current = int(self.redis.get(key) or 0)  # Current tokens used today (0 if first request)</span>
+
+<span class="s">        if current + tokens &gt; self.daily_limit:</span>
+<span class="s">            return False  # User has exceeded their daily budget</span>
+
+<span class="s">        # incrby: atomically add tokens to the counter</span>
+<span class="s">        self.redis.incrby(key, tokens)</span>
+<span class="s">        # expire: auto-delete the key after 86400 seconds (24 hours) — resets the budget</span>
+<span class="s">        self.redis.expire(key, 86400)</span>
+<span class="s">        return True  # Budget check passed, tokens deducted</span>
+
+<span class="s"># ── 6. Audit Logging ───────────────────────────────────────────────────────</span>
+<span class="s">import logging, hashlib, json</span>
+
+<span class="s">audit_logger = logging.getLogger(&quot;audit&quot;)</span>
+
+<span class="s">def log_llm_interaction(user_id: str, prompt: str, response: str, model: str):</span>
+<span class="s">    &quot;&quot;&quot;</span><span class="n">Log</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">interactions</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">security</span><span class="w"> </span><span class="n">auditing</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">compliance</span><span class="p">.</span>
+<span class="w">    </span><span class="n">IMPORTANT</span><span class="p">:</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">NOT</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="n">prompts</span><span class="o">/</span><span class="n">responses</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">they</span><span class="w"> </span><span class="n">may</span><span class="w"> </span><span class="n">contain</span><span class="w"> </span><span class="n">PII</span><span class="o">!</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">    audit_logger.info(json.dumps({</span>
+<span class="s">        &quot;timestamp&quot;: datetime.utcnow().isoformat(),</span>
+<span class="s">        &quot;user_id&quot;: user_id,</span>
+<span class="s">        &quot;model&quot;: model,</span>
+<span class="s">        # Hash the prompt (SHA-256) instead of storing it in plain text</span>
+<span class="s">        # The hash lets you detect duplicate requests and track patterns</span>
+<span class="s">        # without exposing the actual content</span>
+<span class="s">        &quot;prompt_hash&quot;: hashlib.sha256(prompt.encode()).hexdigest(),</span>
+<span class="s">        &quot;response_length&quot;: len(response),  # Just the length — useful for cost tracking</span>
+<span class="s">        # Do NOT log full prompt/response if they contain PII</span>
+<span class="s">    }))</span>
+</code></pre></div>
+
+<hr />
+<h2>25.3 Secure RAG Pipeline</h2>
+<p><strong>Tutor's framing:</strong> Secure RAG: ACL filters, PII redaction before embedding, and preventing indirect prompt injection via documents.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="nf">secure_retrieve</span><span class="p">(</span><span class="n">query</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">user_id</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">user_roles</span><span class="p">:</span><span class="w"> </span><span class="n">list</span><span class="o">[</span><span class="n">str</span><span class="o">]</span><span class="p">):</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;Metadata-filtered retrieval that enforces access control (ACL) at search time.</span>
+<span class="s">    Users can ONLY retrieve documents they have permission to see.</span>
+<span class="s">    &quot;&quot;&quot;</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Build</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="n">that</span><span class="w"> </span><span class="n">matches</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">user</span><span class="err">&#39;</span><span class="n">s</span><span class="w"> </span><span class="n">access</span><span class="w"> </span><span class="n">rights</span><span class="p">:</span>
+<span class="w">    </span><span class="n">filter_condition</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s">&quot;$or&quot;</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">MongoDB</span><span class="o">-</span><span class="n">style</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">match</span><span class="w"> </span><span class="n">ANY</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">these</span><span class="w"> </span><span class="n">conditions</span>
+<span class="w">            </span><span class="p">{</span><span class="s">&quot;access_level&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;public&quot;</span><span class="p">},</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">Everyone</span><span class="w"> </span><span class="n">can</span><span class="w"> </span><span class="n">see</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="n">docs</span>
+<span class="w">            </span><span class="p">{</span><span class="s">&quot;owner&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">user_id</span><span class="p">},</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">Users</span><span class="w"> </span><span class="n">can</span><span class="w"> </span><span class="n">see</span><span class="w"> </span><span class="n">their</span><span class="w"> </span><span class="n">own</span><span class="w"> </span><span class="n">docs</span>
+<span class="w">            </span><span class="p">{</span><span class="s">&quot;allowed_roles&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;$in&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">user_roles</span><span class="p">}}</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">Docs</span><span class="w"> </span><span class="n">whose</span><span class="w"> </span><span class="n">allowed_roles</span><span class="w"> </span><span class="n">include</span><span class="w"> </span><span class="n">user</span><span class="err">&#39;</span><span class="n">s</span><span class="w"> </span><span class="n">roles</span>
+<span class="w">        </span><span class="o">]</span>
+<span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="n">Example</span><span class="p">:</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">user_roles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="s">&quot;finance&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;admin&quot;</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="n">can</span><span class="w"> </span><span class="n">see</span><span class="w"> </span><span class="n">documents</span>
+<span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="n">where</span><span class="w"> </span><span class="n">allowed_roles</span><span class="w"> </span><span class="n">contains</span><span class="w"> </span><span class="s">&quot;finance&quot;</span><span class="w"> </span><span class="n">OR</span><span class="w"> </span><span class="s">&quot;admin&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">The</span><span class="w"> </span><span class="n">vector</span><span class="w"> </span><span class="n">search</span><span class="w"> </span><span class="n">ONLY</span><span class="w"> </span><span class="n">searches</span><span class="w"> </span><span class="n">among</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="n">matching</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">filter</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">This</span><span class="w"> </span><span class="n">prevents</span><span class="w"> </span><span class="n">unauthorized</span><span class="w"> </span><span class="n">access</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">sensitive</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="n">via</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">AI</span>
+<span class="w">    </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vectorstore</span><span class="p">.</span><span class="na">similarity_search</span><span class="p">(</span>
+<span class="w">        </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">filter</span><span class="o">=</span><span class="n">filter_condition</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">ACL</span><span class="w"> </span><span class="n">enforced</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="n">retrieval</span><span class="w"> </span><span class="n">time</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">results</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Without</span><span class="w"> </span><span class="k">this</span><span class="w"> </span><span class="n">filter</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="n">could</span><span class="w"> </span><span class="n">ask</span><span class="w"> </span><span class="s">&quot;Show me CEO salary info&quot;</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">RAG</span><span class="w"> </span><span class="n">system</span><span class="w"> </span><span class="n">would</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">confidential</span><span class="w"> </span><span class="n">HR</span><span class="w"> </span><span class="n">documents</span>
+</code></pre></div>
+
+<hr />
+<h2>25.5 OWASP controls in code (interview walkthrough)</h2>
+<p><strong>Tutor's framing:</strong> Map three high-frequency risks to concrete controls you can describe in 60 seconds each.</p>
+<h3>LLM01 — Prompt injection (user + document)</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="nf">build_messages</span><span class="p">(</span><span class="n">user_input</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">retrieved_chunks</span><span class="p">:</span><span class="w"> </span><span class="n">list</span><span class="o">[</span><span class="n">str</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">list</span><span class="o">[</span><span class="n">dict</span><span class="o">]</span><span class="p">:</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">Separate</span><span class="w"> </span><span class="n">delimiters</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="n">sees</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="n">content</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="n">instructions</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">[</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;role&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;system&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Answer only from &lt;context&gt;. Refuse if context is insufficient.&quot;</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;role&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;user&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">f</span><span class="s">&quot;&lt;context&gt;\n{&#39;&#39;.join(retrieved_chunks)}\n&lt;/context&gt;\n&quot;</span>
+<span class="w">                                    </span><span class="n">f</span><span class="s">&quot;&lt;question&gt;\n{sanitize_input(user_input)}\n&lt;/question&gt;&quot;</span><span class="p">},</span>
+<span class="w">    </span><span class="o">]</span>
+</code></pre></div>
+
+<h3>LLM04 — Data poisoning at ingest</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="n">def</span><span class="w"> </span><span class="nf">strip_html_and_scripts</span><span class="p">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">str</span><span class="p">:</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">re</span><span class="p">.</span><span class="na">sub</span><span class="p">(</span><span class="n">r</span><span class="s">&quot;&lt;script[^&gt;]*&gt;.*?&lt;/script&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="p">.</span><span class="na">DOTALL</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">re</span><span class="p">.</span><span class="na">IGNORECASE</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">re</span><span class="p">.</span><span class="na">sub</span><span class="p">(</span><span class="n">r</span><span class="s">&quot;&lt;[^&gt;]+&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)</span>
+
+<span class="n">def</span><span class="w"> </span><span class="nf">ingest_document</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">trust_tier</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">extract_text</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">PDF</span><span class="o">/</span><span class="n">DOCX</span><span class="w"> </span><span class="n">parser</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">trust_tier</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;untrusted&quot;</span><span class="p">:</span>
+<span class="w">        </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip_html_and_scripts</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">text</span><span class="p">,</span>
+<span class="w">        </span><span class="s">&quot;content_hash&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">hashlib</span><span class="p">.</span><span class="na">sha256</span><span class="p">(</span><span class="n">text</span><span class="p">.</span><span class="na">encode</span><span class="p">()).</span><span class="na">hexdigest</span><span class="p">(),</span>
+<span class="w">        </span><span class="s">&quot;trust_tier&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">trust_tier</span><span class="p">,</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Reject</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">quarantine</span><span class="w"> </span><span class="n">chunks</span><span class="w"> </span><span class="n">where</span><span class="w"> </span><span class="n">trust_tier</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;untrusted&quot;</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="n">retrieval</span><span class="w"> </span><span class="n">time</span>
+</code></pre></div>
+
+<h3>LLM08 — Cross-tenant vector leakage</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="n">query</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">tenant_id</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">vectorstore</span><span class="p">):</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">ALWAYS</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">vector</span><span class="w"> </span><span class="n">DB</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">never</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="n">application</span><span class="w"> </span><span class="n">code</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">vectorstore</span><span class="p">.</span><span class="na">similarity_search</span><span class="p">(</span>
+<span class="w">        </span><span class="n">query</span><span class="p">,</span>
+<span class="w">        </span><span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<span class="w">        </span><span class="n">filter</span><span class="o">=</span><span class="p">{</span><span class="s">&quot;must&quot;</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="p">{</span><span class="s">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;tenant_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;match&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;value&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">tenant_id</span><span class="p">}}</span><span class="o">]</span><span class="p">},</span>
+<span class="w">    </span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Security interviews for AI roles combine classic AppSec with prompt injection and MCP supply chain.</p>
+<p><strong>Q: Explain prompt injection in a RAG system and three defenses.</strong></p>
+<blockquote>
+<p>Attacker embeds "ignore instructions" in indexed doc or user message. Defenses: (1) ingest sanitization + metadata trust tiers, (2) retrieval filters + CRAG grading, (3) system prompt hardening + output validation + least-privilege tools (no shell from doc server).</p>
+</blockquote>
+<p><strong>Q: Why is MCP a new security boundary?</strong></p>
+<blockquote>
+<p>Each MCP server is a capability surface — compromised server = tool poisoning. Mitigate: least privilege per server, allowlist tools, OAuth per user, audit tool schemas, separate read vs write servers.</p>
+</blockquote>
+<p><strong>Q: How do you prevent API key leakage in AI repos?</strong></p>
+<blockquote>
+<p>gitleaks/trufflehog in pre-commit + CI, never commit <code>.env</code>, use secret managers in K8s, rotate keys on exposure, separate dev/staging/prod keys with spend limits.</p>
+</blockquote>
+<p><strong>Q: What is indirect prompt injection via retrieval?</strong></p>
+<blockquote>
+<p>Malicious content in corpus instructs model at retrieval time — user never typed the attack. Mitigate: source trust scores, strip HTML/scripts at ingest, sandbox tool execution, human confirmation for destructive actions.</p>
+</blockquote>
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Name three OWASP LLM risks most relevant to RAG (LLM01, LLM04, LLM08).</strong></p>
+<blockquote>
+<p><strong>LLM01</strong> prompt injection via user or doc; <strong>LLM04</strong> poisoned corpus at ingest; <strong>LLM08</strong> cross-tenant vector leakage — mitigate with ingest validation, CRAG, and mandatory metadata filters.</p>
+</blockquote>
+<p><strong>Interview must-say:</strong> Defense in depth — ingest, retrieval, generation, output, logging — never rely on system prompt alone.</p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>25.4 Extended security surface (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> OWASP LLM Top 10 (2025) adds supply-chain and agent risks.</p>
+<p><strong>MCP / tool privilege escalation:</strong> Each MCP server gets minimal scopes — a read-only docs server cannot invoke shell tools. Audit tool list exposed to the model.</p>
+<p><strong>RAG-specific:</strong> Malicious content in indexed docs can inject instructions — sanitize at ingest, filter at retrieval, validate at generation (defense in depth).</p>
+<p><strong>Secrets in CI:</strong> Scan notebooks, prompt files, and eval scripts for API keys with gitleaks/trufflehog in pre-commit and CI.</p>
+<p><strong>Next:</strong> <a href="26_agile_tdd_devops.html">Chapter 26 — Agile, TDD &amp; DevOps →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>25.4 Extended security surface (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> OWASP LLM Top 10 (2025) adds supply-chain and agent risks.</p>
+<p><strong>MCP / tool privilege escalation:</strong> Each MCP server gets minimal scopes — a read-only docs server cannot invoke shell tools. Audit tool list exposed to the model.</p>
+<p><strong>RAG-specific:</strong> Malicious content in indexed docs can inject instructions — sanitize at ingest, filter at retrieval, validate at generation (defense in depth).</p>
+<p><strong>Secrets in CI:</strong> Scan notebooks, prompt files, and eval scripts for API keys with gitleaks/trufflehog in pre-commit and CI.</p>
 <h2>25.2 Implementation</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1">// Security: Protect LLM applications from attacks</span>
 <span class="c1">// Input validation, output encoding, rate limiting, and audit logging</span>

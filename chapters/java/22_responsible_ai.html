@@ -1179,6 +1179,45 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </table>
 <p>Rule of thumb: use JGuardrails when you need a pre-built, composable pipeline with audit logging and framework adapters; use the from-scratch approach for zero-dependency environments or when fine-grained control over every check is required.</p>
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Governance questions are weighted heavily in regulated industries — tie ethics to operational controls.</p>
+<p><strong>Q: Summarize OWASP LLM Top 10 risks you'd mitigate in RAG.</strong></p>
+<blockquote>
+<p>Prompt injection (malicious docs + user input), insecure output handling (XSS from LLM HTML), excessive agency (tools without confirmation), sensitive info disclosure (PII in retrieval), supply chain (untrusted MCP servers). Defense: ingest sanitization, output filtering, least-privilege tools.</p>
+</blockquote>
+<p><strong>Q: What is a model card and what must it include?</strong></p>
+<blockquote>
+<p>Intended use, limitations, training/eval data summary, benchmark scores on golden set, known failure modes, last updated, human oversight path. Required for EU AI Act high-risk documentation.</p>
+</blockquote>
+<p><strong>Q: How do you operationalize red-teaming for LLM apps?</strong></p>
+<blockquote>
+<p>Scheduled adversarial prompt suites (garak, custom injection sets) in staging CI; block deploy on critical failures; rotate attack sets quarterly; log incidents with trace IDs and add cases to golden set.</p>
+</blockquote>
+<p><strong>Q: How do you handle biased or harmful outputs in production?</strong></p>
+<blockquote>
+<p>Pre-deploy bias eval on golden set, output classifiers for blocked categories, human review queue for flagged traces, incident runbook with rollback (Chapter 24), and user reporting flow.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>22.8 Compliance &amp; red-teaming (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Regulated enterprises need checklists, not slide decks.</p>
+<p><strong>EU AI Act / NIST AI RMF (operational):</strong> Document model purpose, data sources, human oversight path, and incident response for harmful outputs. High-risk use cases require conformity assessments.</p>
+<p><strong>Red-team automation:</strong> Run scheduled prompt injection suites (garak, custom adversarial sets) in CI staging — block deploy on critical failures.</p>
+<p><strong>Model cards:</strong> For each deployed model/prompt version, publish: intended use, limitations, eval scores on golden set, last updated date.</p>
+<p><strong>Next:</strong> <a href="23_performance_cost.html">Chapter 23 — Performance &amp; Cost Optimization →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>22.8 Compliance &amp; red-teaming (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Regulated enterprises need checklists, not slide decks.</p>
+<p><strong>EU AI Act / NIST AI RMF (operational):</strong> Document model purpose, data sources, human oversight path, and incident response for harmful outputs. High-risk use cases require conformity assessments.</p>
+<p><strong>Red-team automation:</strong> Run scheduled prompt injection suites (garak, custom adversarial sets) in CI staging — block deploy on critical failures.</p>
+<p><strong>Model cards:</strong> For each deployed model/prompt version, publish: intended use, limitations, eval scores on golden set, last updated date.</p>
+<p><strong>Next:</strong> <a href="23_performance_cost.html">Chapter 23 — Performance &amp; Cost Optimization →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="23_performance_cost.html">Chapter 23 — Performance &amp; Cost Optimization →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

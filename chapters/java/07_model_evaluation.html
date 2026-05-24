@@ -623,6 +623,35 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: How do you evaluate a RAG system before deploying to production?</strong></p>
+<blockquote>
+<p>Four-layer evaluation: (1) <strong>Retrieval quality</strong>: check context precision (are retrieved docs relevant?) and recall (do we find all relevant docs?). Measure with annotated test set. (2) <strong>Generation quality</strong>: use RAGAS metrics — faithfulness (does answer stay in context?) and answer relevancy. (3) <strong>End-to-end correctness</strong>: compare against reference answers using LLM-as-judge or exact match. (4) <strong>Non-functional</strong>: latency P95, token cost per query, error rates under load.</p>
+</blockquote>
+<p><strong>Q: What is the difference between faithfulness and hallucination in LLM evaluation?</strong></p>
+<blockquote>
+<p>They measure the same thing from different angles. Faithfulness (0-1) measures how well the answer is grounded in the provided context — a faithful answer only makes claims supported by the context. Hallucination rate (0-1) measures what fraction of the answer's claims are NOT in the context. A faithfulness of 0.9 corresponds roughly to a hallucination rate of 0.1.</p>
+</blockquote>
+<p><strong>Q: Why is LLM-as-judge sometimes unreliable and how do you mitigate it?</strong></p>
+<blockquote>
+<p>Issues: (1) <strong>Position bias</strong> — LLMs favor the first answer in comparisons. Mitigation: randomize order. (2) <strong>Verbosity bias</strong> — LLMs prefer longer, more detailed answers. Mitigation: explicitly instruct to prefer conciseness. (3) <strong>Self-enhancement</strong> — GPT-4 prefers GPT-4 outputs. Mitigation: use a different model for judging. (4) <strong>Inconsistency</strong> — same input → different scores. Mitigation: temperature=0, few-shot examples with calibrated scores, run 3× and average.</p>
+</blockquote>
+<p><strong>Q: How would you set up continuous evaluation for a production RAG system?</strong></p>
+<blockquote>
+<p>(1) <strong>Log everything</strong>: store every {question, retrieved_docs, answer} in a database. (2) <strong>Automated nightly eval</strong>: run RAGAS on a random sample of 100 queries per night; alert if faithfulness drops below threshold. (3) <strong>User feedback</strong>: add 👍/👎 buttons; monitor approval rate. (4) <strong>Regression suite</strong>: maintain 200 golden Q&amp;A pairs; run on every deployment. (5) <strong>Drift detection</strong>: monitor embedding distribution of incoming queries — if queries shift, retrieval quality may degrade.</p>
+</blockquote>
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Explain RAGAS metrics an interviewer expects you to name.</strong></p>
+<blockquote>
+<p><strong>Faithfulness:</strong> answer grounded in context. <strong>Answer relevancy:</strong> response addresses question. <strong>Context precision/recall:</strong> retrieval quality. Use on golden set in CI; sample production traces for online monitoring.</p>
+</blockquote>
+<p><strong>Q: LLM-as-judge — pitfalls?</strong></p>
+<blockquote>
+<p>Judge model bias, position bias, and cost. Mitigate: rubric-based prompts, multiple judges, human audit sample, never sole gate for safety-critical decisions.</p>
+</blockquote>
+<hr />
 <p><strong>Next:</strong> <a href="08_prompt_engineering.html">Chapter 8 — Prompt Engineering Techniques →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

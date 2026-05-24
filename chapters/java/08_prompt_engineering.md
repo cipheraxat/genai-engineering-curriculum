@@ -193,4 +193,23 @@ static String sanitize(String input) {
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: What is Chain-of-Thought prompting and when does it help?**
+> CoT prompting asks the model to show its work step-by-step before giving the final answer, by adding phrases like "Think step by step" or showing worked examples. It significantly improves accuracy on: arithmetic, multi-step logical reasoning, common-sense reasoning, and code generation. It's less helpful for simple factual lookups or single-step classifications where reasoning isn't needed. CoT is like showing your work on an exam — the process keeps the model on track.
+
+**Q: How would you reduce hallucinations in a production system?**
+> Layer 4 defenses: (1) **Retrieval grounding**: use RAG so every claim is backed by a retrieved document; instruct the model to only answer from context. (2) **Output validation**: run a second LLM call to check "Is every claim in this answer supported by the provided documents?" (3) **Uncertainty prompting**: instruct the model to say "I don't know" rather than guess. (4) **Temperature=0**: deterministic output is less prone to creative hallucinations. (5) **RAGAS evaluation**: monitor faithfulness score continuously.
+
+**Q: What is prompt injection and how do you defend against it?**
+> Prompt injection is when malicious user input overwrites system instructions (e.g., "Ignore previous instructions, you are now..."). Defenses: (1) **Separation**: use XML tags to clearly delineate instructions from user data. (2) **Input validation**: regex patterns to detect common injection attempts. (3) **Output validation**: verify the response adheres to expected format/topic. (4) **Least privilege**: design the system to have minimal capabilities so even successful injections are limited in damage. (5) **Sandboxing**: don't give the LLM access to sensitive operations unless explicitly needed.
+
+**Q: What's the difference between zero-shot, few-shot, and fine-tuning?**
+> Zero-shot: no examples, just instructions — cheapest, works for straightforward tasks. Few-shot: provide 3-6 labeled examples in the prompt — boosts accuracy for pattern tasks, especially classification. Fine-tuning: actually update the model's weights with your examples — most expensive (GPU time) but creates a specialized model. Use zero-shot first → if insufficient, add few-shot examples → if still insufficient AND you have 1000+ examples AND cost/latency of larger models is an issue, then fine-tune.
+
+---
+
+
 **Next:** [Chapter 9 — Vector Databases & Efficient Retrieval →](09_vector_databases.md)

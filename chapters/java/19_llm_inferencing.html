@@ -533,6 +533,259 @@ vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-70
 </code></pre></div>
 
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Self-hosting questions test PagedAttention, batching, and cost/latency trade-offs — common in senior system design.</p>
+<p><strong>Q: What is PagedAttention and why does vLLM use it?</strong></p>
+<blockquote>
+<p>KV cache memory is fragmented across requests like OS virtual memory. PagedAttention stores KV blocks in non-contiguous pages, reducing waste and allowing more concurrent requests on the same GPU — higher throughput vs naive HF serving.</p>
+</blockquote>
+<p><strong>Q: Explain continuous batching vs static batching.</strong></p>
+<blockquote>
+<p><strong>Static:</strong> wait until batch full, process, wait again — GPU idle between batches. <strong>Continuous:</strong> new requests join mid-batch as others finish — keeps GPU utilized. Critical for variable-length chat workloads.</p>
+</blockquote>
+<p><strong>Q: When does self-hosted inference beat API pricing?</strong></p>
+<blockquote>
+<p>High stable volume (millions tokens/day), data can't leave VPC, or need custom LoRA adapters at scale. Break-even depends on GPU cost, utilization, and ops headcount — always run total cost of ownership vs API quote.</p>
+</blockquote>
+<p><strong>Q: What metrics do you benchmark on an inference server?</strong></p>
+<blockquote>
+<p>Tokens/sec (throughput), time-to-first-token (TTFT), p95 latency under concurrent load, GPU memory utilization, and cost per 1M tokens. Compare at target concurrency (e.g., 50 simultaneous chats).</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>19.7 Inference server landscape (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> vLLM is the default but not the only option.</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vLLM</strong></td>
+<td>Highest throughput, PagedAttention, OpenAI-compatible</td>
+</tr>
+<tr>
+<td><strong>TGI (Hugging Face)</strong></td>
+<td>Tight HF model integration, production-ready on AWS/GCP</td>
+</tr>
+<tr>
+<td><strong>SGLang</strong></td>
+<td>Strong multi-modal and structured generation throughput</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Speculative decoding:</strong> Draft model proposes tokens; target model verifies — ~1.5–2× speedup with compatible model pairs.</p>
+<p><strong>Multi-LoRA serving:</strong> vLLM can serve multiple LoRA adapters on one base model — route by <code>model</code> name in request header.</p>
+<hr />
+<h2>19.8 Quantization &amp; load testing (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Senior interviews ask for numbers — VRAM, quality trade-off, and break-even vs API.</p>
+<h3>Quantization trade-off matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>VRAM (8B model)</th>
+<th>Quality vs FP16</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FP16</strong></td>
+<td>~16 GB</td>
+<td>Baseline</td>
+<td>Max quality, plenty of VRAM</td>
+</tr>
+<tr>
+<td><strong>AWQ / GPTQ (4-bit)</strong></td>
+<td>~5–6 GB</td>
+<td>~1–2% eval drop</td>
+<td>Production default on single GPU</td>
+</tr>
+<tr>
+<td><strong>INT8</strong></td>
+<td>~8 GB</td>
+<td>Minimal drop</td>
+<td>Middle ground if 4-bit too lossy</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="c1"># AWQ — common production choice</span>
+vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-8B-Instruct<span class="w"> </span>--quantization<span class="w"> </span>awq<span class="w"> </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.9
+</code></pre></div>
+
+<h3>Break-even vs API (rough TCO)</h3>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Monthly</span><span class="w"> </span><span class="n">cost</span><span class="w"> </span><span class="n">comparison</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">adjust</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">region</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">utilization</span>
+<span class="n">API_COST_PER_1M_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.60</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">g</span><span class="p">.</span><span class="w"> </span><span class="n">gpt</span><span class="o">-</span><span class="mi">4</span><span class="n">o</span><span class="o">-</span><span class="n">mini</span><span class="w"> </span><span class="n">blended</span><span class="w"> </span><span class="n">in</span><span class="o">/</span><span class="n">out</span>
+<span class="n">MONTHLY_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">500_000_000</span><span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="mi">500</span><span class="n">M</span><span class="w"> </span><span class="n">tokens</span><span class="o">/</span><span class="n">month</span>
+
+<span class="n">api_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">MONTHLY_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">API_COST_PER_1M_TOKENS</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="o">~</span><span class="n">$300</span>
+
+<span class="n">GPU_HOUR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.50</span><span class="w">                 </span><span class="err">#</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">g</span><span class="p">.</span><span class="w"> </span><span class="n">A10G</span><span class="w"> </span><span class="n">on</span><span class="o">-</span><span class="n">demand</span>
+<span class="n">GPU_UTILIZATION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.65</span><span class="w">          </span><span class="err">#</span><span class="w"> </span><span class="n">realistic</span><span class="w"> </span><span class="n">avg</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="mi">100</span><span class="o">%</span>
+<span class="n">TOKENS_PER_GPU_HOUR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2_000_000</span><span class="w"> </span><span class="err">#</span><span class="w"> </span><span class="n">measure</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">benchmark</span><span class="w"> </span><span class="n">below</span>
+<span class="n">gpu_hours_needed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MONTHLY_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">TOKENS_PER_GPU_HOUR</span>
+<span class="n">gpu_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gpu_hours_needed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">GPU_HOUR</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">GPU_UTILIZATION</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="o">~</span><span class="n">$480</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ops</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;API: ${api_monthly:,.0f}/mo | Self-host: ${gpu_monthly:,.0f}/mo + engineer time&quot;</span><span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Self</span><span class="o">-</span><span class="n">host</span><span class="w"> </span><span class="n">wins</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="n">higher</span><span class="w"> </span><span class="n">volume</span><span class="p">,</span><span class="w"> </span><span class="n">VPC</span><span class="o">-</span><span class="n">only</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">multi</span><span class="o">-</span><span class="n">LoRA</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="n">always</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="mi">500</span><span class="n">M</span>
+</code></pre></div>
+
+<h3>Concurrent load test (locust)</h3>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">locustfile</span><span class="p">.</span><span class="na">py</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">run</span><span class="p">:</span><span class="w"> </span><span class="n">locust</span><span class="w"> </span><span class="o">-</span><span class="n">f</span><span class="w"> </span><span class="n">locustfile</span><span class="p">.</span><span class="na">py</span><span class="w"> </span><span class="o">--</span><span class="n">host</span><span class="w"> </span><span class="n">http</span><span class="p">:</span><span class="c1">//localhost:8000</span>
+<span class="n">from</span><span class="w"> </span><span class="n">locust</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">HttpUser</span><span class="p">,</span><span class="w"> </span><span class="n">task</span><span class="p">,</span><span class="w"> </span><span class="n">between</span>
+
+<span class="kd">class</span> <span class="nf">ChatUser</span><span class="p">(</span><span class="n">HttpUser</span><span class="p">):</span>
+<span class="w">    </span><span class="n">wait_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">between</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+
+<span class="w">    </span><span class="nd">@task</span>
+<span class="w">    </span><span class="n">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+<span class="w">        </span><span class="n">self</span><span class="p">.</span><span class="na">client</span><span class="p">.</span><span class="na">post</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;/v1/chat/completions&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">json</span><span class="o">=</span><span class="p">{</span>
+<span class="w">                </span><span class="s">&quot;model&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;meta-llama/Llama-3.1-8B-Instruct&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="s">&quot;messages&quot;</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="p">{</span><span class="s">&quot;role&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;user&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Summarize RAG in 2 sentences.&quot;</span><span class="p">}</span><span class="o">]</span><span class="p">,</span>
+<span class="w">                </span><span class="s">&quot;max_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s">&quot;Authorization&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Bearer not-needed&quot;</span><span class="p">},</span>
+<span class="w">        </span><span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Watch</span><span class="p">:</span><span class="w"> </span><span class="n">p95</span><span class="w"> </span><span class="n">latency</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="n">rate</span><span class="p">,</span><span class="w"> </span><span class="n">GPU</span><span class="w"> </span><span class="n">util</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="n">concurrency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">expected</span><span class="w"> </span><span class="n">peak</span><span class="w"> </span><span class="n">users</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: FP16 vs AWQ — how do you decide?</strong></p>
+<blockquote>
+<p>Run your golden eval set on both; if faithfulness drops &lt;2%, use AWQ for 3× VRAM savings. If domain is legal/medical, test on domain-specific golden set — generic benchmarks lie.</p>
+</blockquote>
+<p><strong>Q: What concurrency breaks vLLM first?</strong></p>
+<blockquote>
+<p>KV cache exhaustion (OOM) or queue latency spike — scale replicas before single-GPU max batch. Monitor TTFT p95, not just average TPS.</p>
+</blockquote>
+<p><strong>Next:</strong> <a href="20_adk_autogen_openai.html">Chapter 20 — Google ADK, A2A, AutoGen &amp; OpenAI APIs →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>19.7 Inference server landscape (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> vLLM is the default but not the only option.</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vLLM</strong></td>
+<td>Highest throughput, PagedAttention, OpenAI-compatible</td>
+</tr>
+<tr>
+<td><strong>TGI (Hugging Face)</strong></td>
+<td>Tight HF model integration, production-ready on AWS/GCP</td>
+</tr>
+<tr>
+<td><strong>SGLang</strong></td>
+<td>Strong multi-modal and structured generation throughput</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Speculative decoding:</strong> Draft model proposes tokens; target model verifies — ~1.5–2× speedup with compatible model pairs.</p>
+<p><strong>Multi-LoRA serving:</strong> vLLM can serve multiple LoRA adapters on one base model — route by <code>model</code> name in request header.</p>
+<hr />
+<h2>19.8 Quantization &amp; load testing (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Senior interviews ask for numbers — VRAM, quality trade-off, and break-even vs API.</p>
+<h3>Quantization trade-off matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>VRAM (8B model)</th>
+<th>Quality vs FP16</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FP16</strong></td>
+<td>~16 GB</td>
+<td>Baseline</td>
+<td>Max quality, plenty of VRAM</td>
+</tr>
+<tr>
+<td><strong>AWQ / GPTQ (4-bit)</strong></td>
+<td>~5–6 GB</td>
+<td>~1–2% eval drop</td>
+<td>Production default on single GPU</td>
+</tr>
+<tr>
+<td><strong>INT8</strong></td>
+<td>~8 GB</td>
+<td>Minimal drop</td>
+<td>Middle ground if 4-bit too lossy</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="c1"># AWQ — common production choice</span>
+vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-8B-Instruct<span class="w"> </span>--quantization<span class="w"> </span>awq<span class="w"> </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.9
+</code></pre></div>
+
+<h3>Break-even vs API (rough TCO)</h3>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Monthly</span><span class="w"> </span><span class="n">cost</span><span class="w"> </span><span class="n">comparison</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">adjust</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">region</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">utilization</span>
+<span class="n">API_COST_PER_1M_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.60</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">g</span><span class="p">.</span><span class="w"> </span><span class="n">gpt</span><span class="o">-</span><span class="mi">4</span><span class="n">o</span><span class="o">-</span><span class="n">mini</span><span class="w"> </span><span class="n">blended</span><span class="w"> </span><span class="n">in</span><span class="o">/</span><span class="n">out</span>
+<span class="n">MONTHLY_TOKENS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">500_000_000</span><span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="mi">500</span><span class="n">M</span><span class="w"> </span><span class="n">tokens</span><span class="o">/</span><span class="n">month</span>
+
+<span class="n">api_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">MONTHLY_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">API_COST_PER_1M_TOKENS</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="o">~</span><span class="n">$300</span>
+
+<span class="n">GPU_HOUR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.50</span><span class="w">                 </span><span class="err">#</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">g</span><span class="p">.</span><span class="w"> </span><span class="n">A10G</span><span class="w"> </span><span class="n">on</span><span class="o">-</span><span class="n">demand</span>
+<span class="n">GPU_UTILIZATION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.65</span><span class="w">          </span><span class="err">#</span><span class="w"> </span><span class="n">realistic</span><span class="w"> </span><span class="n">avg</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="mi">100</span><span class="o">%</span>
+<span class="n">TOKENS_PER_GPU_HOUR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2_000_000</span><span class="w"> </span><span class="err">#</span><span class="w"> </span><span class="n">measure</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">your</span><span class="w"> </span><span class="n">benchmark</span><span class="w"> </span><span class="n">below</span>
+<span class="n">gpu_hours_needed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MONTHLY_TOKENS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">TOKENS_PER_GPU_HOUR</span>
+<span class="n">gpu_monthly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gpu_hours_needed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">GPU_HOUR</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">GPU_UTILIZATION</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="o">~</span><span class="n">$480</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ops</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;API: ${api_monthly:,.0f}/mo | Self-host: ${gpu_monthly:,.0f}/mo + engineer time&quot;</span><span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Self</span><span class="o">-</span><span class="n">host</span><span class="w"> </span><span class="n">wins</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="n">higher</span><span class="w"> </span><span class="n">volume</span><span class="p">,</span><span class="w"> </span><span class="n">VPC</span><span class="o">-</span><span class="n">only</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">multi</span><span class="o">-</span><span class="n">LoRA</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="n">always</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="mi">500</span><span class="n">M</span>
+</code></pre></div>
+
+<h3>Concurrent load test (locust)</h3>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">locustfile</span><span class="p">.</span><span class="na">py</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">run</span><span class="p">:</span><span class="w"> </span><span class="n">locust</span><span class="w"> </span><span class="o">-</span><span class="n">f</span><span class="w"> </span><span class="n">locustfile</span><span class="p">.</span><span class="na">py</span><span class="w"> </span><span class="o">--</span><span class="n">host</span><span class="w"> </span><span class="n">http</span><span class="p">:</span><span class="c1">//localhost:8000</span>
+<span class="n">from</span><span class="w"> </span><span class="n">locust</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">HttpUser</span><span class="p">,</span><span class="w"> </span><span class="n">task</span><span class="p">,</span><span class="w"> </span><span class="n">between</span>
+
+<span class="kd">class</span> <span class="nf">ChatUser</span><span class="p">(</span><span class="n">HttpUser</span><span class="p">):</span>
+<span class="w">    </span><span class="n">wait_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">between</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+
+<span class="w">    </span><span class="nd">@task</span>
+<span class="w">    </span><span class="n">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+<span class="w">        </span><span class="n">self</span><span class="p">.</span><span class="na">client</span><span class="p">.</span><span class="na">post</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;/v1/chat/completions&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">json</span><span class="o">=</span><span class="p">{</span>
+<span class="w">                </span><span class="s">&quot;model&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;meta-llama/Llama-3.1-8B-Instruct&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="s">&quot;messages&quot;</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="p">{</span><span class="s">&quot;role&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;user&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Summarize RAG in 2 sentences.&quot;</span><span class="p">}</span><span class="o">]</span><span class="p">,</span>
+<span class="w">                </span><span class="s">&quot;max_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s">&quot;Authorization&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Bearer not-needed&quot;</span><span class="p">},</span>
+<span class="w">        </span><span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Watch</span><span class="p">:</span><span class="w"> </span><span class="n">p95</span><span class="w"> </span><span class="n">latency</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="n">rate</span><span class="p">,</span><span class="w"> </span><span class="n">GPU</span><span class="w"> </span><span class="n">util</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="n">concurrency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">expected</span><span class="w"> </span><span class="n">peak</span><span class="w"> </span><span class="n">users</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: FP16 vs AWQ — how do you decide?</strong></p>
+<blockquote>
+<p>Run your golden eval set on both; if faithfulness drops &lt;2%, use AWQ for 3× VRAM savings. If domain is legal/medical, test on domain-specific golden set — generic benchmarks lie.</p>
+</blockquote>
+<p><strong>Q: What concurrency breaks vLLM first?</strong></p>
+<blockquote>
+<p>KV cache exhaustion (OOM) or queue latency spike — scale replicas before single-GPU max batch. Monitor TTFT p95, not just average TPS.</p>
+</blockquote>
+<p><strong>Next:</strong> <a href="20_adk_autogen_openai.html">Chapter 20 — Google ADK, A2A, AutoGen &amp; OpenAI APIs →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="20_adk_autogen_openai.html">Chapter 20 — Google ADK, A2A, AutoGen &amp; OpenAI APIs →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

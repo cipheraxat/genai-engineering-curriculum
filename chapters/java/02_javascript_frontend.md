@@ -1,4 +1,4 @@
-# Chapter 2: JavaScript, AJAX, jQuery & Angular/React
+# Chapter 2: JavaScript, AJAX & React for AI Apps
 
 > **Why JS for AI?** The frontend of every AI application is JavaScript. You need it for streaming chat UIs, real-time updates, API calls, and reactive interfaces.
 
@@ -148,151 +148,13 @@ ws.onmessage = (event) => {
 
 ---
 
-## 2.3 jQuery (Legacy but Still in Enterprise)
+## 2.3 Legacy enterprise UIs (awareness only)
 
-jQuery is still found in many enterprise apps. Know enough to read and maintain it.
-
-```javascript
-// jQuery AJAX — calling an AI endpoint
-$.ajax({
-  url: '/api/chat',
-  method: 'POST',
-  contentType: 'application/json',
-  data: JSON.stringify({ message: userInput }),
-  success: function(response) {
-    $('#chat-output').append(`<div class="ai-msg">${response.reply}</div>`);
-  },
-  error: function(xhr) {
-    $('#chat-output').append('<div class="error">Something went wrong</div>');
-  }
-});
-
-// Shorthand
-$.post('/api/chat', { message: userInput }, function(data) {
-  $('#response').text(data.reply);
-});
-
-// DOM manipulation (jQuery vs modern JS)
-$('#send-btn').click(handleSend);                    // jQuery
-document.getElementById('send-btn').addEventListener('click', handleSend); // Vanilla
-
-$('.message').addClass('highlight');                  // jQuery
-document.querySelectorAll('.message').forEach(el => el.classList.add('highlight'));
-```
-
-**When you'll encounter jQuery:** Legacy enterprise dashboards, WordPress integrations, older admin panels with AI features bolted on.
+**Tutor's framing:** Not tested in typical AI engineer interviews. Some enterprises still run **jQuery** or **Angular** dashboards — they call the same Spring Boot `/api/chat` and SSE endpoints you build in Chapter 15. Greenfield AI products use **React** (§2.4).
 
 ---
 
-## 2.4 Angular for AI Applications
-
-Angular is a **full framework** (opinionated, batteries-included). Used in enterprise AI dashboards.
-
-```typescript
-// chat.service.ts — Angular service for AI backend
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
-interface ChatResponse {
-  reply: string;
-  sources: string[];
-}
-
-@Injectable({ providedIn: 'root' })
-export class ChatService {
-  private apiUrl = '/api/chat';
-
-  constructor(private http: HttpClient) {}
-
-  sendMessage(message: string): Observable<ChatResponse> {
-    return this.http.post<ChatResponse>(this.apiUrl, { message });
-  }
-
-  // Streaming with SSE using Observable
-  streamMessage(message: string): Observable<string> {
-    return new Observable(observer => {
-      const eventSource = new EventSource(
-        `${this.apiUrl}/stream?q=${encodeURIComponent(message)}`
-      );
-      eventSource.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data.done) {
-          observer.complete();
-          eventSource.close();
-        } else {
-          observer.next(data.token);
-        }
-      };
-      eventSource.onerror = (err) => observer.error(err);
-      return () => eventSource.close();  // Cleanup on unsubscribe
-    });
-  }
-}
-```
-
-```typescript
-// chat.component.ts — Angular chat component
-import { Component } from '@angular/core';
-import { ChatService } from './chat.service';
-
-@Component({
-  selector: 'app-chat',
-  template: `
-    <div class="chat-container">
-      <div *ngFor="let msg of messages" [ngClass]="msg.role">
-        {{ msg.content }}
-      </div>
-      <div *ngIf="isStreaming" class="typing-indicator">AI is typing...</div>
-      <input [(ngModel)]="input" (keyup.enter)="send()" placeholder="Ask anything..." />
-      <button (click)="send()" [disabled]="isStreaming">Send</button>
-    </div>
-  `
-})
-export class ChatComponent {
-  messages: { role: string; content: string }[] = [];
-  input = '';
-  isStreaming = false;
-
-  constructor(private chatService: ChatService) {}
-
-  send() {
-    if (!this.input.trim()) return;
-    this.messages.push({ role: 'user', content: this.input });
-    const query = this.input;
-    this.input = '';
-    this.isStreaming = true;
-
-    let aiResponse = '';
-    this.messages.push({ role: 'assistant', content: '' });
-
-    this.chatService.streamMessage(query).subscribe({
-      next: (token) => {
-        aiResponse += token;
-        this.messages[this.messages.length - 1].content = aiResponse;
-      },
-      complete: () => { this.isStreaming = false; },
-      error: () => { this.isStreaming = false; }
-    });
-  }
-}
-```
-
-### Angular vs React (Quick Comparison)
-
-| Feature | Angular | React |
-|---|---|---|
-| **Type** | Full framework | Library |
-| **Language** | TypeScript (required) | JS/TS (optional) |
-| **State** | Services + RxJS | useState/useReducer/Redux |
-| **Rendering** | Two-way binding | One-way data flow |
-| **Learning Curve** | Steep | Moderate |
-| **Enterprise Use** | Very common | Very common |
-| **AI Ecosystem** | Smaller | Larger (Vercel AI SDK) |
-
----
-
-## 2.5 React for AI Applications (Deep Dive)
+## 2.4 React for AI Applications (Deep Dive)
 
 ### Streaming Chat UI (Full Implementation)
 
@@ -437,5 +299,98 @@ function AIMessage({ content }) {
 ```
 
 ---
+
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Full-stack AI roles expect you to explain streaming UX and why API keys never live in the browser. These questions appear in full-stack and frontend-heavy loops.
+
+**Q: How do you stream LLM tokens from a Python backend to a React frontend?**
+> Backend: Spring WebFlux `Flux` / SSE endpoint with `text/event-stream`, yielding `data: {token}
+
+` per chunk. Frontend: `fetch` + `response.body.getReader()` (or Vercel AI SDK `useChat`) to append tokens to state. SSE is one-way and proxy-friendly; WebSocket when you need bidirectional tool-status updates.
+
+**Q: Why must the OpenAI/Anthropic API key stay on the server?**
+> Browser-exposed keys can be scraped from DevTools and abused at your cost. Pattern: React → your `/api/chat` route → LLM provider. The client never sees the provider key. Same rule applies to vector DB credentials.
+
+**Q: SSE vs WebSocket for a RAG chat app — which do you pick?**
+> Default to **SSE** for token streaming — simpler, works through corporate proxies, auto-reconnects. Use **WebSocket** when the client must send mid-stream signals (cancel generation, voice duplex, live collaboration). Most interviewers accept SSE for standard chat.
+
+**Q: What UX patterns reduce perceived latency in AI apps?**
+> Show typing indicator immediately, stream tokens (don't wait for full response), skeleton loaders for citations, optimistic UI for "Send," and disable submit while streaming. Surface retrieved source titles as they arrive, not only at the end.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 2.5 Modern AI frontend stack (2026 supplement)
+
+**Tutor's framing:** Greenfield AI UIs in 2026 rarely start from raw fetch + DOM. Teams standardize on React meta-frameworks and AI-specific SDKs.
+
+| Approach | When to use |
+|----------|-------------|
+| **Vercel AI SDK** (`useChat`, `useCompletion`) | Fastest path to streaming chat with tool-call UI — handles SSE parsing and message state |
+| **Next.js App Router** | Production SSR/edge + API routes proxying LLM keys server-side |
+| **Raw fetch + ReadableStream** | Full control; what this chapter teaches — still the foundation |
+
+**SSE vs WebSocket for LLM streams:** SSE is one-way (server → client) and works through most corporate proxies — use it for token streaming. WebSocket fits bidirectional flows (live tool status, multi-user collab, voice). Most RAG chat apps use SSE.
+
+```tsx
+// Vercel AI SDK — industry default for React chat UIs (2026)
+import { useChat } from "ai/react";
+
+export function Chat() {
+  const { messages, input, handleSubmit, handleInputChange, isLoading } = useChat({
+    api: "/api/chat",  // Your Spring Boot or Next.js route proxy
+  });
+  return (
+    <form onSubmit={handleSubmit}>
+      {messages.map(m => <div key={m.id}>{m.role}: {m.content}</div>)}
+      <input value={input} onChange={handleInputChange} disabled={isLoading} />
+    </form>
+  );
+}
+```
+
+**Next:** [Chapter 3 — LLM Orchestration: LangChain4j & LangGraph4j →](03_langchain_langgraph.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 2.5 Modern AI frontend stack (2026 supplement)
+
+**Tutor's framing:** Greenfield AI UIs in 2026 rarely start from raw fetch + DOM. Teams standardize on React meta-frameworks and AI-specific SDKs.
+
+| Approach | When to use |
+|----------|-------------|
+| **Vercel AI SDK** (`useChat`, `useCompletion`) | Fastest path to streaming chat with tool-call UI — handles SSE parsing and message state |
+| **Next.js App Router** | Production SSR/edge + API routes proxying LLM keys server-side |
+| **Raw fetch + ReadableStream** | Full control; what this chapter teaches — still the foundation |
+
+**SSE vs WebSocket for LLM streams:** SSE is one-way (server → client) and works through most corporate proxies — use it for token streaming. WebSocket fits bidirectional flows (live tool status, multi-user collab, voice). Most RAG chat apps use SSE.
+
+```tsx
+// Vercel AI SDK — industry default for React chat UIs (2026)
+import { useChat } from "ai/react";
+
+export function Chat() {
+  const { messages, input, handleSubmit, handleInputChange, isLoading } = useChat({
+    api: "/api/chat",  // Your Spring Boot or Next.js route proxy
+  });
+  return (
+    <form onSubmit={handleSubmit}>
+      {messages.map(m => <div key={m.id}>{m.role}: {m.content}</div>)}
+      <input value={input} onChange={handleInputChange} disabled={isLoading} />
+    </form>
+  );
+}
+```
+
+**Next:** [Chapter 3 — LLM Orchestration: LangChain4j & LangGraph4j →](03_langchain_langgraph.md)
+
+---
+
 
 **Next:** [Chapter 3 — LLM Orchestration: LangChain & LangGraph →](03_langchain_langgraph.md)

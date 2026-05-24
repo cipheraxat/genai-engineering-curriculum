@@ -229,4 +229,32 @@ try (var conn = DriverManager.getConnection(
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: What is the difference between HNSW and IVF indexing?**
+> **HNSW** (Hierarchical Navigable Small World) builds a multi-layer graph where each node connects to its nearest neighbors. Search starts from the top (sparse, long-range connections) and refines down through dense layers — like navigating from continent to city. Recall ~98%, no training needed, high memory use. **IVF** (Inverted File) clusters vectors into Voronoi cells, and searches only the nearest N cells. Lower memory, requires training on data. **HNSW is the default choice** for most production use cases. Use IVF when memory is a constraint.
+
+**Q: When would you choose pgvector over Pinecone?**
+> Use pgvector when: (1) you already have PostgreSQL infrastructure and want to avoid adding another service, (2) you need ACID transactions that span both vector and regular data (e.g., update a product record AND its embedding atomically), (3) your scale is under 1M vectors (pgvector performs well at this scale), (4) you need complex SQL joins between vector results and regular tables. Use Pinecone when: you need zero-ops management, are operating at billions of vectors, or need the highest QPS with simple queries.
+
+**Q: How do you handle updating embeddings when your embedding model changes?**
+> Re-embedding entire datasets is expensive. Strategy: (1) Version your embeddings — store which model was used in metadata. (2) Use a compatibility layer: run both models in parallel for new documents. (3) Lazy migration: when a document is accessed, re-embed it with the new model and update. (4) Background job: slowly migrate existing embeddings during off-peak hours. (5) For major model changes (different dimensions): create a new collection/index, migrate data, then switch traffic using feature flags.
+
+**Q: What is cosine similarity vs. L2 distance and when do you use each?**
+> **Cosine similarity** measures the angle between vectors (ignores magnitude). Best for text embeddings where length of content shouldn't affect similarity — "dog" and "dogs" should be very similar regardless of how many times the word appears. **L2 (Euclidean) distance** measures actual spatial distance (considers magnitude). Better for image embeddings, geospatial data, or when the scale/intensity of values matters. For text with OpenAI embeddings, always use cosine similarity.
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: How do you prevent cross-tenant leakage in a shared vector index?**
+> Mandatory `tenant_id` filter in every vector query at the DB layer — never app-only filtering. Integration tests that query as tenant A must never return tenant B docs. Consider separate indexes for regulated tenants.
+
+**Q: HNSW vs IVF — when do you pick each?**
+> **HNSW:** higher recall, more RAM, default for &lt;10M vectors. **IVF:** lower memory, faster build, tunable `nprobe` — better for very large corpora when slight recall loss is acceptable.
+
+---
+
+
 **Next:** [Chapter 10 — Semantic Search & Document Retrieval →](10_semantic_search.md)

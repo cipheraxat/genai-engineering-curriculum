@@ -1,4 +1,4 @@
-# Chapter 15: REST & SOAP Web APIs
+# Chapter 15: REST Web APIs (Spring Boot)
 
 > APIs are how your GenAI services communicate with the world. **REST** dominates modern development; **SOAP** persists in enterprise/legacy systems.
 
@@ -179,69 +179,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 ---
 
-## 15.3 SOAP APIs (Legacy Enterprise)
-
-SOAP uses XML over HTTP with a strict contract (WSDL).
-
-```xml
-<!-- SOAP Request -->
-<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
-                  xmlns:ai="http://enterprise.com/ai-service">
-   <soapenv:Header>
-      <ai:AuthToken>abc123</ai:AuthToken>
-   </soapenv:Header>
-   <soapenv:Body>
-      <ai:AnalyzeDocument>
-         <ai:DocumentId>DOC-42</ai:DocumentId>
-         <ai:AnalysisType>SUMMARY</ai:AnalysisType>
-      </ai:AnalyzeDocument>
-   </soapenv:Body>
-</soapenv:Envelope>
-```
-
-### Consuming SOAP in Java (JAX-WS)
-
-```java
-// REST/SOAP APIs: Build scalable web services
-// Generate client stubs from WSDL
-// $ wsimport -keep -p com.enterprise.ai https://enterprise.com/ai-service?wsdl
-
-import com.enterprise.ai.*;
-
-AiService service = new AiServiceService().getAiServicePort();
-AnalyzeDocumentResponse result = service.analyzeDocument("DOC-42", "SUMMARY");
-System.out.println(result.getSummary());
-
-// Bridge: SOAP backend → REST frontend
-@RestController
-@RequestMapping("/api/v1")
-public class SoapBridgeController {
-
-    private final AiService soapClient;
-
-    @PostMapping("/documents/{docId}/analyze")
-    public Map<String, String> analyzeDocument(@PathVariable String docId) {
-        var result = soapClient.analyzeDocument(docId, "SUMMARY");
-        return Map.of("document_id", docId, "summary", result.getSummary());
-    }
-}
-```
-
-### REST vs SOAP Comparison
-
-| Feature | REST | SOAP |
-|---|---|---|
-| **Format** | JSON (lightweight) | XML (verbose) |
-| **Contract** | OpenAPI/Swagger (optional) | WSDL (mandatory) |
-| **Transport** | HTTP only | HTTP, SMTP, TCP |
-| **State** | Stateless | Can be stateful |
-| **Error handling** | HTTP status codes | Fault elements in XML |
-| **Security** | HTTPS + JWT/OAuth2 | WS-Security |
-| **When to use** | New projects, web/mobile | Legacy integrations, banking |
-
----
-
-## 15.4 API Versioning & Documentation
+## 15.3 API Versioning & Documentation
 
 ```java
 // REST/SOAP APIs: Build scalable web services
@@ -273,7 +211,7 @@ class ChatControllerV2 {
 
 ---
 
-## 15.5 API Integration Patterns for GenAI
+## 15.4 API Integration Patterns for GenAI
 
 ```java
 // REST/SOAP APIs: Build scalable web services
@@ -321,5 +259,59 @@ resilience4j:
 ```
 
 ---
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: What's the difference between PUT and PATCH?**
+> `PUT` replaces the **entire** resource with the new payload. If a field is missing from the PUT body, it gets deleted/reset. `PATCH` applies a **partial update** — only the fields in the payload are changed. Example: a user object with 10 fields. If you PATCH with `{"email": "new@email.com"}`, only the email changes. If you PUT with only `{"email": "new@email.com"}`, all other 9 fields get reset to null.
+
+**Q: What HTTP status codes should a REST API return and when?**
+> 200 OK (successful GET/PATCH/PUT), 201 Created (successful POST), 204 No Content (successful DELETE), 400 Bad Request (malformed syntax, invalid data — client's fault), 401 Unauthorized (not authenticated), 403 Forbidden (authenticated but not authorized), 404 Not Found, 409 Conflict (duplicate resource), 422 Unprocessable Entity (validation error — Spring Boot default for Java records / Bean Validation failures), 429 Too Many Requests (rate limit), 500 Internal Server Error, 502 Bad Gateway (upstream service failed), 503 Service Unavailable.
+
+**Q: How would you design an API endpoint for a long-running LLM task (e.g., analyzing a 100-page document)?**
+> Use the async job pattern: (1) POST `/analyze` → immediately returns `{"job_id": "abc123", "status": "processing"}`. (2) Store job state in Redis/DB. (3) Process in background (Celery, background task, queue). (4) GET `/jobs/abc123` → client polls for status. (5) Once complete, status changes to "done" with the result. (6) Optional: support webhook callbacks (the server notifies the client instead of polling). This is better than a long HTTP request (which times out, loses connection, blocks server threads).
+
+**Q: How does your Spring Boot app handle exceptions globally?**
+```java
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """Return standardized error format for Java records / Bean Validation validation failures."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": "Validation error",
+            "errors": exc.errors(),
+            "body": exc.body
+        }
+    )
+
+@app.exception_handler(Exception)
+async def general_exception_handler(request: Request, exc: Exception):
+    """Catch-all: log and return 500 without leaking internal details."""
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "request_id": request.state.request_id}
+    )
+
+```
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: SSE vs WebSocket for streaming chat completions?**
+> **SSE** for one-way token streams — simpler, proxy-friendly, auto-reconnect. **WebSocket** when client sends cancel mid-stream or bidirectional tool status. Most RAG APIs use SSE from Spring WebFlux `Flux` / SSE endpoint.
+
+**Q: How do you hide LLM API keys from the browser?**
+> Browser calls your `/api/chat`; server holds provider key. Never expose keys in React env vars prefixed `NEXT_PUBLIC_` or bundled JS.
+
+---
+
 
 **Next:** [Chapter 16 — CI/CD Pipelines →](16_cicd_pipelines.md)

@@ -397,6 +397,45 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>Showing raw JSON</strong> — Always parse and format AI output</li>
 </ul>
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Product-minded AI engineers differentiate on trust UX — citations, feedback loops, and graceful failure — not just model quality.</p>
+<p><strong>Q: How should a RAG chat UI display sources to build user trust?</strong></p>
+<blockquote>
+<p>Inline citation chips linked to expandable source cards (title, snippet, page). Never hide retrieval entirely. If no sources pass confidence threshold, show "I couldn't find supporting docs" instead of a confident wrong answer.</p>
+</blockquote>
+<p><strong>Q: What feedback mechanisms should you log in production?</strong></p>
+<blockquote>
+<p>Thumbs up/down per message, optional free-text on downvote, copy/export transcript, and "escalate to human" with full context (question, answer, retrieved chunk IDs). Feed downvotes into golden eval sets (Chapter 7).</p>
+</blockquote>
+<p><strong>Q: How do you design for low-confidence answers?</strong></p>
+<blockquote>
+<p>Three states: (1) high confidence + citations, (2) partial — answer with "based on limited sources" warning, (3) refuse — suggest rephrasing or human help. Never identical UI for all three; users learn when to trust the bot.</p>
+</blockquote>
+<p><strong>Q: What accessibility requirements matter for streaming chat?</strong></p>
+<blockquote>
+<p><code>aria-live="polite"</code> on the message region, keyboard-navigable suggested prompts, focus management after send, sufficient color contrast on citation links. Regulated buyers (finance, healthcare) ask this explicitly.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>12.4 Production UX requirements (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Enterprise and regulated buyers expect accessibility and audit-friendly UX — not just a chat bubble.</p>
+<p><strong>Accessibility (WCAG):</strong> Streamed text must live in an <code>aria-live="polite"</code> region; citation links need discernible names; keyboard navigation for suggested actions.</p>
+<p><strong>Human escalation flow:</strong> When confidence is low or user clicks "Talk to human," preserve conversation transcript + retrieved sources for the support agent — don't discard context.</p>
+<p><strong>Complete streaming chat checklist:</strong> loading state → token stream → citation cards per claim → thumbs up/down → "I don't know" empty state → error retry → copy/export transcript.</p>
+<p><strong>Next:</strong> <a href="13_containers_microservices.html">Chapter 13 — Containerization &amp; Microservices Architecture →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>12.4 Production UX requirements (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Enterprise and regulated buyers expect accessibility and audit-friendly UX — not just a chat bubble.</p>
+<p><strong>Accessibility (WCAG):</strong> Streamed text must live in an <code>aria-live="polite"</code> region; citation links need discernible names; keyboard navigation for suggested actions.</p>
+<p><strong>Human escalation flow:</strong> When confidence is low or user clicks "Talk to human," preserve conversation transcript + retrieved sources for the support agent — don't discard context.</p>
+<p><strong>Complete streaming chat checklist:</strong> loading state → token stream → citation cards per claim → thumbs up/down → "I don't know" empty state → error retry → copy/export transcript.</p>
+<p><strong>Next:</strong> <a href="13_containers_microservices.html">Chapter 13 — Containerization &amp; Microservices Architecture →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="13_containers_microservices.html">Chapter 13 — Containerization &amp; Microservices Architecture →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

@@ -251,4 +251,65 @@ System.out.println(response.output().text());
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Know when managed cloud RAG beats DIY LangChain4j — and IAM/VPC patterns for enterprise.
+
+**Q: Compare DIY RAG vs AWS Bedrock Knowledge Bases (or Azure/GCP equivalent).**
+> **DIY:** full control (hybrid search, custom rerankers, MCP tools) — more engineering. **Managed:** faster compliance path, built-in ingestion, less retrieval tuning — less flexibility. Choose managed for standard doc Q&A; DIY when proprietary tools, custom eval, or multi-tenant isolation rules dominate.
+
+**Q: How do you keep LLM traffic inside a corporate VPC?**
+> Private endpoints (AWS PrivateLink, GCP Private Service Connect), VPC-SC perimeter, no public internet for embedding/inference calls. Document data residency (EU region for EU customers) in architecture review.
+
+**Q: When would you use Azure OpenAI vs direct OpenAI API?**
+> Azure OpenAI when enterprise needs Microsoft contract, private networking, and regional deployment on Microsoft's footprint. Direct API for fastest model access and simpler dev. Same SDK patterns with different `base_url`.
+
+**Q: Name the three major cloud AI stacks and one strength each.**
+> **AWS:** Bedrock + SageMaker ecosystem. **GCP:** Vertex AI + Gemini integration. **Azure:** OpenAI on Azure + Azure AI Search for hybrid retrieval. AI engineers should map company cloud to managed services in interviews.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 18.5 Managed RAG & current SDKs (2026 supplement)
+
+**Tutor's framing:** Cloud vendors bundle retrieval — know when managed RAG beats DIY LangChain4j.
+
+| Platform | Managed RAG product |
+|----------|----------------------|
+| **AWS Bedrock** | Knowledge Bases for Amazon Bedrock |
+| **GCP Vertex AI** | Vertex AI Search (formerly Enterprise Search) |
+| **Azure** | Azure AI Search + Azure OpenAI on your data |
+
+**SDK refresh:** Google recommends `google-genai` over legacy `vertexai.generative_models` for new projects. Always verify model IDs in provider console — e.g. `claude-sonnet-4-20250514`, `gemini-2.5-flash` (IDs change frequently).
+
+**Enterprise IAM:** Use VPC-SC / private endpoints so document embeddings and queries never traverse public internet.
+
+**Next:** [Chapter 19 — LLM Inferencing (vLLM) →](19_llm_inferencing.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 18.5 Managed RAG & current SDKs (2026 supplement)
+
+**Tutor's framing:** Cloud vendors bundle retrieval — know when managed RAG beats DIY LangChain4j.
+
+| Platform | Managed RAG product |
+|----------|----------------------|
+| **AWS Bedrock** | Knowledge Bases for Amazon Bedrock |
+| **GCP Vertex AI** | Vertex AI Search (formerly Enterprise Search) |
+| **Azure** | Azure AI Search + Azure OpenAI on your data |
+
+**SDK refresh:** Google recommends `google-genai` over legacy `vertexai.generative_models` for new projects. Always verify model IDs in provider console — e.g. `claude-sonnet-4-20250514`, `gemini-2.5-flash` (IDs change frequently).
+
+**Enterprise IAM:** Use VPC-SC / private endpoints so document embeddings and queries never traverse public internet.
+
+**Next:** [Chapter 19 — LLM Inferencing (vLLM) →](19_llm_inferencing.md)
+
+---
+
+
 **Next:** [Chapter 19 — LLM Inferencing (vLLM) →](19_llm_inferencing.md)

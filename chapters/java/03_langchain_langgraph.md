@@ -338,4 +338,87 @@ START → [research] ──condition──→ [analyze] → [respond] → END
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: What is LCEL and what problems does it solve?**
+> LCEL (LangChain4j Expression Language) is a declarative way to compose chains using the pipe operator (`|`). It solves: (1) consistent async/sync interfaces so you don't write two versions of the same chain, (2) built-in streaming for all components, (3) parallel execution with `RunnableParallel`, (4) easy swapping of components (change LLM provider without rewriting the chain).
+
+**Q: When would you choose LangGraph4j over a simple LangChain4j chain?**
+> Use LangGraph4j when you need: (1) loops — the agent might need to retry or gather more info, (2) conditional branching based on state, (3) human-in-the-loop approval workflows, (4) persistent state across multiple API calls, (5) multi-agent systems where agents communicate. Simple Q&A or RAG chains don't need LangGraph4j.
+
+**Q: How does LangGraph4j handle errors and retries?**
+```java
+from langgraph.graph import StateGraph
+
+def flaky_node(state):
+    """Node that might fail."""
+    if some_condition:
+        raise ValueError("External service failed")
+    return {"result": "success"}
+
+# Add retry logic in the node itself, or use error edges
+graph.add_conditional_edges(
+    "flaky_node",
+    lambda s: "retry" if s.get("error") else "next_step"
+)
+
+```
+
+**Q: How do you persist LangGraph4j state across server restarts?**
+```java
+from langgraph.checkpoint.postgres import PostgresSaver
+import psycopg
+
+# Production-grade persistence
+conn = psycopg.connect("postgresql:// user:pass@host/db")
+checkpointer = PostgresSaver(conn)
+checkpointer.setup()  # Creates the checkpoint tables
+
+app = graph.compile(checkpointer=checkpointer)
+# State is stored in PostgreSQL — survives restarts, scales horizontally
+
+```
+
+**Q: How would you implement a tool that the agent can call to query your database?**
+```java
+from langchain_core.tools import tool
+from sqlalchemy import create_engine, text
+
+engine = create_engine("postgresql:// ...")
+
+@tool
+def query_orders(customer_id: str, status: str = "all") -> str:
+    """Query orders for a customer. 
+    Status can be: 'pending', 'shipped', 'delivered', or 'all'.
+    """
+    with engine.connect() as conn:
+        if status == "all":
+            result = conn.execute(
+                text("SELECT * FROM orders WHERE customer_id = :cid LIMIT 10"),
+                {"cid": customer_id}
+            )
+        else:
+            result = conn.execute(
+                text("SELECT * FROM orders WHERE customer_id = :cid AND status = :s LIMIT 10"),
+                {"cid": customer_id, "s": status}
+            )
+        rows = [dict(row._mapping) for row in result]
+        return str(rows) if rows else "No orders found"
+
+```
+
+<!-- interview-addendum-2026 -->
+### 2026 interview addendum
+
+**Q: LangChain4j vs LangGraph4j — when do you pick Graph?**
+> Use **LangGraph4j** when you need cycles (agent loops), checkpointing, human-in-the-loop interrupts, or explicit state machines. Use **LCEL chains** for linear RAG (retrieve → format → generate). Graph adds complexity — justify it with persistence or branching requirements.
+
+**Q: How do you prevent infinite agent loops?**
+> Max iteration count, token budget, duplicate-action detection, structured stopping conditions in graph edges, and timeout on tool calls. Log each loop iteration in traces for debugging.
+
+---
+
+
 **Next:** [Chapter 4 — Model Context Protocol (MCP) →](04_model_context_protocol.md)

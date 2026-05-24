@@ -449,6 +449,89 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 | <strong>RAG</strong> | Large knowledge bases — retrieve only relevant chunks |
 | <strong>Map-Reduce</strong> | Process documents too large for one call |</p>
 <hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What is MCP and how does it differ from regular function calling?</strong></p>
+<blockquote>
+<p>MCP (Model Context Protocol) is a transport-level standard for connecting LLMs to external tools and data. Regular function/tool calling (OpenAI tools, LangChain4j tools) is model-specific and embedded in your code. MCP runs as a separate process, is provider-agnostic, and allows IDE tools like Claude Desktop to connect to your server without any code changes.</p>
+</blockquote>
+<p><strong>Q: What are the 3 MCP primitives and who controls each?</strong></p>
+<blockquote>
+<p>(1) <strong>Tools</strong> — model-controlled; the LLM decides when to call them (e.g., search, query DB). (2) <strong>Resources</strong> — application-controlled; the host app decides what data to expose in the context (e.g., opened file, current document). (3) <strong>Prompts</strong> — user-controlled; reusable templates that users select (e.g., "analyze this in style X").</p>
+</blockquote>
+<p><strong>Q: How do you handle context window limits in a production chatbot?</strong></p>
+<blockquote>
+<p>Use a combination of strategies: (1) sliding window — always keep the system prompt + last N messages, (2) periodic summarization — after N turns, compress old messages into a summary, (3) RAG — instead of putting all company docs in the context, only retrieve the relevant 3-5 chunks per question. Also use <code>tiktoken</code> to count tokens before sending to catch edge cases.</p>
+</blockquote>
+<p><strong>Q: How would you make an MCP server that's accessible to multiple team members?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Run</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">SSE</span><span class="w"> </span><span class="nf">transport</span><span class="w"> </span><span class="p">(</span><span class="n">HTTP</span><span class="o">-</span><span class="n">based</span><span class="p">,</span><span class="w"> </span><span class="n">shareable</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="n">network</span><span class="p">)</span>
+<span class="err">#</span><span class="w"> </span><span class="n">mcp_server</span><span class="p">.</span><span class="na">py</span>
+<span class="n">mcp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FastMCP</span><span class="p">(</span><span class="s">&quot;company-tools&quot;</span><span class="p">)</span>
+
+<span class="err">#</span><span class="w"> </span><span class="n">Add</span><span class="w"> </span><span class="n">authentication</span>
+<span class="nd">@mcp.middleware</span>
+<span class="n">async</span><span class="w"> </span><span class="n">def</span><span class="w"> </span><span class="nf">auth_check</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">call_next</span><span class="p">):</span>
+<span class="w">    </span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">headers</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;X-API-Key&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="nf">verify_api_key</span><span class="p">(</span><span class="n">token</span><span class="p">):</span>
+<span class="w">        </span><span class="n">raise</span><span class="w"> </span><span class="nf">PermissionError</span><span class="p">(</span><span class="s">&quot;Invalid API key&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">await</span><span class="w"> </span><span class="nf">call_next</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+<span class="n">mcp</span><span class="p">.</span><span class="na">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="s">&quot;sse&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">host</span><span class="o">=</span><span class="s">&quot;0.0.0.0&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">port</span><span class="o">=</span><span class="mi">8080</span><span class="p">)</span>
+
+<span class="err">#</span><span class="w"> </span><span class="n">Run</span><span class="p">:</span><span class="w"> </span><span class="n">python</span><span class="w"> </span><span class="n">mcp_server</span><span class="p">.</span><span class="na">py</span>
+<span class="err">#</span><span class="w"> </span><span class="n">Team</span><span class="w"> </span><span class="n">members</span><span class="w"> </span><span class="n">configure</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;http://your-server:8080/sse&quot;</span><span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Interview must-say:</strong> MCP servers are isolated processes with their own IAM scope — never combine read-only file tools and write/admin DB tools on one server.</p>
+<p><strong>Q: MCP vs OpenAI function calling — when do you choose MCP?</strong></p>
+<blockquote>
+<p>Function calling is in-process and vendor-specific. MCP is out-of-process, provider-agnostic, and reusable across Claude Desktop, Cursor, and your agent runtime. Choose MCP when multiple clients share tools, when you need network-deployable adapters, or when blast-radius isolation matters.</p>
+</blockquote>
+<p><strong>Q: How do you secure a remote MCP server?</strong></p>
+<blockquote>
+<p>API keys or OAuth 2.1 on the transport, least-privilege tool scopes, no secrets in prompts, audit tool invocations, and separate servers per sensitivity tier (read vs write).</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>4.6 Remote MCP &amp; security (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Stdio MCP suits local dev; production agents connect to remote servers over streamable HTTP with auth.</p>
+<table>
+<thead>
+<tr>
+<th>Transport</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>stdio</strong></td>
+<td>Local tools, Claude Desktop, dev servers</td>
+</tr>
+<tr>
+<td><strong>SSE / streamable HTTP</strong></td>
+<td>Remote shared MCP services in K8s or SaaS</td>
+</tr>
+<tr>
+<td><strong>OAuth 2.1</strong></td>
+<td>User-delegated access (GitHub, Google) without embedding long-lived secrets in prompts</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">Remote</span><span class="w"> </span><span class="n">MCP</span><span class="w"> </span><span class="nf">client</span><span class="w"> </span><span class="p">(</span><span class="n">conceptual</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="n">check</span><span class="w"> </span><span class="n">mcp</span><span class="w"> </span><span class="n">SDK</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">API</span><span class="p">)</span>
+<span class="n">from</span><span class="w"> </span><span class="n">mcp</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">ClientSession</span>
+<span class="n">from</span><span class="w"> </span><span class="n">mcp</span><span class="p">.</span><span class="na">client</span><span class="p">.</span><span class="na">sse</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">sse_client</span>
+
+<span class="n">async</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="nf">sse_client</span><span class="p">(</span><span class="s">&quot;https://mcp.internal.corp/sse&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="p">(</span><span class="n">read</span><span class="p">,</span><span class="w"> </span><span class="n">write</span><span class="p">):</span>
+<span class="w">    </span><span class="n">async</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="nf">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span><span class="w"> </span><span class="n">write</span><span class="p">)</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">session</span><span class="p">:</span>
+<span class="w">        </span><span class="n">await</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="na">initialize</span><span class="p">()</span>
+<span class="w">        </span><span class="n">tools</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">await</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="na">list_tools</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>Security boundaries:</strong> MCP servers run with least privilege — a <code>read_files</code> server should not also hold DB admin credentials. Treat each MCP server like a microservice with its own IAM scope.</p>
 <p><strong>Next:</strong> <a href="05_rag_architectures.html">Chapter 5 — RAG Architectures &amp; Embedding Techniques →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

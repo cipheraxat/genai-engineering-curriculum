@@ -453,4 +453,79 @@ String response = abTest.run("user-12345", "Explain quantum computing");
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** LLMOps = versioning model + prompt + index together. Interviewers ask about rollback and drift.
+
+**Q: What three artifacts must you version together in LLMOps?**
+> **Model** (or API model ID), **prompt** (registry tag), **index** (embedding model + chunk pipeline version). Deploying new prompt against old index (or vice versa) causes silent quality regression.
+
+**Q: How do you detect retrieval drift in production?**
+> Weekly job: compare distribution of retrieval similarity scores and faithfulness vs baseline; alert on >10% shift. Trigger re-index or chunking review when source corpus or embedding model changes.
+
+**Q: Describe an LLM incident rollback runbook.**
+> (1) Revert prompt registry to last known good tag, (2) swap vector index alias to previous version, (3) pin model version in gateway, (4) canary verify on golden set, (5) post-mortem — add failing case to eval set.
+
+**Q: What do you log in MLflow for a RAG experiment?**
+> embedding_model, chunk_size, overlap, prompt_version, reranker, top_k, eval faithfulness/relevancy scores — enables reproducible comparison across pipeline changes.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 24.5 LLMOps artifacts & rollback (2026 supplement)
+
+**Tutor's framing:** LLMOps tracks three versioned artifacts together: **model**, **prompt**, **index**.
+
+```java
+# MLflow — log full RAG config per experiment
+import mlflow
+mlflow.log_params({
+    "embedding_model": "text-embedding-3-small",
+    "chunk_size": 1000,
+    "prompt_version": "support_v4",
+    "index_version": "2026-05-01",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+})
+
+```
+
+**Drift detection:** Weekly job compares retrieval similarity distribution and faithfulness score vs baseline — alert on >10% shift.
+
+**Rollback runbook:** (1) revert prompt registry tag, (2) swap index alias to previous version, (3) pin model version in gateway — test on canary before full rollback.
+
+**Next:** [Chapter 25 — Security Best Practices →](25_security.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 24.5 LLMOps artifacts & rollback (2026 supplement)
+
+**Tutor's framing:** LLMOps tracks three versioned artifacts together: **model**, **prompt**, **index**.
+
+```java
+# MLflow — log full RAG config per experiment
+import mlflow
+mlflow.log_params({
+    "embedding_model": "text-embedding-3-small",
+    "chunk_size": 1000,
+    "prompt_version": "support_v4",
+    "index_version": "2026-05-01",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+})
+
+```
+
+**Drift detection:** Weekly job compares retrieval similarity distribution and faithfulness score vs baseline — alert on >10% shift.
+
+**Rollback runbook:** (1) revert prompt registry tag, (2) swap index alias to previous version, (3) pin model version in gateway — test on canary before full rollback.
+
+**Next:** [Chapter 25 — Security Best Practices →](25_security.md)
+
+---
+
+
 **Next:** [Chapter 25 — Security Best Practices →](25_security.md)

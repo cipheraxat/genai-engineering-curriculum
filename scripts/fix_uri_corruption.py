@@ -6,7 +6,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-CHAPTERS = Path(__file__).resolve().parent.parent / "chapters" / "python"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CHAPTER_DIRS = [
+    REPO_ROOT / "chapters" / "python",
+    REPO_ROOT / "chapters" / "java",
+]
 
 # Order matters: longer patterns first
 REPLACEMENTS = [
@@ -38,12 +42,15 @@ def fix_content(text: str) -> str:
 
 
 def main() -> None:
-    for path in sorted(CHAPTERS.glob("*.md")):
-        original = path.read_text(encoding="utf-8")
-        updated = fix_content(original)
-        if updated != original:
-            path.write_text(updated, encoding="utf-8")
-            print(f"  fixed URIs: {path.name}")
+    for chapter_dir in CHAPTER_DIRS:
+        if not chapter_dir.is_dir():
+            continue
+        for path in sorted(chapter_dir.glob("*.md")):
+            original = path.read_text(encoding="utf-8")
+            updated = fix_content(original)
+            if updated != original:
+                path.write_text(updated, encoding="utf-8")
+                print(f"  fixed URIs: {chapter_dir.name}/{path.name}")
 
 
 if __name__ == "__main__":

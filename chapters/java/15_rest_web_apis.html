@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chapter 15: REST &amp; SOAP Web APIs</title>
+  <title>Chapter 15: REST Web APIs (Spring Boot)</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
   <style>
 
@@ -277,7 +277,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       <span class="nav-current">Chapter 15</span>
     </div>
   </nav>
-<h1>Chapter 15: REST &amp; SOAP Web APIs</h1>
+<h1>Chapter 15: REST Web APIs (Spring Boot)</h1>
 <blockquote>
 <p>APIs are how your GenAI services communicate with the world. <strong>REST</strong> dominates modern development; <strong>SOAP</strong> persists in enterprise/legacy systems.</p>
 </blockquote>
@@ -474,98 +474,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
-<h2>15.3 SOAP APIs (Legacy Enterprise)</h2>
-<p>SOAP uses XML over HTTP with a strict contract (WSDL).</p>
-<div class="codehilite"><pre><span></span><code><span class="cm">&lt;!-- SOAP Request --&gt;</span>
-<span class="nt">&lt;soapenv:Envelope</span><span class="w"> </span><span class="na">xmlns:soapenv=</span><span class="s">&quot;http://schemas.xmlsoap.org/soap/envelope/&quot;</span>
-<span class="w">                  </span><span class="na">xmlns:ai=</span><span class="s">&quot;http://enterprise.com/ai-service&quot;</span><span class="nt">&gt;</span>
-<span class="w">   </span><span class="nt">&lt;soapenv:Header&gt;</span>
-<span class="w">      </span><span class="nt">&lt;ai:AuthToken&gt;</span>abc123<span class="nt">&lt;/ai:AuthToken&gt;</span>
-<span class="w">   </span><span class="nt">&lt;/soapenv:Header&gt;</span>
-<span class="w">   </span><span class="nt">&lt;soapenv:Body&gt;</span>
-<span class="w">      </span><span class="nt">&lt;ai:AnalyzeDocument&gt;</span>
-<span class="w">         </span><span class="nt">&lt;ai:DocumentId&gt;</span>DOC-42<span class="nt">&lt;/ai:DocumentId&gt;</span>
-<span class="w">         </span><span class="nt">&lt;ai:AnalysisType&gt;</span>SUMMARY<span class="nt">&lt;/ai:AnalysisType&gt;</span>
-<span class="w">      </span><span class="nt">&lt;/ai:AnalyzeDocument&gt;</span>
-<span class="w">   </span><span class="nt">&lt;/soapenv:Body&gt;</span>
-<span class="nt">&lt;/soapenv:Envelope&gt;</span>
-</code></pre></div>
-
-<h3>Consuming SOAP in Java (JAX-WS)</h3>
-<div class="codehilite"><pre><span></span><code><span class="c1">// REST/SOAP APIs: Build scalable web services</span>
-<span class="c1">// Generate client stubs from WSDL</span>
-<span class="c1">// $ wsimport -keep -p com.enterprise.ai https://enterprise.com/ai-service?wsdl</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">com.enterprise.ai.*</span><span class="p">;</span>
-
-<span class="n">AiService</span><span class="w"> </span><span class="n">service</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AiServiceService</span><span class="p">().</span><span class="na">getAiServicePort</span><span class="p">();</span>
-<span class="n">AnalyzeDocumentResponse</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">service</span><span class="p">.</span><span class="na">analyzeDocument</span><span class="p">(</span><span class="s">&quot;DOC-42&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;SUMMARY&quot;</span><span class="p">);</span>
-<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">getSummary</span><span class="p">());</span>
-
-<span class="c1">// Bridge: SOAP backend → REST frontend</span>
-<span class="nd">@RestController</span>
-<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">&quot;/api/v1&quot;</span><span class="p">)</span>
-<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SoapBridgeController</span><span class="w"> </span><span class="p">{</span>
-
-<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">AiService</span><span class="w"> </span><span class="n">soapClient</span><span class="p">;</span>
-
-<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/documents/{docId}/analyze&quot;</span><span class="p">)</span>
-<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">analyzeDocument</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">docId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">soapClient</span><span class="p">.</span><span class="na">analyzeDocument</span><span class="p">(</span><span class="n">docId</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;SUMMARY&quot;</span><span class="p">);</span>
-<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;document_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">docId</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;summary&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">getSummary</span><span class="p">());</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<h3>REST vs SOAP Comparison</h3>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>REST</th>
-<th>SOAP</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Format</strong></td>
-<td>JSON (lightweight)</td>
-<td>XML (verbose)</td>
-</tr>
-<tr>
-<td><strong>Contract</strong></td>
-<td>OpenAPI/Swagger (optional)</td>
-<td>WSDL (mandatory)</td>
-</tr>
-<tr>
-<td><strong>Transport</strong></td>
-<td>HTTP only</td>
-<td>HTTP, SMTP, TCP</td>
-</tr>
-<tr>
-<td><strong>State</strong></td>
-<td>Stateless</td>
-<td>Can be stateful</td>
-</tr>
-<tr>
-<td><strong>Error handling</strong></td>
-<td>HTTP status codes</td>
-<td>Fault elements in XML</td>
-</tr>
-<tr>
-<td><strong>Security</strong></td>
-<td>HTTPS + JWT/OAuth2</td>
-<td>WS-Security</td>
-</tr>
-<tr>
-<td><strong>When to use</strong></td>
-<td>New projects, web/mobile</td>
-<td>Legacy integrations, banking</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2>15.4 API Versioning &amp; Documentation</h2>
+<h2>15.3 API Versioning &amp; Documentation</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1">// REST/SOAP APIs: Build scalable web services</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.bind.annotation.*</span><span class="p">;</span>
 
@@ -594,7 +503,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
-<h2>15.5 API Integration Patterns for GenAI</h2>
+<h2>15.4 API Integration Patterns for GenAI</h2>
 <div class="codehilite"><pre><span></span><code><span class="c1">// REST/SOAP APIs: Build scalable web services</span>
 <span class="c1">// Pattern 1: Webhook callback (async processing)</span>
 <span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/api/v1/analyze&quot;</span><span class="p">)</span>
@@ -638,6 +547,58 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">        </span><span class="nt">exponentialBackoffMultiplier</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 </code></pre></div>
 
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What's the difference between PUT and PATCH?</strong></p>
+<blockquote>
+<p><code>PUT</code> replaces the <strong>entire</strong> resource with the new payload. If a field is missing from the PUT body, it gets deleted/reset. <code>PATCH</code> applies a <strong>partial update</strong> — only the fields in the payload are changed. Example: a user object with 10 fields. If you PATCH with <code>{"email": "new@email.com"}</code>, only the email changes. If you PUT with only <code>{"email": "new@email.com"}</code>, all other 9 fields get reset to null.</p>
+</blockquote>
+<p><strong>Q: What HTTP status codes should a REST API return and when?</strong></p>
+<blockquote>
+<p>200 OK (successful GET/PATCH/PUT), 201 Created (successful POST), 204 No Content (successful DELETE), 400 Bad Request (malformed syntax, invalid data — client's fault), 401 Unauthorized (not authenticated), 403 Forbidden (authenticated but not authorized), 404 Not Found, 409 Conflict (duplicate resource), 422 Unprocessable Entity (validation error — Spring Boot default for Java records / Bean Validation failures), 429 Too Many Requests (rate limit), 500 Internal Server Error, 502 Bad Gateway (upstream service failed), 503 Service Unavailable.</p>
+</blockquote>
+<p><strong>Q: How would you design an API endpoint for a long-running LLM task (e.g., analyzing a 100-page document)?</strong></p>
+<blockquote>
+<p>Use the async job pattern: (1) POST <code>/analyze</code> → immediately returns <code>{"job_id": "abc123", "status": "processing"}</code>. (2) Store job state in Redis/DB. (3) Process in background (Celery, background task, queue). (4) GET <code>/jobs/abc123</code> → client polls for status. (5) Once complete, status changes to "done" with the result. (6) Optional: support webhook callbacks (the server notifies the client instead of polling). This is better than a long HTTP request (which times out, loses connection, blocks server threads).</p>
+</blockquote>
+<p><strong>Q: How does your Spring Boot app handle exceptions globally?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">from</span><span class="w"> </span><span class="n">fastapi</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">Request</span>
+<span class="n">from</span><span class="w"> </span><span class="n">fastapi</span><span class="p">.</span><span class="na">responses</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">JSONResponse</span>
+<span class="n">from</span><span class="w"> </span><span class="n">fastapi</span><span class="p">.</span><span class="na">exceptions</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="nn">RequestValidationError</span>
+
+<span class="nd">@app.exception_handler</span><span class="p">(</span><span class="n">RequestValidationError</span><span class="p">)</span>
+<span class="n">async</span><span class="w"> </span><span class="n">def</span><span class="w"> </span><span class="nf">validation_exception_handler</span><span class="p">(</span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">Request</span><span class="p">,</span><span class="w"> </span><span class="n">exc</span><span class="p">:</span><span class="w"> </span><span class="n">RequestValidationError</span><span class="p">):</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;Return standardized error format for Java records / Bean Validation validation failures.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">JSONResponse</span><span class="p">(</span>
+<span class="w">        </span><span class="n">status_code</span><span class="o">=</span><span class="mi">422</span><span class="p">,</span>
+<span class="w">        </span><span class="n">content</span><span class="o">=</span><span class="p">{</span>
+<span class="w">            </span><span class="s">&quot;detail&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Validation error&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s">&quot;errors&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">exc</span><span class="p">.</span><span class="na">errors</span><span class="p">(),</span>
+<span class="w">            </span><span class="s">&quot;body&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">exc</span><span class="p">.</span><span class="na">body</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">)</span>
+
+<span class="nd">@app.exception_handler</span><span class="p">(</span><span class="n">Exception</span><span class="p">)</span>
+<span class="n">async</span><span class="w"> </span><span class="n">def</span><span class="w"> </span><span class="nf">general_exception_handler</span><span class="p">(</span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">Request</span><span class="p">,</span><span class="w"> </span><span class="n">exc</span><span class="p">:</span><span class="w"> </span><span class="n">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="s">&quot;&quot;&quot;Catch-all: log and return 500 without leaking internal details.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="n">logger</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="n">f</span><span class="s">&quot;Unhandled exception: {exc}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">exc_info</span><span class="o">=</span><span class="n">True</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">JSONResponse</span><span class="p">(</span>
+<span class="w">        </span><span class="n">status_code</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+<span class="w">        </span><span class="n">content</span><span class="o">=</span><span class="p">{</span><span class="s">&quot;detail&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Internal server error&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;request_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">state</span><span class="p">.</span><span class="na">request_id</span><span class="p">}</span>
+<span class="w">    </span><span class="p">)</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: SSE vs WebSocket for streaming chat completions?</strong></p>
+<blockquote>
+<p><strong>SSE</strong> for one-way token streams — simpler, proxy-friendly, auto-reconnect. <strong>WebSocket</strong> when client sends cancel mid-stream or bidirectional tool status. Most RAG APIs use SSE from Spring WebFlux <code>Flux</code> / SSE endpoint.</p>
+</blockquote>
+<p><strong>Q: How do you hide LLM API keys from the browser?</strong></p>
+<blockquote>
+<p>Browser calls your <code>/api/chat</code>; server holds provider key. Never expose keys in React env vars prefixed <code>NEXT_PUBLIC_</code> or bundled JS.</p>
+</blockquote>
 <hr />
 <p><strong>Next:</strong> <a href="16_cicd_pipelines.html">Chapter 16 — CI/CD Pipelines →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">

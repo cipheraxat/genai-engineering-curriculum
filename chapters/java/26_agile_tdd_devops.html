@@ -681,6 +681,41 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </tbody>
 </table>
 <hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Agile for AI means eval-driven acceptance criteria — not "looks good in demo."</p>
+<p><strong>Q: What is eval-driven development for GenAI?</strong></p>
+<blockquote>
+<p>Define golden Q&amp;A set before prompt tuning. Acceptance: faithfulness ≥ X, relevancy ≥ Y on golden set + no safety regressions. Same story can't close without CI eval pass — analogous to TDD red-green for LLM features.</p>
+</blockquote>
+<p><strong>Q: How do you write a user story for a RAG feature?</strong></p>
+<blockquote>
+<p>Include: data sources, eval thresholds, citation requirement, latency budget, and rollback plan. Example AC: "Given golden set, faithfulness ≥ 0.85; every answer cites ≥1 source or refuses."</p>
+</blockquote>
+<p><strong>Q: How do sprints differ for AI vs traditional backend teams?</strong></p>
+<blockquote>
+<p>More time on data quality, eval iteration, and prompt/registry review. Demo includes eval dashboard delta, not only UI. Spikes for retrieval quality before feature commits.</p>
+</blockquote>
+<p><strong>Q: Post-mortem for a production hallucination incident — what steps?</strong></p>
+<blockquote>
+<p>Roll back prompt/index, identify trace IDs, root-cause (bad chunk? missing rerank?), add case to golden set, fix pipeline, re-run eval gate before redeploy.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>26.4 Eval-driven delivery (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> TDD for GenAI means golden datasets before prompt tuning.</p>
+<p><strong>Golden-set workflow:</strong> (1) collect 50–200 real user questions, (2) label ideal answers + source docs, (3) commit <code>eval/golden.jsonl</code> to git, (4) CI runs RAGAS/DeepEval on every PR touching prompts or retrieval.</p>
+<p><strong>Story acceptance criteria template:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">Given</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">golden</span><span class="w"> </span><span class="n">eval</span><span class="w"> </span><span class="n">set</span><span class="p">,</span>
+<span class="n">When</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">deploy</span><span class="w"> </span><span class="n">prompt</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="n">X</span><span class="p">,</span>
+<span class="n">Then</span><span class="w"> </span><span class="n">faithfulness</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">0.85</span><span class="w"> </span><span class="n">AND</span><span class="w"> </span><span class="n">answer_relevancy</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">0.80</span><span class="w"> </span><span class="n">AND</span><span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">regression</span><span class="w"> </span><span class="n">on</span><span class="w"> </span><span class="n">safety</span><span class="w"> </span><span class="n">cases</span><span class="p">.</span>
+</code></pre></div>
+
+<p><strong>Incident response for model regressions:</strong> Roll back prompt/index (see Ch 24), post-mortem with trace IDs, add failing case to golden set to prevent recurrence.</p>
+<p><strong>Next:</strong> <a href="27_continuous_learning.html">Chapter 27 — Continuous Learning &amp; Staying Current →</a></p>
+<hr />
 <p><strong>Next:</strong> <a href="27_continuous_learning.html">Chapter 27 — Continuous Learning &amp; Staying Current →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

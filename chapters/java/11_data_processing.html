@@ -595,6 +595,25 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </tbody>
 </table>
 <hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What's the difference between <code>groupby</code> + <code>agg</code> and <code>pivot_table</code> in Pandas?</strong></p>
+<blockquote>
+<p><code>groupby().agg()</code> is more flexible — you can apply different functions per column, chain multiple operations, and it returns a Series or DataFrame. <code>pivot_table()</code> is more concise for creating cross-tabulations (rows = one dimension, columns = another) and handles duplicates with aggregation automatically. Use <code>groupby</code> for general aggregation; use <code>pivot_table</code> when you want a 2D summary table.</p>
+</blockquote>
+<p><strong>Q: How would you process a 500GB CSV file with 8GB of RAM?</strong></p>
+<blockquote>
+<p>(1) <strong>Chunked reading</strong>: <code>pd.read_csv("file.csv", chunksize=100_000)</code> — process chunk by chunk. (2) <strong>Column filtering</strong>: only load needed columns: <code>usecols=['id', 'revenue', 'date']</code>. (3) <strong>Type optimization</strong>: specify dtypes upfront to avoid memory bloat. (4) <strong>Polars</strong>: <code>pl.scan_csv("file.csv").filter(...)</code> — lazy evaluation like Spark but single-machine. (5) <strong>Dask</strong>: drop-in Pandas replacement that partitions the file. (6) <strong>Spark</strong>: if it's a recurring job, Spark on a cluster handles this trivially.</p>
+</blockquote>
+<p><strong>Q: What is lazy evaluation in Spark and why does it matter?</strong></p>
+<blockquote>
+<p>In Spark, transformations (filter, groupBy, select) don't execute immediately — they build a computation plan (DAG). Only when you call an <strong>action</strong> (show, count, collect, write) does Spark actually run the job. This allows Spark to: (1) combine multiple operations into fewer passes over the data, (2) push filters down to the data source (read only relevant rows from Parquet), (3) determine the optimal join strategy based on table sizes. Without lazy evaluation, each transformation would require a full pass — extremely inefficient.</p>
+</blockquote>
+<p><strong>Q: How would you detect and handle data drift in a production ML pipeline?</strong></p>
+<blockquote>
+<p>(1) <strong>Statistical tests</strong>: for each feature, compare current distribution to training distribution using KS-test (continuous) or chi-squared (categorical). Alert if p-value &lt; 0.05. (2) <strong>Summary statistics</strong>: monitor mean, std, min, max per column; alert if they shift by &gt; 2σ. (3) <strong>Embedding drift</strong>: for NLP features, compute average embedding distribution and monitor cosine similarity to baseline. (4) <strong>Output drift</strong>: monitor model prediction distribution — sudden skew means the model is seeing unfamiliar data. Tools: Evidently AI, WhyLogs, Great Expectations.</p>
+</blockquote>
+<hr />
 <p><strong>Next:</strong> <a href="12_ui_ux_patterns.html">Chapter 12 — UI/UX Design Patterns for AI Interfaces →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">

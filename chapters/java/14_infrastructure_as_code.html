@@ -273,7 +273,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
       <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
       <a class="nav-btn nav-prev" href="13_containers_microservices.html">← Ch 13</a>
-      <a class="nav-btn nav-next" href="15_rest_soap_apis.html">Ch 15 →</a>
+      <a class="nav-btn nav-next" href="15_rest_web_apis.html">Ch 15 →</a>
       <span class="nav-current">Chapter 14</span>
     </div>
   </nav>
@@ -564,13 +564,37 @@ terraform<span class="w"> </span>destroy<span class="w">   </span><span class="c
 </tbody>
 </table>
 <hr />
-<p><strong>Next:</strong> <a href="15_rest_soap_apis.html">Chapter 15 — REST/SOAP APIs &amp; Integrations →</a></p>
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> System design interviews expect you to provision the full AI stack — not just a VM.</p>
+<p><strong>Q: What resources do you Terraform for a production RAG system?</strong></p>
+<blockquote>
+<p>Object storage (raw docs), ingestion workers, vector DB (pgvector RDS / managed Qdrant), GPU autoscaling group or EKS node pool, API gateway with WAF, secrets manager, observability (CloudWatch/Datadog), and per-environment indexes (<code>docs_staging</code>, <code>docs_prod</code>).</p>
+</blockquote>
+<p><strong>Q: How do you prevent staging from touching production AI data?</strong></p>
+<blockquote>
+<p>Separate indexes, separate API keys, separate S3 buckets, and IAM boundaries in Terraform workspaces. Never share a vector index alias across envs. Promote via CI artifact (prompt version + index version) together.</p>
+</blockquote>
+<p><strong>Q: What tags matter for AI FinOps?</strong></p>
+<blockquote>
+<p><code>team</code>, <code>project</code>, <code>model</code>, <code>feature</code>, <code>environment</code> on every GPU instance, API gateway, and embedding job. Finance asks for cost per product line — tags enable chargeback in Cost Explorer / billing exports.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>14.6 IaC for AI-specific resources (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Terraform modules for AI include more than VMs — vector DBs, GPU pools, and prompt artifact storage.</p>
+<p><strong>Provision together:</strong> vector DB (pgvector RDS / Qdrant cluster), object storage for raw docs, GPU autoscaling group for vLLM, API gateway with rate limits.</p>
+<p><strong>Environment promotion:</strong> Dev/staging/prod each get isolated indexes (<code>docs_dev</code>, <code>docs_prod</code>) — never point staging API at production vector index.</p>
+<p><strong>FinOps tags:</strong> Tag resources with <code>team</code>, <code>project</code>, <code>model</code> for cost allocation — CFOs ask for AI spend breakdowns in 2026.</p>
+<p><strong>Next:</strong> <a href="15_rest_web_apis.html">Chapter 15 — REST Web APIs (Spring Boot) →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
     <div class="chapter-nav-inner">
       <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
       <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
       <a class="nav-btn nav-prev" href="13_containers_microservices.html">← Ch 13</a>
-      <a class="nav-btn nav-next" href="15_rest_soap_apis.html">Ch 15 →</a>
+      <a class="nav-btn nav-next" href="15_rest_web_apis.html">Ch 15 →</a>
       <span class="nav-current">Chapter 14</span>
     </div>
   </nav>

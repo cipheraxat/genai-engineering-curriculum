@@ -8,7 +8,7 @@
 
 ### Core Programming
 1. [Java Proficiency](01_java_proficiency.md) — CompletableFuture, Virtual Threads, records, Resilience4j, LangChain4j
-2. [JavaScript & Frontend](02_javascript_frontend.md) — JS async/await, AJAX/SSE/WebSocket, jQuery, Angular, React chat UI
+2. [JavaScript & Frontend](02_javascript_frontend.md) — JS async/await, AJAX/SSE/WebSocket, React, SSE (legacy jQuery/Angular awareness in Ch 2) chat UI
 
 ### LLM Orchestration & Agents
 3. [LangChain4j & LangGraph](03_langchain_langgraph.md) — AiServices, @Tool, memory, StateGraph, human-in-the-loop
@@ -33,7 +33,7 @@
 ### Infrastructure & DevOps
 13. [Containers & Microservices](13_containers_microservices.md) — Spring Boot Docker, Resilience4j circuit breaker, K8s GPU
 14. [Infrastructure-as-Code](14_infrastructure_as_code.md) — Terraform, AWS/GCP/Azure Java SDKs, Ansible
-15. [REST & SOAP APIs](15_rest_soap_apis.md) — Spring Boot WebFlux, Spring Security, JAX-WS, Bucket4j
+15. [REST & SOAP APIs](15_rest_web_apis.md) — Spring Boot WebFlux, SSE streaming, Spring Security, Bucket4j
 16. [CI/CD Pipelines](16_cicd_pipelines.md) — GitHub Actions, Jenkins, Harness, DVC data versioning
 17. [Observability & Monitoring](17_observability.md) — Micrometer, SLF4J structured logging, Datadog, Spring Actuator
 

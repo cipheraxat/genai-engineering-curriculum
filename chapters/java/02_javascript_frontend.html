@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chapter 2: JavaScript, AJAX, jQuery &amp; Angular/React</title>
+  <title>Chapter 2: JavaScript, AJAX &amp; React for AI Apps</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
   <style>
 
@@ -277,7 +277,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       <span class="nav-current">Chapter 2</span>
     </div>
   </nav>
-<h1>Chapter 2: JavaScript, AJAX, jQuery &amp; Angular/React</h1>
+<h1>Chapter 2: JavaScript, AJAX &amp; React for AI Apps</h1>
 <blockquote>
 <p><strong>Why JS for AI?</strong> The frontend of every AI application is JavaScript. You need it for streaming chat UIs, real-time updates, API calls, and reactive interfaces.</p>
 </blockquote>
@@ -412,176 +412,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <hr />
-<h2>2.3 jQuery (Legacy but Still in Enterprise)</h2>
-<p>jQuery is still found in many enterprise apps. Know enough to read and maintain it.</p>
-<div class="codehilite"><pre><span></span><code><span class="c1">// jQuery AJAX — calling an AI endpoint</span>
-<span class="nx">$</span><span class="p">.</span><span class="nx">ajax</span><span class="p">({</span>
-<span class="w">  </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;/api/chat&#39;</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;POST&#39;</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">contentType</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;application/json&#39;</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="nx">userInput</span><span class="w"> </span><span class="p">}),</span>
-<span class="w">  </span><span class="nx">success</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">(</span><span class="nx">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nx">$</span><span class="p">(</span><span class="s1">&#39;#chat-output&#39;</span><span class="p">).</span><span class="nx">append</span><span class="p">(</span><span class="sb">`&lt;div class=&quot;ai-msg&quot;&gt;</span><span class="si">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">reply</span><span class="si">}</span><span class="sb">&lt;/div&gt;`</span><span class="p">);</span>
-<span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">(</span><span class="nx">xhr</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nx">$</span><span class="p">(</span><span class="s1">&#39;#chat-output&#39;</span><span class="p">).</span><span class="nx">append</span><span class="p">(</span><span class="s1">&#39;&lt;div class=&quot;error&quot;&gt;Something went wrong&lt;/div&gt;&#39;</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">});</span>
-
-<span class="c1">// Shorthand</span>
-<span class="nx">$</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">&#39;/api/chat&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="nx">userInput</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="kd">function</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">$</span><span class="p">(</span><span class="s1">&#39;#response&#39;</span><span class="p">).</span><span class="nx">text</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">reply</span><span class="p">);</span>
-<span class="p">});</span>
-
-<span class="c1">// DOM manipulation (jQuery vs modern JS)</span>
-<span class="nx">$</span><span class="p">(</span><span class="s1">&#39;#send-btn&#39;</span><span class="p">).</span><span class="nx">click</span><span class="p">(</span><span class="nx">handleSend</span><span class="p">);</span><span class="w">                    </span><span class="c1">// jQuery</span>
-<span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">&#39;send-btn&#39;</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">&#39;click&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">handleSend</span><span class="p">);</span><span class="w"> </span><span class="c1">// Vanilla</span>
-
-<span class="nx">$</span><span class="p">(</span><span class="s1">&#39;.message&#39;</span><span class="p">).</span><span class="nx">addClass</span><span class="p">(</span><span class="s1">&#39;highlight&#39;</span><span class="p">);</span><span class="w">                  </span><span class="c1">// jQuery</span>
-<span class="nb">document</span><span class="p">.</span><span class="nx">querySelectorAll</span><span class="p">(</span><span class="s1">&#39;.message&#39;</span><span class="p">).</span><span class="nx">forEach</span><span class="p">(</span><span class="nx">el</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">el</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s1">&#39;highlight&#39;</span><span class="p">));</span>
-</code></pre></div>
-
-<p><strong>When you'll encounter jQuery:</strong> Legacy enterprise dashboards, WordPress integrations, older admin panels with AI features bolted on.</p>
+<h2>2.3 Legacy enterprise UIs (awareness only)</h2>
+<p><strong>Tutor's framing:</strong> Not tested in typical AI engineer interviews. Some enterprises still run <strong>jQuery</strong> or <strong>Angular</strong> dashboards — they call the same Spring Boot <code>/api/chat</code> and SSE endpoints you build in Chapter 15. Greenfield AI products use <strong>React</strong> (§2.4).</p>
 <hr />
-<h2>2.4 Angular for AI Applications</h2>
-<p>Angular is a <strong>full framework</strong> (opinionated, batteries-included). Used in enterprise AI dashboards.</p>
-<div class="codehilite"><pre><span></span><code><span class="c1">// chat.service.ts — Angular service for AI backend</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Injectable</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;@angular/core&#39;</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">HttpClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;@angular/common/http&#39;</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Observable</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;rxjs&#39;</span><span class="p">;</span>
-
-<span class="kd">interface</span><span class="w"> </span><span class="nx">ChatResponse</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">reply</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
-<span class="w">  </span><span class="nx">sources</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">[];</span>
-<span class="p">}</span>
-
-<span class="kd">@Injectable</span><span class="p">({</span><span class="w"> </span><span class="nx">providedIn</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;root&#39;</span><span class="w"> </span><span class="p">})</span>
-<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">ChatService</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">private</span><span class="w"> </span><span class="nx">apiUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;/api/chat&#39;</span><span class="p">;</span>
-
-<span class="w">  </span><span class="kr">constructor</span><span class="p">(</span><span class="k">private</span><span class="w"> </span><span class="nx">http</span><span class="o">:</span><span class="w"> </span><span class="kt">HttpClient</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
-
-<span class="w">  </span><span class="nx">sendMessage</span><span class="p">(</span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">ChatResponse</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">http</span><span class="p">.</span><span class="nx">post</span><span class="o">&lt;</span><span class="nx">ChatResponse</span><span class="o">&gt;</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">apiUrl</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">message</span><span class="w"> </span><span class="p">});</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="c1">// Streaming with SSE using Observable</span>
-<span class="w">  </span><span class="nx">streamMessage</span><span class="p">(</span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Observable</span><span class="p">(</span><span class="nx">observer</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">eventSource</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">EventSource</span><span class="p">(</span>
-<span class="w">        </span><span class="sb">`</span><span class="si">${</span><span class="k">this</span><span class="p">.</span><span class="nx">apiUrl</span><span class="si">}</span><span class="sb">/stream?q=</span><span class="si">${</span><span class="nb">encodeURIComponent</span><span class="p">(</span><span class="nx">message</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span>
-<span class="w">      </span><span class="p">);</span>
-<span class="w">      </span><span class="nx">eventSource</span><span class="p">.</span><span class="nx">onmessage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">data</span><span class="p">);</span>
-<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">          </span><span class="nx">observer</span><span class="p">.</span><span class="nx">complete</span><span class="p">();</span>
-<span class="w">          </span><span class="nx">eventSource</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
-<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">          </span><span class="nx">observer</span><span class="p">.</span><span class="nx">next</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">token</span><span class="p">);</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">      </span><span class="p">};</span>
-<span class="w">      </span><span class="nx">eventSource</span><span class="p">.</span><span class="nx">onerror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">observer</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
-<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">eventSource</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span><span class="w">  </span><span class="c1">// Cleanup on unsubscribe</span>
-<span class="w">    </span><span class="p">});</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<div class="codehilite"><pre><span></span><code><span class="c1">// chat.component.ts — Angular chat component</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Component</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;@angular/core&#39;</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ChatService</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;./chat.service&#39;</span><span class="p">;</span>
-
-<span class="kd">@Component</span><span class="p">({</span>
-<span class="w">  </span><span class="nx">selector</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;app-chat&#39;</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">template</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span>
-<span class="sb">    &lt;div class=&quot;chat-container&quot;&gt;</span>
-<span class="sb">      &lt;div *ngFor=&quot;let msg of messages&quot; [ngClass]=&quot;msg.role&quot;&gt;</span>
-<span class="sb">        {{ msg.content }}</span>
-<span class="sb">      &lt;/div&gt;</span>
-<span class="sb">      &lt;div *ngIf=&quot;isStreaming&quot; class=&quot;typing-indicator&quot;&gt;AI is typing...&lt;/div&gt;</span>
-<span class="sb">      &lt;input [(ngModel)]=&quot;input&quot; (keyup.enter)=&quot;send()&quot; placeholder=&quot;Ask anything...&quot; /&gt;</span>
-<span class="sb">      &lt;button (click)=&quot;send()&quot; [disabled]=&quot;isStreaming&quot;&gt;Send&lt;/button&gt;</span>
-<span class="sb">    &lt;/div&gt;</span>
-<span class="sb">  `</span>
-<span class="p">})</span>
-<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">ChatComponent</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">messages</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
-<span class="w">  </span><span class="nx">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
-<span class="w">  </span><span class="nx">isStreaming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
-
-<span class="w">  </span><span class="kr">constructor</span><span class="p">(</span><span class="k">private</span><span class="w"> </span><span class="nx">chatService</span><span class="o">:</span><span class="w"> </span><span class="kt">ChatService</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
-
-<span class="w">  </span><span class="nx">send</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="k">this</span><span class="p">.</span><span class="nx">input</span><span class="p">.</span><span class="nx">trim</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
-<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">messages</span><span class="p">.</span><span class="nx">push</span><span class="p">({</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;user&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="kt">this.input</span><span class="w"> </span><span class="p">});</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">query</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">input</span><span class="p">;</span>
-<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
-<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">isStreaming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
-
-<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">aiResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
-<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">messages</span><span class="p">.</span><span class="nx">push</span><span class="p">({</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;assistant&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"> </span><span class="p">});</span>
-
-<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">chatService</span><span class="p">.</span><span class="nx">streamMessage</span><span class="p">(</span><span class="nx">query</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">({</span>
-<span class="w">      </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">token</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nx">aiResponse</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">token</span><span class="p">;</span>
-<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="nx">messages</span><span class="p">[</span><span class="k">this</span><span class="p">.</span><span class="nx">messages</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">].</span><span class="nx">content</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">aiResponse</span><span class="p">;</span>
-<span class="w">      </span><span class="p">},</span>
-<span class="w">      </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">isStreaming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="p">},</span>
-<span class="w">      </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">isStreaming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-<span class="w">    </span><span class="p">});</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<h3>Angular vs React (Quick Comparison)</h3>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Angular</th>
-<th>React</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Type</strong></td>
-<td>Full framework</td>
-<td>Library</td>
-</tr>
-<tr>
-<td><strong>Language</strong></td>
-<td>TypeScript (required)</td>
-<td>JS/TS (optional)</td>
-</tr>
-<tr>
-<td><strong>State</strong></td>
-<td>Services + RxJS</td>
-<td>useState/useReducer/Redux</td>
-</tr>
-<tr>
-<td><strong>Rendering</strong></td>
-<td>Two-way binding</td>
-<td>One-way data flow</td>
-</tr>
-<tr>
-<td><strong>Learning Curve</strong></td>
-<td>Steep</td>
-<td>Moderate</td>
-</tr>
-<tr>
-<td><strong>Enterprise Use</strong></td>
-<td>Very common</td>
-<td>Very common</td>
-</tr>
-<tr>
-<td><strong>AI Ecosystem</strong></td>
-<td>Smaller</td>
-<td>Larger (Vercel AI SDK)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2>2.5 React for AI Applications (Deep Dive)</h2>
+<h2>2.4 React for AI Applications (Deep Dive)</h2>
 <h3>Streaming Chat UI (Full Implementation)</h3>
 <div class="codehilite"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="p">,</span><span class="w"> </span><span class="nx">useRef</span><span class="p">,</span><span class="w"> </span><span class="nx">useEffect</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;react&#39;</span><span class="p">;</span>
 
@@ -718,6 +552,118 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="p">}</span>
 </code></pre></div>
 
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Full-stack AI roles expect you to explain streaming UX and why API keys never live in the browser. These questions appear in full-stack and frontend-heavy loops.</p>
+<p><strong>Q: How do you stream LLM tokens from a Python backend to a React frontend?</strong></p>
+<blockquote>
+<p>Backend: Spring WebFlux <code>Flux</code> / SSE endpoint with <code>text/event-stream</code>, yielding `data: {token}</p>
+</blockquote>
+<p><code>per chunk. Frontend:</code>fetch<code>+</code>response.body.getReader()<code>(or Vercel AI SDK</code>useChat`) to append tokens to state. SSE is one-way and proxy-friendly; WebSocket when you need bidirectional tool-status updates.</p>
+<p><strong>Q: Why must the OpenAI/Anthropic API key stay on the server?</strong></p>
+<blockquote>
+<p>Browser-exposed keys can be scraped from DevTools and abused at your cost. Pattern: React → your <code>/api/chat</code> route → LLM provider. The client never sees the provider key. Same rule applies to vector DB credentials.</p>
+</blockquote>
+<p><strong>Q: SSE vs WebSocket for a RAG chat app — which do you pick?</strong></p>
+<blockquote>
+<p>Default to <strong>SSE</strong> for token streaming — simpler, works through corporate proxies, auto-reconnects. Use <strong>WebSocket</strong> when the client must send mid-stream signals (cancel generation, voice duplex, live collaboration). Most interviewers accept SSE for standard chat.</p>
+</blockquote>
+<p><strong>Q: What UX patterns reduce perceived latency in AI apps?</strong></p>
+<blockquote>
+<p>Show typing indicator immediately, stream tokens (don't wait for full response), skeleton loaders for citations, optimistic UI for "Send," and disable submit while streaming. Surface retrieved source titles as they arrive, not only at the end.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>2.5 Modern AI frontend stack (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Greenfield AI UIs in 2026 rarely start from raw fetch + DOM. Teams standardize on React meta-frameworks and AI-specific SDKs.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vercel AI SDK</strong> (<code>useChat</code>, <code>useCompletion</code>)</td>
+<td>Fastest path to streaming chat with tool-call UI — handles SSE parsing and message state</td>
+</tr>
+<tr>
+<td><strong>Next.js App Router</strong></td>
+<td>Production SSR/edge + API routes proxying LLM keys server-side</td>
+</tr>
+<tr>
+<td><strong>Raw fetch + ReadableStream</strong></td>
+<td>Full control; what this chapter teaches — still the foundation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SSE vs WebSocket for LLM streams:</strong> SSE is one-way (server → client) and works through most corporate proxies — use it for token streaming. WebSocket fits bidirectional flows (live tool status, multi-user collab, voice). Most RAG chat apps use SSE.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Vercel AI SDK — industry default for React chat UIs (2026)</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useChat</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;ai/react&quot;</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">Chat</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">messages</span><span class="p">,</span><span class="w"> </span><span class="nx">input</span><span class="p">,</span><span class="w"> </span><span class="nx">handleSubmit</span><span class="p">,</span><span class="w"> </span><span class="nx">handleInputChange</span><span class="p">,</span><span class="w"> </span><span class="nx">isLoading</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useChat</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">api</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;/api/chat&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Your Spring Boot or Next.js route proxy</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">form</span><span class="w"> </span><span class="na">onSubmit</span><span class="o">=</span><span class="p">{</span><span class="nx">handleSubmit</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">messages</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">m</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">div</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">m</span><span class="p">.</span><span class="nx">id</span><span class="p">}&gt;{</span><span class="nx">m</span><span class="p">.</span><span class="nx">role</span><span class="p">}</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="nx">m</span><span class="p">.</span><span class="nx">content</span><span class="p">}&lt;/</span><span class="nt">div</span><span class="p">&gt;)}</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">input</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{</span><span class="nx">handleInputChange</span><span class="p">}</span><span class="w"> </span><span class="na">disabled</span><span class="o">=</span><span class="p">{</span><span class="nx">isLoading</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Next:</strong> <a href="03_langchain_langgraph.html">Chapter 3 — LLM Orchestration: LangChain4j &amp; LangGraph4j →</a></p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>2.5 Modern AI frontend stack (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Greenfield AI UIs in 2026 rarely start from raw fetch + DOM. Teams standardize on React meta-frameworks and AI-specific SDKs.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vercel AI SDK</strong> (<code>useChat</code>, <code>useCompletion</code>)</td>
+<td>Fastest path to streaming chat with tool-call UI — handles SSE parsing and message state</td>
+</tr>
+<tr>
+<td><strong>Next.js App Router</strong></td>
+<td>Production SSR/edge + API routes proxying LLM keys server-side</td>
+</tr>
+<tr>
+<td><strong>Raw fetch + ReadableStream</strong></td>
+<td>Full control; what this chapter teaches — still the foundation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SSE vs WebSocket for LLM streams:</strong> SSE is one-way (server → client) and works through most corporate proxies — use it for token streaming. WebSocket fits bidirectional flows (live tool status, multi-user collab, voice). Most RAG chat apps use SSE.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Vercel AI SDK — industry default for React chat UIs (2026)</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useChat</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;ai/react&quot;</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">Chat</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">messages</span><span class="p">,</span><span class="w"> </span><span class="nx">input</span><span class="p">,</span><span class="w"> </span><span class="nx">handleSubmit</span><span class="p">,</span><span class="w"> </span><span class="nx">handleInputChange</span><span class="p">,</span><span class="w"> </span><span class="nx">isLoading</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useChat</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">api</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;/api/chat&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Your Spring Boot or Next.js route proxy</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">form</span><span class="w"> </span><span class="na">onSubmit</span><span class="o">=</span><span class="p">{</span><span class="nx">handleSubmit</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">messages</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">m</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">div</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">m</span><span class="p">.</span><span class="nx">id</span><span class="p">}&gt;{</span><span class="nx">m</span><span class="p">.</span><span class="nx">role</span><span class="p">}</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="nx">m</span><span class="p">.</span><span class="nx">content</span><span class="p">}&lt;/</span><span class="nt">div</span><span class="p">&gt;)}</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">input</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{</span><span class="nx">handleInputChange</span><span class="p">}</span><span class="w"> </span><span class="na">disabled</span><span class="o">=</span><span class="p">{</span><span class="nx">isLoading</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Next:</strong> <a href="03_langchain_langgraph.html">Chapter 3 — LLM Orchestration: LangChain4j &amp; LangGraph4j →</a></p>
 <hr />
 <p><strong>Next:</strong> <a href="03_langchain_langgraph.html">Chapter 3 — LLM Orchestration: LangChain &amp; LangGraph →</a></p>
 <nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">

@@ -312,4 +312,23 @@ var predictions = model.transform(testDf);
 
 ---
 
+## Interview Questions & Answers
+
+**Tutor's framing:** Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.
+
+**Q: What's the difference between `groupby` + `agg` and `pivot_table` in Pandas?**
+> `groupby().agg()` is more flexible — you can apply different functions per column, chain multiple operations, and it returns a Series or DataFrame. `pivot_table()` is more concise for creating cross-tabulations (rows = one dimension, columns = another) and handles duplicates with aggregation automatically. Use `groupby` for general aggregation; use `pivot_table` when you want a 2D summary table.
+
+**Q: How would you process a 500GB CSV file with 8GB of RAM?**
+> (1) **Chunked reading**: `pd.read_csv("file.csv", chunksize=100_000)` — process chunk by chunk. (2) **Column filtering**: only load needed columns: `usecols=['id', 'revenue', 'date']`. (3) **Type optimization**: specify dtypes upfront to avoid memory bloat. (4) **Polars**: `pl.scan_csv("file.csv").filter(...)` — lazy evaluation like Spark but single-machine. (5) **Dask**: drop-in Pandas replacement that partitions the file. (6) **Spark**: if it's a recurring job, Spark on a cluster handles this trivially.
+
+**Q: What is lazy evaluation in Spark and why does it matter?**
+> In Spark, transformations (filter, groupBy, select) don't execute immediately — they build a computation plan (DAG). Only when you call an **action** (show, count, collect, write) does Spark actually run the job. This allows Spark to: (1) combine multiple operations into fewer passes over the data, (2) push filters down to the data source (read only relevant rows from Parquet), (3) determine the optimal join strategy based on table sizes. Without lazy evaluation, each transformation would require a full pass — extremely inefficient.
+
+**Q: How would you detect and handle data drift in a production ML pipeline?**
+> (1) **Statistical tests**: for each feature, compare current distribution to training distribution using KS-test (continuous) or chi-squared (categorical). Alert if p-value < 0.05. (2) **Summary statistics**: monitor mean, std, min, max per column; alert if they shift by > 2σ. (3) **Embedding drift**: for NLP features, compute average embedding distribution and monitor cosine similarity to baseline. (4) **Output drift**: monitor model prediction distribution — sudden skew means the model is seeing unfamiliar data. Tools: Evidently AI, WhyLogs, Great Expectations.
+
+---
+
+
 **Next:** [Chapter 12 — UI/UX Design Patterns for AI Interfaces →](12_ui_ux_patterns.md)

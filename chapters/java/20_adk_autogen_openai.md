@@ -356,4 +356,93 @@ System.out.println(visResponse.choices().getFirst().message().content().orElse("
 
 ---
 
+<!-- interview-prep-2026 -->
+
+## Interview Questions & Answers
+
+**Tutor's framing:** Know the API landscape — chat.completions vs Responses API vs agents — and when multi-agent adds complexity without value.
+
+**Q: chat.completions vs OpenAI Responses API — when use which?**
+> **chat.completions:** stateless, you orchestrate RAG/tools/MCP yourself — maximum control. **Responses API:** built-in tool loop and state — faster agent prototypes. Use completions for production RAG you own; Responses for agentic flows with MCP tools.
+
+**Q: What is the Assistants API status in 2026?**
+> Legacy — new projects migrate to Responses API + Agents SDK. Mention migration path in interviews if maintaining older apps.
+
+**Q: When would you use AutoGen or LangGraph4j over a single agent?**
+> When tasks decompose into roles (researcher, coder, reviewer) with clear handoffs. Avoid multi-agent when a single ReAct loop + MCP tools suffices — each agent adds latency, cost, and failure modes.
+
+**Q: How do you debug multi-agent failures in production?**
+> Trace every handoff with shared `trace_id`, log tool inputs/outputs (redacted), record token cost per agent, replay failed runs in staging. Langfuse/LangSmith for visual trace replay.
+
+---
+
+<!-- gap-section-2026 -->
+
+## 20.5 OpenAI Responses API & agents (2026 supplement)
+
+**Tutor's framing:** The Assistants API (`client.beta.assistants`) is legacy — new projects use the **Responses API** and **Agents SDK**, with MCP for tools.
+
+```java
+# Responses API — stateful, tool-enabled (2026 pattern)
+from openai import OpenAI
+
+client = OpenAI()
+response = client.responses.create(
+    model="gpt-4o",
+    input="What's the weather in Paris?",
+    tools=[{"type": "mcp", "server_label": "weather", "server_url": "https://mcp.example.com/sse"}],
+)
+print(response.output_text)
+
+```
+
+**When to use what:**
+
+| API | Status | Use |
+|-----|--------|-----|
+| `chat.completions` | Current | Stateless, full control, RAG you manage |
+| `responses` | Current | Agentic loops, built-in tool orchestration |
+| `beta.assistants` | Legacy | Existing apps only — migrate to Responses |
+
+**Multi-agent observability:** Log every agent handoff with `trace_id`, input/output summary, and latency — debug multi-agent failures by replaying the trace (Langfuse, LangSmith).
+
+**Next:** [Chapter 21 — Enterprise GenAI Use Cases →](21_enterprise_usecases.md)
+
+---
+
+<!-- gap-section-2026 -->
+
+## 20.5 OpenAI Responses API & agents (2026 supplement)
+
+**Tutor's framing:** The Assistants API (`client.beta.assistants`) is legacy — new projects use the **Responses API** and **Agents SDK**, with MCP for tools.
+
+```java
+# Responses API — stateful, tool-enabled (2026 pattern)
+from openai import OpenAI
+
+client = OpenAI()
+response = client.responses.create(
+    model="gpt-4o",
+    input="What's the weather in Paris?",
+    tools=[{"type": "mcp", "server_label": "weather", "server_url": "https://mcp.example.com/sse"}],
+)
+print(response.output_text)
+
+```
+
+**When to use what:**
+
+| API | Status | Use |
+|-----|--------|-----|
+| `chat.completions` | Current | Stateless, full control, RAG you manage |
+| `responses` | Current | Agentic loops, built-in tool orchestration |
+| `beta.assistants` | Legacy | Existing apps only — migrate to Responses |
+
+**Multi-agent observability:** Log every agent handoff with `trace_id`, input/output summary, and latency — debug multi-agent failures by replaying the trace (Langfuse, LangSmith).
+
+**Next:** [Chapter 21 — Enterprise GenAI Use Cases →](21_enterprise_usecases.md)
+
+---
+
+
 **Next:** [Chapter 21 — Enterprise GenAI Use Cases →](21_enterprise_usecases.md)
