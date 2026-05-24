@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 7: Model Evaluation Frameworks &amp; LLM Metrics</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="06_ml_deep_learning.html">← Ch 6</a>
+      <a class="nav-btn nav-next" href="08_prompt_engineering.html">Ch 8 →</a>
+      <span class="nav-current">Chapter 7</span>
+    </div>
+  </nav>
+<h1>Chapter 7: Model Evaluation Frameworks &amp; LLM Metrics</h1>
+<blockquote>
+<p><strong>Why evaluation matters:</strong> LLMs can hallucinate, go off-topic, or leak private data. Without rigorous evaluation, you're shipping a black box.</p>
+</blockquote>
+<hr />
+<h2>7.1 Key Metrics</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>What It Measures</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Faithfulness</strong></td>
+<td>Does the answer stay true to the context?</td>
+<td>0–1</td>
+</tr>
+<tr>
+<td><strong>Answer Relevancy</strong></td>
+<td>Does the answer address the question?</td>
+<td>0–1</td>
+</tr>
+<tr>
+<td><strong>Context Precision</strong></td>
+<td>Are relevant docs ranked higher?</td>
+<td>0–1</td>
+</tr>
+<tr>
+<td><strong>Context Recall</strong></td>
+<td>Are all relevant docs retrieved?</td>
+<td>0–1</td>
+</tr>
+<tr>
+<td><strong>Hallucination Rate</strong></td>
+<td>% of claims not supported by context</td>
+<td>0–1</td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Time to generate response</td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td><strong>Token Usage</strong></td>
+<td>Tokens consumed per request</td>
+<td>Count</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7.2 RAG Evaluation in Java</h2>
+<p>No direct RAGAS equivalent in Java. Build your own evaluation harness using LangChain4j's AiServices:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Model Evaluation: Calculate metrics to assess model performance</span>
+<span class="c1">// Faithfulness judge: LLM evaluates if answer claims are supported by retrieved context</span>
+<span class="c1">// This is an LLM-as-judge pattern: using another LLM to evaluate main LLM output</span>
+<span class="c1">// PRINCIPLE: Offload evaluation complexity to powerful LLM; easier than writing heuristics</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// AiServices for building AI evaluation interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.*</span><span class="p">;</span>
+
+<span class="c1">// Data record to hold evaluation inputs (POJO for test data organization)</span>
+<span class="c1">// FIELDS:</span>
+<span class="c1">// - question: the original user query</span>
+<span class="c1">// - answer: the system&#39;s answer to evaluate</span>
+<span class="c1">// - contexts: list of retrieved documents (what RAG used as source material)</span>
+<span class="c1">// - groundTruth: known correct answer (for comparison evaluation)</span>
+<span class="kd">record</span> <span class="nc">EvalDataPoint</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">question</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">answer</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">contexts</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">groundTruth</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Interface that LangChain4j will implement to call an LLM judge</span>
+<span class="c1">// The @SystemMessage tells the judge LLM what to evaluate and how to respond</span>
+<span class="c1">// LangChain4j uses Java reflection to create a proxy that invokes the LLM backend</span>
+<span class="c1">// METHOD: judge() accepts a formatted string describing the evaluation task</span>
+<span class="kd">interface</span> <span class="nc">FaithfulnessJudge</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// @SystemMessage: Instructions for the LLM judge on evaluation criteria and output format</span>
+<span class="w">    </span><span class="c1">// &quot;faithfulness = fraction of claims supported&quot; = precise definition for consistency</span>
+<span class="w">    </span><span class="c1">// Output format JSON = easier parsing and programmatic processing (vs free-text)</span>
+<span class="w">    </span><span class="c1">// The judge LLM will:</span>
+<span class="w">    </span><span class="c1">// 1. Parse the question, answer, and contexts</span>
+<span class="w">    </span><span class="c1">// 2. Extract claims from the answer</span>
+<span class="w">    </span><span class="c1">// 3. Check if each claim is supported by any context</span>
+<span class="w">    </span><span class="c1">// 4. Calculate faithfulness as: supported_claims / total_claims</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">        Given a question, an answer, and the source contexts, rate faithfulness on 0.0-1.0.</span>
+<span class="s">        Faithfulness = fraction of claims in the answer that are supported by the contexts.</span>
+<span class="s">        Return ONLY a JSON object: {&quot;score&quot;: 0.XX, &quot;reasoning&quot;: &quot;...&quot;}</span>
+<span class="s">        &quot;&quot;&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">judge</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">input</span><span class="p">);</span><span class="w">  </span><span class="c1">// User message = the evaluation task</span>
+<span class="p">}</span>
+
+<span class="c1">// Create judge instance: LangChain4j generates implementation via reflection</span>
+<span class="c1">// This judge will call the LLM (e.g., GPT-4) to evaluate faithfulness</span>
+<span class="c1">// MECHANICS: LangChain4j creates a dynamic proxy implementing FaithfulnessJudge interface</span>
+<span class="c1">// When judge() is called, proxy formats @SystemMessage and @UserMessage, sends HTTP request to LLM, returns response</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">judge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">FaithfulnessJudge</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">chatModel</span><span class="p">);</span>
+
+<span class="c1">// Create test data with question, answer, supporting contexts, and ground truth</span>
+<span class="c1">// Contexts = what RAG retrieved; judge will check if answer aligns with these</span>
+<span class="c1">// EvalDataPoint is immutable record for clean data representation</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">EvalDataPoint</span><span class="o">&gt;</span><span class="w"> </span><span class="n">evalData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">EvalDataPoint</span><span class="p">(</span>
+<span class="w">        </span><span class="s">&quot;What produces ATP?&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Question asked to RAG system (user&#39;s query)</span>
+<span class="w">        </span><span class="s">&quot;Mitochondria produce ATP through oxidative phosphorylation.&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// System&#39;s answer (to evaluate)</span>
+<span class="w">        </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;Mitochondria are the powerhouse of the cell, producing ATP.&quot;</span><span class="p">),</span><span class="w">  </span><span class="c1">// Retrieved context (source docs)</span>
+<span class="w">        </span><span class="s">&quot;Mitochondria produce ATP.&quot;</span><span class="w">  </span><span class="c1">// Ground truth (expected/correct answer for comparison)</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="c1">// Evaluate each test case using the faithfulness judge</span>
+<span class="c1">// This loop demonstrates how to batch-evaluate RAG answers</span>
+<span class="c1">// Batching allows evaluation of multiple test cases and aggregation of metrics</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">dp</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">evalData</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Format input for the judge: question, answer, and contexts</span>
+<span class="w">    </span><span class="c1">// Multi-line format makes context clear to the evaluating LLM</span>
+<span class="w">    </span><span class="c1">// Judge receives this formatted string as @UserMessage parameter</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">        Question: %s</span>
+<span class="s">        Answer: %s</span>
+<span class="s">        Contexts: %s</span>
+<span class="s">        &quot;&quot;&quot;</span><span class="p">.</span><span class="na">formatted</span><span class="p">(</span><span class="n">dp</span><span class="p">.</span><span class="na">question</span><span class="p">(),</span><span class="w"> </span><span class="n">dp</span><span class="p">.</span><span class="na">answer</span><span class="p">(),</span><span class="w"> </span><span class="n">String</span><span class="p">.</span><span class="na">join</span><span class="p">(</span><span class="s">&quot;\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">.</span><span class="na">contexts</span><span class="p">()));</span>
+
+<span class="w">    </span><span class="c1">// Call judge: LLM evaluates faithfulness and returns JSON</span>
+<span class="w">    </span><span class="c1">// judge.judge(input) makes HTTP request to LLM backend with system prompt + user message</span>
+<span class="w">    </span><span class="c1">// LLM analyzes if answer claims are supported by contexts</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">judge</span><span class="p">.</span><span class="na">judge</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Output the judge&#39;s verdict (score 0.0-1.0 and reasoning)</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// Example output: {&quot;score&quot;: 0.95, &quot;reasoning&quot;: &quot;The answer&#39;s claims are supported by context...&quot;}</span>
+<span class="w">    </span><span class="c1">// Interpretation: 0.95 = 95% of claims supported; reasoning explains the evaluation</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>7.3 LLM-as-Judge</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Model Evaluation: Calculate metrics to assess model performance</span>
+<span class="c1">// LLM-as-Judge: Use an LLM to rate answer quality on multiple dimensions</span>
+<span class="c1">// Multi-dimensional scoring (correctness, completeness, conciseness) gives nuanced evaluation</span>
+<span class="c1">// BENEFIT: Captures multiple quality aspects; single score (e.g., accuracy) is often insufficient</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiChatModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// OpenAI LLM for judgments (GPT-4 recommended)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// AiServices for building judge interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.databind.ObjectMapper</span><span class="p">;</span><span class="w">  </span><span class="c1">// JSON parsing for judge output</span>
+
+<span class="c1">// Record to hold parsed judgment scores from LLM judge</span>
+<span class="c1">// Contains four metrics: three 1-5 scores and reasoning explanation</span>
+<span class="c1">// FIELDS:</span>
+<span class="c1">// - correctness: 1-5 scale (1=completely wrong, 5=perfect)</span>
+<span class="c1">// - completeness: 1-5 scale (1=missing key points, 5=comprehensive)</span>
+<span class="c1">// - conciseness: 1-5 scale (1=verbose, 5=efficient)</span>
+<span class="c1">// - reasoning: explanation of the scores provided by judge</span>
+<span class="kd">record</span> <span class="nc">JudgmentResult</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">correctness</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">completeness</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">conciseness</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">reasoning</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Interface for multi-dimensional LLM judge</span>
+<span class="c1">// Each method call asks LLM to rate answer on multiple quality aspects</span>
+<span class="c1">// LangChain4j creates dynamic proxy implementing this interface</span>
+<span class="kd">interface</span> <span class="nc">LlmJudge</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// @SystemMessage: Instructs LLM judge on evaluation criteria (1-5 scale for each)</span>
+<span class="w">    </span><span class="c1">// Defines three independent quality dimensions that should be rated separately</span>
+<span class="w">    </span><span class="c1">// JSON output format = structured data for parsing and analysis</span>
+<span class="w">    </span><span class="c1">// Judge will:</span>
+<span class="w">    </span><span class="c1">// 1. Evaluate correctness: is the answer factually accurate?</span>
+<span class="w">    </span><span class="c1">// 2. Evaluate completeness: does it address all aspects of the question?</span>
+<span class="w">    </span><span class="c1">// 3. Evaluate conciseness: is it expressed efficiently without bloat?</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">        Rate the answer on 1-5 for:</span>
+<span class="s">        - Correctness, Completeness, Conciseness</span>
+<span class="s">        Return JSON: {&quot;correctness&quot;: X, &quot;completeness&quot;: X, &quot;conciseness&quot;: X, &quot;reasoning&quot;: &quot;...&quot;}</span>
+<span class="s">        &quot;&quot;&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">input</span><span class="p">);</span><span class="w">  </span><span class="c1">// Input = question, answer, reference</span>
+<span class="p">}</span>
+
+<span class="c1">// Create judge implementation from interface</span>
+<span class="c1">// LangChain4j uses reflection to generate proxy that calls LLM with @SystemMessage</span>
+<span class="c1">// Proxy handles HTTP communication with LLM backend, response parsing, error handling</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">judge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">LlmJudge</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">chatModel</span><span class="p">);</span>
+
+<span class="c1">// Jackson ObjectMapper for deserializing JSON judge response into JudgmentResult</span>
+<span class="c1">// Enables type-safe access to judgment scores (vs string parsing)</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">mapper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">();</span>
+
+<span class="c1">// Format the evaluation input: question, answer from system, and reference answer</span>
+<span class="c1">// Multi-line format helps judge understand context and make better evaluations</span>
+<span class="c1">// Reference answer = ground truth or human-written answer for comparison</span>
+<span class="n">String</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">    Question: %s</span>
+<span class="s">    Answer: %s</span>
+<span class="s">    Reference: %s</span>
+<span class="s">    &quot;&quot;&quot;</span><span class="p">.</span><span class="na">formatted</span><span class="p">(</span><span class="n">question</span><span class="p">,</span><span class="w"> </span><span class="n">answer</span><span class="p">,</span><span class="w"> </span><span class="n">reference</span><span class="p">);</span>
+
+<span class="c1">// Call judge with formatted input; LLM evaluates on three dimensions</span>
+<span class="c1">// judge.evaluate(input) sends HTTP request with system message + user message to LLM</span>
+<span class="c1">// LLM returns JSON string with scores (1-5) and reasoning</span>
+<span class="n">String</span><span class="w"> </span><span class="n">judgeOutput</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">judge</span><span class="p">.</span><span class="na">evaluate</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+
+<span class="c1">// Parse JSON output from LLM judge into structured JudgmentResult record</span>
+<span class="c1">// This deserialization converts string response to typed object</span>
+<span class="c1">// Enables compile-time type checking and IDE autocompletion for .correctness(), etc.</span>
+<span class="n">JudgmentResult</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">readValue</span><span class="p">(</span><span class="n">judgeOutput</span><span class="p">,</span><span class="w"> </span><span class="n">JudgmentResult</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+
+<span class="c1">// Print evaluation results: correctness and completeness metrics</span>
+<span class="c1">// These scores indicate quality of LLM&#39;s answer</span>
+<span class="c1">// TODO: In production, aggregate scores across test set and compute statistics</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;Correctness: %d, Completeness: %d%n&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">result</span><span class="p">.</span><span class="na">correctness</span><span class="p">(),</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">completeness</span><span class="p">());</span>
+</code></pre></div>
+
+<hr />
+<h2>7.4 Custom Evaluation Pipeline</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Model Evaluation: Calculate metrics to assess model performance</span>
+<span class="c1">// Complete evaluation pipeline: measure latency, tokens, cost, and quality simultaneously</span>
+<span class="c1">// This is a production-ready evaluation harness for comprehensive RAG assessment</span>
+<span class="c1">// METRICS COLLECTED: Performance (latency, tokens, cost) + Quality (judge score)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.time.Duration</span><span class="p">;</span><span class="w">  </span><span class="c1">// For timing measurements (represents a time duration)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.time.Instant</span><span class="p">;</span><span class="w">   </span><span class="c1">// For precise timing (represents a point in time)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// ArrayList, List, Map, etc.</span>
+
+<span class="c1">// Record to hold complete evaluation metrics for each test case</span>
+<span class="c1">// FIELDS:</span>
+<span class="c1">// - latencyMs: milliseconds from request to response (wall-clock time)</span>
+<span class="c1">// - tokenCount: number of output tokens generated</span>
+<span class="c1">// - costUsd: USD cost of this request (tokens * price_per_token)</span>
+<span class="c1">// - qualityScore: LLM judge score (1-5 scale from JudgmentResult.correctness)</span>
+<span class="kd">record</span> <span class="nc">EvalResult</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">latencyMs</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">tokenCount</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">costUsd</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">qualityScore</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Benchmark LLM against test cases: measure latency, token usage, cost, and quality</span>
+<span class="c1">// Comprehensive evaluation combining performance and quality metrics</span>
+<span class="c1">// @param assistant - RAG assistant to evaluate (implements rag interface with .answer(question) method)</span>
+<span class="c1">// @param testCases - List of {input: question, expected: answer} maps (test dataset)</span>
+<span class="c1">// @return List of EvalResult with metrics for each test case (raw data for aggregation)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">EvalResult</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">benchmarkLlm</span><span class="p">(</span><span class="n">RagAssistant</span><span class="w"> </span><span class="n">assistant</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">testCases</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">EvalResult</span><span class="o">&gt;</span><span class="p">();</span><span class="w">  </span><span class="c1">// Accumulate results for all test cases</span>
+
+<span class="w">    </span><span class="c1">// Evaluate each test case independently</span>
+<span class="w">    </span><span class="c1">// Loop processes one question at a time; parallelization can be added later</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">testCase</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">testCases</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// LATENCY MEASUREMENT: track time from start to end of LLM call</span>
+<span class="w">        </span><span class="c1">// Use Instant.now() for nanosecond precision (System.currentTimeMillis() is millisecond precision)</span>
+<span class="w">        </span><span class="c1">// ACCURACY: Nanoseconds converted to milliseconds for human-readable reporting</span>
+<span class="w">        </span><span class="n">Instant</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">now</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Get answer from RAG assistant (this calls LLM and retrieves documents)</span>
+<span class="w">        </span><span class="c1">// assistant.answer() orchestrates: retrieval → LLM generation → response</span>
+<span class="w">        </span><span class="c1">// This is where the actual latency occurs (API calls, network, inference)</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assistant</span><span class="p">.</span><span class="na">answer</span><span class="p">(</span><span class="n">testCase</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;input&quot;</span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// Calculate latency in milliseconds (Duration.between gives nanoseconds)</span>
+<span class="w">        </span><span class="c1">// Duration.between(before, after) computes elapsed time</span>
+<span class="w">        </span><span class="c1">// toNanos() returns nanoseconds; divided by 1_000_000 to convert to milliseconds</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">latency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Duration</span><span class="p">.</span><span class="na">between</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">now</span><span class="p">()).</span><span class="na">toNanos</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1_000_000.0</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// TOKEN USAGE: count tokens in response</span>
+<span class="w">        </span><span class="c1">// Needed for cost calculation and performance analysis</span>
+<span class="w">        </span><span class="c1">// TODO: In production, use tokenizer or response.usage().completionTokens from LLM</span>
+<span class="w">        </span><span class="c1">// countTokens() is helper method; rough estimate = word count * 1.3</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">tokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">countTokens</span><span class="p">(</span><span class="n">response</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// COST CALCULATION: multiply tokens by per-token cost</span>
+<span class="w">        </span><span class="c1">// Cost depends on model (e.g., GPT-4: $0.03/1K input tokens, $0.06/1K output tokens)</span>
+<span class="w">        </span><span class="c1">// calculateCost() helper multiplies token count by rate; tracks total cost for optimization</span>
+<span class="w">        </span><span class="c1">// In production, query LLM provider&#39;s pricing API for current rates</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">cost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">calculateCost</span><span class="p">(</span><span class="n">tokens</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// QUALITY SCORE: use LLM judge to evaluate correctness</span>
+<span class="w">        </span><span class="c1">// Format: question, answer from system, reference answer (ground truth)</span>
+<span class="w">        </span><span class="c1">// Judge scores on 1-5 scale; extract correctness score from JudgmentResult</span>
+<span class="w">        </span><span class="c1">// mapper.readValue() deserializes JSON from judge into typed JudgmentResult record</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">judgment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">readValue</span><span class="p">(</span>
+<span class="w">            </span><span class="n">judge</span><span class="p">.</span><span class="na">evaluate</span><span class="p">(</span><span class="s">&quot;Question: %s\nAnswer: %s\nReference: %s&quot;</span><span class="p">.</span><span class="na">formatted</span><span class="p">(</span>
+<span class="w">                </span><span class="n">testCase</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;input&quot;</span><span class="p">),</span><span class="w"> </span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="n">testCase</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;expected&quot;</span><span class="p">))),</span>
+<span class="w">            </span><span class="n">JudgmentResult</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Accumulate result with all metrics: performance + quality</span>
+<span class="w">        </span><span class="c1">// EvalResult is immutable record; single result per test case</span>
+<span class="w">        </span><span class="c1">// Later: aggregate across all results (mean latency, median tokens, total cost, etc.)</span>
+<span class="w">        </span><span class="n">results</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">EvalResult</span><span class="p">(</span><span class="n">latency</span><span class="p">,</span><span class="w"> </span><span class="n">tokens</span><span class="p">,</span><span class="w"> </span><span class="n">cost</span><span class="p">,</span><span class="w"> </span><span class="n">judgment</span><span class="p">.</span><span class="na">correctness</span><span class="p">()));</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">results</span><span class="p">;</span><span class="w">  </span><span class="c1">// Return all evaluation results for analysis</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>7.5 JUnit 5 Integration for LLM Testing</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Model Evaluation: Calculate metrics to assess model performance</span>
+<span class="c1">// JUnit 5 integration: automated testing of LLM evaluation metrics</span>
+<span class="c1">// PRINCIPLE: Treat LLM quality requirements like code quality (with thresholds and CI/CD checks)</span>
+<span class="c1">// CI/CD BENEFIT: Automated regression detection when RAG performance degrades</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Test</span><span class="p">;</span><span class="w">  </span><span class="c1">// @Test annotation for test methods</span>
+<span class="kn">import static</span><span class="w"> </span><span class="nn">org.assertj.core.api.Assertions.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// AssertJ fluent assertions</span>
+
+<span class="kd">class</span> <span class="nc">RagEvaluationTest</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// Test 1: Faithfulness score must exceed threshold</span>
+<span class="w">    </span><span class="c1">// ASSERTION: faithfulness &gt; 0.8 (80% of claims must be supported by context)</span>
+<span class="w">    </span><span class="c1">// WHY: Hallucinations hurt user trust; enforce high bar before production deployment</span>
+<span class="w">    </span><span class="c1">// FAILURE: Test fails if score ≤ 0.8; CI/CD blocks merge until fixed</span>
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">faithfulness_shouldExceedThreshold</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evaluateFaithfulness</span><span class="p">(</span><span class="n">testData</span><span class="p">);</span><span class="w">  </span><span class="c1">// Evaluate test dataset</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">score</span><span class="p">()).</span><span class="na">isGreaterThan</span><span class="p">(</span><span class="mf">0.8</span><span class="p">);</span><span class="w">  </span><span class="c1">// Assert faithfulness &gt; 0.8</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Test 2: Response latency SLA must be met</span>
+<span class="w">    </span><span class="c1">// ASSERTION: answer generation completes within 2 seconds (2000ms)</span>
+<span class="w">    </span><span class="c1">// WHY: Users expect sub-2s response for conversational interaction</span>
+<span class="w">    </span><span class="c1">// MEASUREMENT: Instant.now() before call, Duration.between() after call</span>
+<span class="w">    </span><span class="c1">// FAILURE: Test fails if latency ≥ 2000ms; indicates performance regression</span>
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">latency_shouldBeUnder2Seconds</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Instant</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">now</span><span class="p">();</span><span class="w">  </span><span class="c1">// Record start time (nanosecond precision)</span>
+<span class="w">        </span><span class="n">assistant</span><span class="p">.</span><span class="na">answer</span><span class="p">(</span><span class="s">&quot;What produces ATP?&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// Execute RAG query</span>
+<span class="w">        </span><span class="kt">long</span><span class="w"> </span><span class="n">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Duration</span><span class="p">.</span><span class="na">between</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">now</span><span class="p">()).</span><span class="na">toMillis</span><span class="p">();</span><span class="w">  </span><span class="c1">// Calculate latency in milliseconds</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">ms</span><span class="p">).</span><span class="na">isLessThan</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span><span class="w">  </span><span class="c1">// Assert latency &lt; 2 seconds (2000 ms)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Test 3: Hallucination rate must stay below threshold</span>
+<span class="w">    </span><span class="c1">// ASSERTION: hallucination_rate &lt; 10% (fewer than 10% of claims unsupported)</span>
+<span class="w">    </span><span class="c1">// WHY: System must be generally trustworthy; high hallucination rate breaks user confidence</span>
+<span class="w">    </span><span class="c1">// METHODOLOGY:</span>
+<span class="w">    </span><span class="c1">// 1. Evaluate all test cases using faithfulness judge</span>
+<span class="w">    </span><span class="c1">// 2. Count cases with low faithfulness (&lt; 0.5 = considered hallucinated)</span>
+<span class="w">    </span><span class="c1">// 3. Calculate hallucination_rate = count / total</span>
+<span class="w">    </span><span class="c1">// 4. Assert hallucination_rate &lt; 0.10</span>
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">hallucination_shouldBeBelow10Percent</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Evaluate each test case for faithfulness</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testCases</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">tc</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">judge</span><span class="p">.</span><span class="na">evaluate</span><span class="p">(</span><span class="n">tc</span><span class="p">))</span><span class="w">  </span><span class="c1">// Evaluate test case tc, get JudgmentResult</span>
+<span class="w">            </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span><span class="w">  </span><span class="c1">// Collect all results into list</span>
+
+<span class="w">        </span><span class="c1">// Count hallucinated cases: faithfulness &lt; 0.5 means majority of claims unsupported</span>
+<span class="w">        </span><span class="kt">long</span><span class="w"> </span><span class="n">hallucinated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="na">faithfulness</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w">  </span><span class="c1">// Filter: only count low-faithfulness results</span>
+<span class="w">            </span><span class="p">.</span><span class="na">count</span><span class="p">();</span><span class="w">  </span><span class="c1">// Count matching results</span>
+
+<span class="w">        </span><span class="c1">// Calculate hallucination rate as percentage</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="n">hallucinated</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w">  </span><span class="c1">// hallucinated count / total count</span>
+
+<span class="w">        </span><span class="c1">// Assert rate &lt; 10% (0.10 in decimal form)</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">rate</span><span class="p">).</span><span class="na">isLessThan</span><span class="p">(</span><span class="mf">0.10</span><span class="p">);</span><span class="w">  </span><span class="c1">// Assertion: hallucination_rate &lt; 10%</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<p><strong>Next:</strong> <a href="08_prompt_engineering.html">Chapter 8 — Prompt Engineering Techniques →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="06_ml_deep_learning.html">← Ch 6</a>
+      <a class="nav-btn nav-next" href="08_prompt_engineering.html">Ch 8 →</a>
+      <span class="nav-current">Chapter 7</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

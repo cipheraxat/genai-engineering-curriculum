@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 17: Observability &amp; Monitoring (Prometheus, Grafana, ELK, Datadog, ServiceNow)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="16_cicd_pipelines.html">← Ch 16</a>
+      <a class="nav-btn nav-next" href="18_cloud_platforms.html">Ch 18 →</a>
+      <span class="nav-current">Chapter 17</span>
+    </div>
+  </nav>
+<h1>Chapter 17: Observability &amp; Monitoring (Prometheus, Grafana, ELK, Datadog, ServiceNow)</h1>
+<blockquote>
+<p>You can't improve what you can't measure. For GenAI systems, monitor <strong>latency, token usage, error rates, and answer quality</strong> alongside traditional infra metrics.</p>
+</blockquote>
+<hr />
+<h2>17.1 Prometheus + Micrometer (Metrics Collection)</h2>
+<p>Prometheus <strong>scrapes</strong> HTTP endpoints that expose metrics. Spring Boot uses <strong>Micrometer</strong> as its metrics facade.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Observability: Monitor logs, metrics, and traces in production systems</span>
+<span class="c1">// Micrometer abstracts metrics collection for Prometheus, Grafana, Datadog, etc.</span>
+<span class="c1">// Track: requests (count), latency (time), tokens (usage), errors (failure rate)</span>
+<span class="c1">// BENEFIT: Single instrumentation code works with any backend by changing config</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io.micrometer.core.instrument.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Counter, Timer, Gauge abstractions (vendor-agnostic)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.bind.annotation.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// REST controller annotations</span>
+
+<span class="nd">@RestController</span><span class="w">  </span><span class="c1">// REST endpoint that exposes Chat API</span>
+<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">&quot;/api/v1&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Base path for all endpoints in this controller</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ChatController</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// METRICS DEFINITIONS: Counters (increasing totals), Timers (durations), Gauges (current values)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="n">requestCounter</span><span class="p">;</span><span class="w">  </span><span class="c1">// Total requests served (monotonic increasing)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Timer</span><span class="w"> </span><span class="n">responseLatency</span><span class="p">;</span><span class="w">   </span><span class="c1">// Response time distribution (stores histogram of durations)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="n">tokensUsed</span><span class="p">;</span><span class="w">      </span><span class="c1">// Total tokens consumed (for billing cost tracking)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">AtomicInteger</span><span class="w"> </span><span class="n">activeRequests</span><span class="p">;</span><span class="w">  </span><span class="c1">// Currently processing requests (goes up and down)</span>
+
+<span class="w">    </span><span class="c1">// Constructor: Initialize all metrics during Spring bean creation</span>
+<span class="w">    </span><span class="c1">// Metrics are registered with MeterRegistry (auto-wired by Spring)</span>
+<span class="w">    </span><span class="c1">// MeterRegistry is the global registry for all metrics; Micrometer shares one per application</span>
+<span class="w">    </span><span class="c1">// METRICS SCOPE: Once registered, metrics are exposed for scraping (Prometheus, etc.)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ChatController</span><span class="p">(</span><span class="n">MeterRegistry</span><span class="w"> </span><span class="n">registry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Counter: tracks total number of requests (cumulative, only increases)</span>
+<span class="w">        </span><span class="c1">// tag(&quot;endpoint&quot;, &quot;chat&quot;) allows filtering metrics by endpoint in Grafana dashboards</span>
+<span class="w">        </span><span class="c1">// EXAMPLE QUERY: sum(genai_requests_total{endpoint=&quot;chat&quot;}) = total requests to chat endpoint</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">requestCounter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;genai.requests.total&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;Total requests to GenAI API&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Description for metric documentation</span>
+<span class="w">            </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;endpoint&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;chat&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Tag for filtering/grouping in dashboards (dimension for data analysis)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">);</span><span class="w">  </span><span class="c1">// Register with global registry (makes metric available to scrapers)</span>
+
+<span class="w">        </span><span class="c1">// Timer: measures response time in seconds with percentiles</span>
+<span class="w">        </span><span class="c1">// publishPercentiles: track P50 (median), P95, P99 latencies for performance analysis</span>
+<span class="w">        </span><span class="c1">// sla: service level agreements - track how many requests meet specific latency targets</span>
+<span class="w">        </span><span class="c1">// INSIGHT: P95 latency &gt; 10s = 5% of requests exceed 10 seconds (user-visible slowdown)</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">responseLatency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Timer</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;genai.response.seconds&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;Response time in seconds&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Clear description for monitoring team</span>
+<span class="w">            </span><span class="p">.</span><span class="na">publishPercentiles</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="mf">0.99</span><span class="p">)</span><span class="w">  </span><span class="c1">// Percentiles: P50 (median), P95, P99 (tail latencies)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">sla</span><span class="p">(</span><span class="n">Duration</span><span class="p">.</span><span class="na">ofMillis</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span><span class="w"> </span><span class="n">Duration</span><span class="p">.</span><span class="na">ofMillis</span><span class="p">(</span><span class="mi">500</span><span class="p">),</span>
+<span class="w">                 </span><span class="n">Duration</span><span class="p">.</span><span class="na">ofSeconds</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Duration</span><span class="p">.</span><span class="na">ofSeconds</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span><span class="w">  </span><span class="c1">// SLA objectives: track achievement of targets</span>
+<span class="w">            </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">);</span><span class="w">  </span><span class="c1">// Register with MeterRegistry</span>
+
+<span class="w">        </span><span class="c1">// Counter: total tokens consumed across all requests</span>
+<span class="w">        </span><span class="c1">// Used for cost tracking: tokens * price_per_token = total cost (essential for LLM economics)</span>
+<span class="w">        </span><span class="c1">// BILLING: OpenAI charges per token; this metric enables cost allocation per endpoint/user</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">tokensUsed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;genai.tokens.total&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;Total tokens consumed&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Metric documentation</span>
+<span class="w">            </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">);</span><span class="w">  </span><span class="c1">// Register counter</span>
+
+<span class="w">        </span><span class="c1">// Gauge: current active requests (goes up and down, measures current state)</span>
+<span class="w">        </span><span class="c1">// Unlike counter (only increases), gauge tracks current state of a system</span>
+<span class="w">        </span><span class="c1">// AtomicInteger: thread-safe counter used by gauge for concurrent environments</span>
+<span class="w">        </span><span class="c1">// USE CASE: Detect stuck requests; if active count keeps increasing without decreasing = memory leak</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">activeRequests</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">registry</span><span class="p">.</span><span class="na">gauge</span><span class="p">(</span><span class="s">&quot;genai.active.requests&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="k">new</span><span class="w"> </span><span class="n">AtomicInteger</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span><span class="w">  </span><span class="c1">// Initial value: 0 (no active requests at startup)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// POST endpoint for chat requests (/api/v1/chat)</span>
+<span class="w">    </span><span class="c1">// This method demonstrates instrumentation: metrics collection within business logic</span>
+<span class="w">    </span><span class="c1">// PATTERN: Increment on entry, record latency, decrement on exit (finally block)</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/chat&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">ChatResponse</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">ChatRequest</span><span class="w"> </span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Increment active requests counter (entered endpoint)</span>
+<span class="w">        </span><span class="c1">// Gauge increases; shows how many requests in-flight (for load tracking)</span>
+<span class="w">        </span><span class="n">activeRequests</span><span class="p">.</span><span class="na">incrementAndGet</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Use Timer.record() to measure execution time automatically</span>
+<span class="w">        </span><span class="c1">// If any exception occurs, timer still records time before throwing (finally semantics)</span>
+<span class="w">        </span><span class="c1">// INTERNALS: Timer records duration (in nanoseconds), converts to seconds, updates histogram</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">responseLatency</span><span class="p">.</span><span class="na">record</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// Start measuring time (creates named lambda context)</span>
+<span class="w">            </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Call LLM service (this is where actual processing happens and latency accrues)</span>
+<span class="w">                </span><span class="c1">// llmService.generate() orchestrates: tokenization → model inference → response</span>
+<span class="w">                </span><span class="kd">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">llmService</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">message</span><span class="p">());</span>
+
+<span class="w">                </span><span class="c1">// Record metrics for successful response</span>
+<span class="w">                </span><span class="n">requestCounter</span><span class="p">.</span><span class="na">increment</span><span class="p">();</span><span class="w">  </span><span class="c1">// Increment total requests (cumulative counter)</span>
+<span class="w">                </span><span class="c1">// Track token consumption: OpenAI charges per token; needed for cost analysis</span>
+<span class="w">                </span><span class="n">tokensUsed</span><span class="p">.</span><span class="na">increment</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">usage</span><span class="p">().</span><span class="na">totalTokens</span><span class="p">());</span><span class="w">  </span><span class="c1">// Add tokens from this request to total</span>
+
+<span class="w">                </span><span class="c1">// Build and return response (ChatResponse record with text + sources)</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ChatResponse</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">text</span><span class="p">(),</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">sources</span><span class="p">());</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Track errors separately by model (helps identify model-specific issues)</span>
+<span class="w">                </span><span class="c1">// INSIGHT: If gpt-4o errors &gt; gpt-4, investigate gpt-4o reliability</span>
+<span class="w">                </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;genai.requests.errors&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;model&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">model</span><span class="p">())</span><span class="w">  </span><span class="c1">// Tag error by which model failed (dimension for analysis)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">).</span><span class="na">increment</span><span class="p">();</span><span class="w">  </span><span class="c1">// Increment error counter for this model</span>
+<span class="w">                </span><span class="k">throw</span><span class="w"> </span><span class="n">e</span><span class="p">;</span><span class="w">  </span><span class="c1">// Re-throw exception for caller to handle (don&#39;t swallow errors)</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Decrement active requests counter (regardless of success/failure)</span>
+<span class="w">                </span><span class="c1">// Ensures activeRequests gauge is always accurate (paired increment/decrement)</span>
+<span class="w">                </span><span class="c1">// CRITICAL: Finally ensures decrement happens even if exception thrown</span>
+<span class="w">                </span><span class="n">activeRequests</span><span class="p">.</span><span class="na">decrementAndGet</span><span class="p">();</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># application.yml — expose /actuator/prometheus endpoint</span>
+<span class="nt">management</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">endpoints</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">web</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">exposure</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prometheus, health, info</span>
+<span class="w">  </span><span class="nt">metrics</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">tags</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">application</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">genai-api</span>
+</code></pre></div>
+
+<h3>Prometheus Configuration</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># prometheus.yml</span>
+<span class="nt">global</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">scrape_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15s</span>
+
+<span class="nt">scrape_configs</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;genai-api&quot;</span>
+<span class="w">    </span><span class="nt">metrics_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/actuator/prometheus</span>
+<span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;genai-api:8080&quot;</span><span class="p p-Indicator">]</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-exporter&quot;</span>
+<span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;node-exporter:9100&quot;</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># alerts.yml</span>
+<span class="nt">groups</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">genai_alerts</span>
+<span class="w">    </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HighLatency</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">histogram_quantile(0.95, rate(genai_response_seconds_bucket[5m])) &gt; 10</span>
+<span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span>
+<span class="w">        </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warning</span>
+<span class="w">        </span><span class="nt">annotations</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">summary</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;P95</span><span class="nv"> </span><span class="s">latency</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">10s</span><span class="nv"> </span><span class="s">for</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">$labels.endpoint</span><span class="nv"> </span><span class="s">}}&quot;</span>
+
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HighErrorRate</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rate(genai_requests_errors_total[5m]) / rate(genai_requests_total[5m]) &gt; 0.05</span>
+<span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2m</span>
+<span class="w">        </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">critical</span>
+<span class="w">        </span><span class="nt">annotations</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">summary</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Error</span><span class="nv"> </span><span class="s">rate</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">5%&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>17.2 Grafana (Dashboards &amp; Visualization)</h2>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;panels&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Request Rate (rpm)&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;query&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sum(rate(genai_requests_total[5m])) * 60&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;P50 / P95 / P99 Latency&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;queries&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">&quot;histogram_quantile(0.50, rate(genai_response_seconds_bucket[5m]))&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;histogram_quantile(0.95, rate(genai_response_seconds_bucket[5m]))&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;histogram_quantile(0.99, rate(genai_response_seconds_bucket[5m]))&quot;</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Token Consumption (per minute)&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;query&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sum(rate(genai_tokens_total[5m])) by (model) * 60&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Error Rate %&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;query&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sum(rate(genai_requests_errors_total[5m])) / sum(rate(genai_requests_total[5m])) * 100&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>17.3 Structured Logging (SLF4J + Logstash Encoder)</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Observability: Monitor logs, metrics, and traces</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.slf4j.Logger</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.slf4j.LoggerFactory</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">net.logstash.logback.argument.StructuredArguments</span><span class="p">;</span>
+<span class="kn">import static</span><span class="w"> </span><span class="nn">net.logstash.logback.argument.StructuredArguments.*</span><span class="p">;</span>
+
+<span class="nd">@RestController</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ChatController</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Logger</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LoggerFactory</span><span class="p">.</span><span class="na">getLogger</span><span class="p">(</span><span class="n">ChatController</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/api/v1/chat&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">ChatResponse</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">ChatRequest</span><span class="w"> </span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">log</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&quot;chat_request_received&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;request_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">requestId</span><span class="p">),</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;model&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">model</span><span class="p">()),</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;message_length&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">message</span><span class="p">().</span><span class="na">length</span><span class="p">()));</span>
+
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">llmService</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">message</span><span class="p">());</span>
+
+<span class="w">        </span><span class="n">log</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&quot;chat_response_generated&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;request_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">requestId</span><span class="p">),</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;tokens_prompt&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">usage</span><span class="p">().</span><span class="na">promptTokens</span><span class="p">()),</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;tokens_completion&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">usage</span><span class="p">().</span><span class="na">completionTokens</span><span class="p">()),</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;latency_ms&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">elapsedMs</span><span class="p">),</span>
+<span class="w">            </span><span class="n">kv</span><span class="p">(</span><span class="s">&quot;sources_count&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">sources</span><span class="p">().</span><span class="na">size</span><span class="p">()));</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ChatResponse</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">text</span><span class="p">(),</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">sources</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="cm">&lt;!-- logback-spring.xml — JSON structured logging --&gt;</span>
+<span class="nt">&lt;configuration&gt;</span>
+<span class="w">  </span><span class="nt">&lt;appender</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;STDOUT&quot;</span><span class="w"> </span><span class="na">class=</span><span class="s">&quot;ch.qos.logback.core.ConsoleAppender&quot;</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;encoder</span><span class="w"> </span><span class="na">class=</span><span class="s">&quot;net.logstash.logback.encoder.LogstashEncoder&quot;</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/appender&gt;</span>
+<span class="w">  </span><span class="nt">&lt;root</span><span class="w"> </span><span class="na">level=</span><span class="s">&quot;INFO&quot;</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;appender-ref</span><span class="w"> </span><span class="na">ref=</span><span class="s">&quot;STDOUT&quot;</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/root&gt;</span>
+<span class="nt">&lt;/configuration&gt;</span>
+</code></pre></div>
+
+<h3>ELK / Kibana Queries (KQL)</h3>
+<div class="codehilite"><pre><span></span><code><span class="gh">#</span> Find slow requests
+latency_ms &gt; 5000 AND message: &quot;chat_response_generated&quot;
+
+<span class="gh">#</span> Find errors for a specific model
+level: &quot;ERROR&quot; AND model: &quot;gpt-4o&quot;
+
+<span class="gh">#</span> Token-heavy requests
+tokens_prompt &gt; 10000
+</code></pre></div>
+
+<hr />
+<h2>17.4 Datadog (SaaS Observability)</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Observability: Monitor logs, metrics, and traces</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.timgroup.statsd.NonBlockingStatsDClientBuilder</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.timgroup.statsd.StatsDClient</span><span class="p">;</span>
+
+<span class="n">StatsDClient</span><span class="w"> </span><span class="n">statsd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">NonBlockingStatsDClientBuilder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">hostname</span><span class="p">(</span><span class="s">&quot;localhost&quot;</span><span class="p">).</span><span class="na">port</span><span class="p">(</span><span class="mi">8125</span><span class="p">).</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Custom metrics</span>
+<span class="n">statsd</span><span class="p">.</span><span class="na">incrementCounter</span><span class="p">(</span><span class="s">&quot;genai.requests&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;model:gpt-4o&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;endpoint:chat&quot;</span><span class="p">);</span>
+<span class="n">statsd</span><span class="p">.</span><span class="na">recordHistogramValue</span><span class="p">(</span><span class="s">&quot;genai.latency&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">elapsedMs</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;model:gpt-4o&quot;</span><span class="p">);</span>
+<span class="n">statsd</span><span class="p">.</span><span class="na">recordGaugeValue</span><span class="p">(</span><span class="s">&quot;genai.active_requests&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">activeCount</span><span class="p">);</span>
+
+<span class="c1">// APM tracing with dd-java-agent (auto-instrumentation)</span>
+<span class="c1">// java -javaagent:dd-java-agent.jar -Ddd.service=genai-api -jar app.jar</span>
+</code></pre></div>
+
+<hr />
+<h2>17.5 ServiceNow Integration (Incident Management)</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Observability: Monitor logs, metrics, and traces</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.net.http.*</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.databind.ObjectMapper</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ServiceNowClient</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">HttpClient</span><span class="w"> </span><span class="n">http</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpClient</span><span class="p">.</span><span class="na">newHttpClient</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="w"> </span><span class="n">mapper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">();</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">createIncident</span><span class="p">(</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="n">alert</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;short_description&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;GenAI Alert: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">alert</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;summary&quot;</span><span class="p">),</span>
+<span class="w">            </span><span class="s">&quot;description&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Severity: %s\nSource: %s&quot;</span>
+<span class="w">                </span><span class="p">.</span><span class="na">formatted</span><span class="p">(</span><span class="n">alert</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;severity&quot;</span><span class="p">),</span><span class="w"> </span><span class="n">alert</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;source&quot;</span><span class="p">)),</span>
+<span class="w">            </span><span class="s">&quot;category&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;AI/ML&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s">&quot;urgency&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;critical&quot;</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">alert</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;severity&quot;</span><span class="p">))</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">&quot;1&quot;</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s">&quot;assignment_group&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;GenAI Platform Team&quot;</span>
+<span class="w">        </span><span class="p">));</span>
+
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">uri</span><span class="p">(</span><span class="n">URI</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="s">&quot;https://company.service-now.com/api/now/table/incident&quot;</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">header</span><span class="p">(</span><span class="s">&quot;Content-Type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">header</span><span class="p">(</span><span class="s">&quot;Authorization&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Basic &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Base64</span><span class="p">.</span><span class="na">getEncoder</span><span class="p">()</span>
+<span class="w">                </span><span class="p">.</span><span class="na">encodeToString</span><span class="p">((</span><span class="n">snUser</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;:&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">snPassword</span><span class="p">).</span><span class="na">getBytes</span><span class="p">()))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">POST</span><span class="p">(</span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">BodyPublishers</span><span class="p">.</span><span class="na">ofString</span><span class="p">(</span><span class="n">body</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">HttpResponse</span><span class="p">.</span><span class="na">BodyHandlers</span><span class="p">.</span><span class="na">ofString</span><span class="p">());</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">readTree</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">body</span><span class="p">()).</span><span class="na">at</span><span class="p">(</span><span class="s">&quot;/result/number&quot;</span><span class="p">).</span><span class="na">asText</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>17.6 Observability Stack Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Type</th>
+<th>Strength</th>
+<th>Best For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prometheus + Micrometer</strong></td>
+<td>Metrics</td>
+<td>Time-series, alerting</td>
+<td>Spring Boot app &amp; infra metrics</td>
+</tr>
+<tr>
+<td><strong>Grafana</strong></td>
+<td>Dashboards</td>
+<td>Visualize any data source</td>
+<td>Unified dashboards</td>
+</tr>
+<tr>
+<td><strong>ELK</strong></td>
+<td>Logs</td>
+<td>Full-text search, analytics</td>
+<td>Log aggregation</td>
+</tr>
+<tr>
+<td><strong>Datadog</strong></td>
+<td>All-in-one SaaS</td>
+<td>APM + logs + metrics</td>
+<td>Teams wanting managed solution</td>
+</tr>
+<tr>
+<td><strong>ServiceNow</strong></td>
+<td>ITSM</td>
+<td>Incident workflow</td>
+<td>Enterprise ticket management</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>Next:</strong> <a href="18_cloud_platforms.html">Chapter 18 — Cloud AI Platforms →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="16_cicd_pipelines.html">← Ch 16</a>
+      <a class="nav-btn nav-next" href="18_cloud_platforms.html">Ch 18 →</a>
+      <span class="nav-current">Chapter 17</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

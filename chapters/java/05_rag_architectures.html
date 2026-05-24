@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 5: RAG Architectures &amp; Embedding Techniques</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="04_model_context_protocol.html">← Ch 4</a>
+      <a class="nav-btn nav-next" href="06_ml_deep_learning.html">Ch 6 →</a>
+      <span class="nav-current">Chapter 5</span>
+    </div>
+  </nav>
+<h1>Chapter 5: RAG Architectures &amp; Embedding Techniques</h1>
+<blockquote>
+<p><strong>RAG = Retrieval-Augmented Generation.</strong> Instead of relying on the LLM's training data, retrieve relevant documents and inject them into the prompt. This is the backbone of enterprise GenAI.</p>
+</blockquote>
+<hr />
+<h2>5.1 RAG Pipeline Flow</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">User</span><span class="w"> </span><span class="n">Query</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Embed</span><span class="p">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Vector</span><span class="w"> </span><span class="n">Search</span><span class="p">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Top</span><span class="o">-</span><span class="n">K</span><span class="w"> </span><span class="n">Docs</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">LLM</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Docs</span><span class="p">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Answer</span>
+</code></pre></div>
+
+<hr />
+<h2>5.2 Basic RAG Pipeline (End-to-End)</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// RAG Pipeline: Complete end-to-end process - vectorize documents, store embeddings, retrieve on query</span>
+<span class="c1">// This pattern forms the foundation of grounded AI systems that cite source documents</span>
+<span class="c1">// GOTCHA: Embedding model used during indexing MUST match the one used during queries - mismatch = poor results</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.document.Document</span><span class="p">;</span><span class="w">  </span><span class="c1">// Document wrapper with metadata</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.document.splitter.DocumentSplitters</span><span class="p">;</span><span class="w">  </span><span class="c1">// Chunking strategies for large docs</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.segment.TextSegment</span><span class="p">;</span><span class="w">  </span><span class="c1">// Represents individual chunks of text</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.embedding.EmbeddingModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// Interface for text-to-vector conversion</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// OpenAI embedding and chat model implementations</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever</span><span class="p">;</span><span class="w">  </span><span class="c1">// Retrieves docs from vector store</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// AI service annotations (@SystemMessage, @UserMessage, etc)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.store.embedding.EmbeddingStoreIngestor</span><span class="p">;</span><span class="w">  </span><span class="c1">// Orchestrates document ingestion pipeline</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore</span><span class="p">;</span><span class="w">  </span><span class="c1">// In-memory vector storage</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="c1">// --- INDEXING (done once) ---</span>
+<span class="c1">// Create source documents to index - these become the knowledge base for RAG retrieval</span>
+<span class="c1">// Having quality documents here is critical for good RAG performance</span>
+<span class="c1">// BEST PRACTICE: Use diverse, authoritative sources to minimize hallucination and improve relevance</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Document</span><span class="o">&gt;</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">    </span><span class="n">Document</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="s">&quot;Photosynthesis converts CO2 and water into glucose using sunlight.&quot;</span><span class="p">),</span>
+<span class="w">    </span><span class="n">Document</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="s">&quot;Mitochondria are the powerhouse of the cell, producing ATP.&quot;</span><span class="p">),</span>
+<span class="w">    </span><span class="n">Document</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="s">&quot;DNA replication occurs during the S phase of the cell cycle.&quot;</span><span class="p">),</span>
+<span class="w">    </span><span class="n">Document</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="s">&quot;The Krebs cycle occurs in the mitochondrial matrix.&quot;</span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="c1">// Initialize embedding model: converts text into dense vector representations</span>
+<span class="c1">// Vectors enable semantic similarity search (meanings can be compared mathematically)</span>
+<span class="c1">// text-embedding-3-small: 1536-dimension vectors, good balance of speed/quality, low cost (~$0.02/1M tokens)</span>
+<span class="c1">// CONSTRAINTS: Requires valid OPENAI_API_KEY in environment; rate-limited by OpenAI</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">embeddingModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiEmbeddingModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Load API key securely from environment (never hardcode)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;text-embedding-3-small&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Model choice: small for cost, large for accuracy</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Create in-memory vector store for storing embeddings (replace with Pinecone/Weaviate for production)</span>
+<span class="c1">// InMemoryEmbeddingStore is fast but loses data on restart - fine for demos, not production</span>
+<span class="c1">// GOTCHA: All embeddings stored in RAM; not suitable for &gt;100MB of embeddings (use Pinecone/Weaviate instead)</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">embeddingStore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryEmbeddingStore</span><span class="o">&lt;</span><span class="n">TextSegment</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="c1">// Build ingestor pipeline: documents → split → embed → store</span>
+<span class="c1">// This orchestrates the entire indexing workflow efficiently</span>
+<span class="c1">// PARAMETERS: recursive splitter uses token count; overlap ensures context preservation between chunks</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">ingestor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EmbeddingStoreIngestor</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">documentSplitter</span><span class="p">(</span><span class="n">DocumentSplitters</span><span class="p">.</span><span class="na">recursive</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">))</span><span class="w">  </span><span class="c1">// Chunk size: 200 chars max, overlap: 50 chars for context</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingModel</span><span class="p">(</span><span class="n">embeddingModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// Model used to generate embeddings for each chunk</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingStore</span><span class="p">(</span><span class="n">embeddingStore</span><span class="p">)</span><span class="w">  </span><span class="c1">// Vector store destination</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Perform one-time ingestion: chunks are created, embedded, and stored in vectors</span>
+<span class="c1">// After this, documents are indexed and searchable by similarity</span>
+<span class="c1">// IMPORTANT: This makes OpenAI API calls; each chunk is embedded separately (batched by LangChain4j)</span>
+<span class="n">ingestor</span><span class="p">.</span><span class="na">ingest</span><span class="p">(</span><span class="n">documents</span><span class="p">);</span>
+
+<span class="c1">// --- QUERYING (every request) ---</span>
+<span class="c1">// Define AI service interface that automatically includes RAG via content retrieval</span>
+<span class="c1">// This interface abstracts away prompt building and parameter passing - LangChain4j generates implementation</span>
+<span class="kd">interface</span> <span class="nc">RagAssistant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// @SystemMessage: Instructs LLM to use only retrieved context (prevents hallucination)</span>
+<span class="w">    </span><span class="c1">// This system message is prepended to EVERY message to enforce grounding constraint</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">        Answer based ONLY on the context provided via RAG.</span>
+<span class="s">        If unsure, say &quot;I don&#39;t know.&quot;</span>
+<span class="s">        &quot;&quot;&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">question</span><span class="p">);</span><span class="w">  </span><span class="c1">// User query parameter - converted to embedding for retrieval</span>
+<span class="p">}</span>
+
+<span class="c1">// Build content retriever: user query → embed → vector search → return top-K similar docs</span>
+<span class="c1">// This handles semantic search - finding documents with similar meaning to the query</span>
+<span class="c1">// PARAMETERS: maxResults controls trade-off between context window and retrieval accuracy</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">contentRetriever</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EmbeddingStoreContentRetriever</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingStore</span><span class="p">(</span><span class="n">embeddingStore</span><span class="p">)</span><span class="w">  </span><span class="c1">// Vector store to search (must contain indexed docs)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingModel</span><span class="p">(</span><span class="n">embeddingModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// Model to embed user query (MUST be same as indexing - critical!)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">maxResults</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w">  </span><span class="c1">// Return top 2 most similar documents (increase for more context, decrease for focus)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Initialize chat model: generates final answers from LLM given augmented context</span>
+<span class="c1">// This is the generation phase of Retrieval-Augmented Generation</span>
+<span class="c1">// PARAMETERS: temperature=0.0 ensures consistent, deterministic output (no creativity); use 0.7 for variety</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">chatModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Requires valid OpenAI API key</span>
+<span class="w">    </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Most capable; use gpt-4-turbo for cost optimization, gpt-4o-mini for speed</span>
+<span class="w">    </span><span class="p">.</span><span class="na">temperature</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span><span class="w">  </span><span class="c1">// Deterministic output (no randomness) for consistent answers</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Build RAG AI service that automatically:</span>
+<span class="c1">// 1. Embeds user query, retrieves similar docs, injects them into prompt context</span>
+<span class="c1">// 2. Calls LLM with augmented prompt (query + retrieved documents)</span>
+<span class="c1">// 3. Returns answer grounded in retrieved documents (factual, not hallucinated)</span>
+<span class="c1">// GOTCHA: AiServices.builder generates implementation via reflection - works with interfaces only</span>
+<span class="n">RagAssistant</span><span class="w"> </span><span class="n">assistant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">RagAssistant</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chatLanguageModel</span><span class="p">(</span><span class="n">chatModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// LLM to generate final answer</span>
+<span class="w">    </span><span class="p">.</span><span class="na">contentRetriever</span><span class="p">(</span><span class="n">contentRetriever</span><span class="p">)</span><span class="w">  </span><span class="c1">// Retriever for augmenting context</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">  </span><span class="c1">// LangChain4j generates implementation automatically</span>
+
+<span class="c1">// Execute query: returns answer constrained to provided documents only</span>
+<span class="c1">// Query is embedded, top-2 similar docs retrieved, then passed to LLM</span>
+<span class="c1">// BEST PRACTICE: Monitor if LLM outputs &quot;I don&#39;t know&quot; - indicates missing relevant documents</span>
+<span class="n">String</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assistant</span><span class="p">.</span><span class="na">answer</span><span class="p">(</span><span class="s">&quot;What produces ATP in cells?&quot;</span><span class="p">);</span>
+<span class="c1">// → &quot;Mitochondria produce ATP and are known as the powerhouse of the cell.&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>5.3 Advanced RAG Patterns</h2>
+<h3>a) Hybrid Search (Dense + Sparse)</h3>
+<p>LangChain4j's <code>EmbeddingStoreContentRetriever</code> supports filtering. For hybrid search, combine results from a keyword index and vector store:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Hybrid RAG retriever: combines keyword (BM25) and vector (semantic) search</span>
+<span class="c1">// Improves recall by using both sparse (keywords) and dense (semantics) retrieval</span>
+<span class="c1">// RATIONALE: Some queries need exact keyword matches (e.g., &quot;Q4 revenue 2024&quot;), others need semantic understanding</span>
+<span class="c1">// RETURN VALUE: ContentRetriever that can be used in place of single-mode retrievers</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.rag.content.retriever.ContentRetriever</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.rag.query.Query</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.*</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Stream</span><span class="p">;</span>
+
+<span class="c1">// Combine keyword (BM25 via Elasticsearch) and vector retrieval using Reciprocal Rank Fusion</span>
+<span class="c1">// ContentRetriever is a functional interface that takes Query and returns List&lt;Content&gt;</span>
+<span class="n">ContentRetriever</span><span class="w"> </span><span class="n">hybridRetriever</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Retrieve from keyword index: 40% weight (good for exact terms)</span>
+<span class="w">    </span><span class="c1">// BM25 excels at finding documents with exact keywords or phrase matches</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="n">keywordResults</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">elasticsearchRetriever</span><span class="p">.</span><span class="na">retrieve</span><span class="p">(</span><span class="n">query</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns top results from BM25</span>
+
+<span class="w">    </span><span class="c1">// Retrieve from vector store: 60% weight (good for semantic similarity)</span>
+<span class="w">    </span><span class="c1">// Vector search finds conceptually similar documents even if keywords differ</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="n">vectorResults</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">embeddingStoreRetriever</span><span class="p">.</span><span class="na">retrieve</span><span class="p">(</span><span class="n">query</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns top results from embedding similarity</span>
+
+<span class="w">    </span><span class="c1">// Reciprocal Rank Fusion (RRF): mathematically merge two ranked lists without re-ranking</span>
+<span class="w">    </span><span class="c1">// This avoids need for LLM re-ranking or sophisticated fusion logic</span>
+<span class="w">    </span><span class="c1">// Formula: score = weight / (position + k), where k=60 is standard offset</span>
+<span class="w">    </span><span class="c1">// GOTCHA: Must use same k value for both retrievers, or weights will be misaligned</span>
+<span class="w">    </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LinkedHashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Add keyword search scores: keyword-matched docs get 0.4 * (1/(rank+60))</span>
+<span class="w">    </span><span class="c1">// 0.4 weight means BM25 contributes 40% of final score (secondary importance)</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">keywordResults</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">scores</span><span class="p">.</span><span class="na">merge</span><span class="p">(</span><span class="n">keywordResults</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="na">textSegment</span><span class="p">().</span><span class="na">text</span><span class="p">(),</span>
+<span class="w">            </span><span class="mf">0.4</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">60.0</span><span class="p">),</span><span class="w"> </span><span class="n">Double</span><span class="p">::</span><span class="n">sum</span><span class="p">);</span><span class="w">  </span><span class="c1">// Offset 60 prevents rank=0 division issues; merge aggregates duplicate docs</span>
+
+<span class="w">    </span><span class="c1">// Add vector search scores: semantically similar docs get 0.6 * (1/(rank+60))</span>
+<span class="w">    </span><span class="c1">// 0.6 weight means vector search contributes 60% of final score (primary importance)</span>
+<span class="w">    </span><span class="c1">// BEST PRACTICE: Adjust weights based on your domain (e.g., 0.5/0.5 for balanced, 0.7/0.3 for semantic dominance)</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">vectorResults</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">scores</span><span class="p">.</span><span class="na">merge</span><span class="p">(</span><span class="n">vectorResults</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="na">textSegment</span><span class="p">().</span><span class="na">text</span><span class="p">(),</span>
+<span class="w">            </span><span class="mf">0.6</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">60.0</span><span class="p">),</span><span class="w"> </span><span class="n">Double</span><span class="p">::</span><span class="n">sum</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Sort by combined score (descending) and return top 5 results to LLM</span>
+<span class="w">    </span><span class="c1">// Stream pipeline: score → sort descending → limit to top-5 → convert back to Content objects</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">scores</span><span class="p">.</span><span class="na">entrySet</span><span class="p">().</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="na">sorted</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">Entry</span><span class="p">.</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Double</span><span class="o">&gt;</span><span class="n">comparingByValue</span><span class="p">().</span><span class="na">reversed</span><span class="p">())</span><span class="w">  </span><span class="c1">// Highest score first</span>
+<span class="w">        </span><span class="p">.</span><span class="na">limit</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w">  </span><span class="c1">// Limit to 5 results for context window efficiency; increase if LLM context allows</span>
+<span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Content</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">TextSegment</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getKey</span><span class="p">())))</span><span class="w">  </span><span class="c1">// Convert scored text back to Content/TextSegment format</span>
+<span class="w">        </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h3>b) Multi-Query RAG</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Multi-Query RAG: generate multiple interpretations of user query to improve recall</span>
+<span class="c1">// Reduces chance of missing relevant documents due to poor initial query formulation</span>
+<span class="c1">// Problem solved: user query &quot;energy in cells&quot; might miss docs about &quot;ATP synthesis&quot; or &quot;metabolism&quot;</span>
+<span class="c1">// TECHNIQUE: LLM generates N variations of query, each searches independently, results are deduplicated</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.rag.query.transformer.ExpandingQueryTransformer</span><span class="p">;</span>
+
+<span class="c1">// Configure query transformer to generate N variations of the original question</span>
+<span class="c1">// Each variation is a different phrasing that might retrieve different relevant documents</span>
+<span class="c1">// PARAMETERS: n=3 generates 3 alternative queries; increase for higher recall (more API calls), decrease for speed</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">queryTransformer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ExpandingQueryTransformer</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chatLanguageModel</span><span class="p">(</span><span class="n">chatModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// LLM used to generate creative query variations (usually gpt-4o or gpt-3.5-turbo)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">n</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">  </span><span class="c1">// Generate 3 alternative phrasings of the original query</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Example expansion: &quot;How do cells make energy?&quot; becomes:</span>
+<span class="c1">// Query 1: &quot;ATP production in cells&quot;</span>
+<span class="c1">// Query 2: &quot;cellular respiration process&quot;</span>
+<span class="c1">// Query 3: &quot;mitochondria energy generation&quot;</span>
+<span class="c1">// BEST PRACTICE: Each query is sent to retriever independently, then results are unified and deduplicated</span>
+<span class="c1">// This increases recall (more docs retrieved) but increases latency (N times more retrievals)</span>
+
+<span class="c1">// Build AI service with query expansion enabled</span>
+<span class="c1">// This wraps retrieval in multiple queries to increase recall (more docs retrieved)</span>
+<span class="c1">// GOTCHA: Query expansion adds LLM calls (cost), so monitor token usage</span>
+<span class="n">RagAssistant</span><span class="w"> </span><span class="n">assistant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">RagAssistant</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chatLanguageModel</span><span class="p">(</span><span class="n">chatModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// LLM for final answer generation</span>
+<span class="w">    </span><span class="p">.</span><span class="na">contentRetriever</span><span class="p">(</span><span class="n">contentRetriever</span><span class="p">)</span><span class="w">  </span><span class="c1">// Base retriever (used by each expanded query)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">retrievalAugmentor</span><span class="p">(</span><span class="n">DefaultRetrievalAugmentor</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="na">queryTransformer</span><span class="p">(</span><span class="n">queryTransformer</span><span class="p">)</span><span class="w">  </span><span class="c1">// Applies query expansion before each retrieval</span>
+<span class="w">        </span><span class="p">.</span><span class="na">contentRetriever</span><span class="p">(</span><span class="n">contentRetriever</span><span class="p">)</span><span class="w">  </span><span class="c1">// Uses same retriever for all expanded queries</span>
+<span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">())</span><span class="w">  </span><span class="c1">// Combines results from all parallel retrievals; deduplicates using document ID/content</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+</code></pre></div>
+
+<h3>c) Parent Document Strategy</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Parent Document Strategy: embed small chunks for precise retrieval, return full context for better answers</span>
+<span class="c1">// Solves problem: small chunks are good for retrieval but may lose context needed for LLM understanding</span>
+<span class="c1">// Strategy: index small chunks (children), but retrieved results include large parent document</span>
+<span class="c1">// GOTCHA: Requires careful tracking of chunk-to-parent mappings; lost mappings = semantic fragments</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.store.embedding.EmbeddingStoreIngestor</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.document.splitter.DocumentSplitters</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="c1">// Create two splitters: one for embedding (small for precision), one for retrieval (large for context)</span>
+<span class="c1">// Small chunks are precise but may lack surrounding context needed by LLM for good answers</span>
+<span class="c1">// TRADEOFF: Small chunks = better retrieval precision, but return less context for LLM reasoning</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">childSplitter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DocumentSplitters</span><span class="p">.</span><span class="na">recursive</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">);</span><span class="w">  </span><span class="c1">// Child chunks: 400 chars max, 50 overlap</span>
+
+<span class="c1">// Large chunks preserve document structure and provide rich context</span>
+<span class="c1">// LLM works better with more context, even if semantically less precise</span>
+<span class="c1">// PARAMETERS: Increase parent size (2000) if documents are long; decrease if LLM context window limited</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">parentSplitter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DocumentSplitters</span><span class="p">.</span><span class="na">recursive</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">);</span><span class="w">  </span><span class="c1">// Parent chunks: 2000 chars max, 200 overlap</span>
+
+<span class="c1">// Index documents using small chunks (children) to enable precise semantic retrieval</span>
+<span class="c1">// During embeddings, small chunks capture atomic concepts for better vector search precision</span>
+<span class="c1">// PROCESS: For each document, split into children, generate embeddings, store in vector DB with child ID</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">childIngestor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EmbeddingStoreIngestor</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">documentSplitter</span><span class="p">(</span><span class="n">childSplitter</span><span class="p">)</span><span class="w">  </span><span class="c1">// Split into small chunks for embedding precision</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingModel</span><span class="p">(</span><span class="n">embeddingModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// Generate embeddings from small chunks only</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingStore</span><span class="p">(</span><span class="n">embeddingStore</span><span class="p">)</span><span class="w">  </span><span class="c1">// Store embeddings indexed by child chunk ID</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// At retrieval time, map child chunks back to their parent documents for context</span>
+<span class="c1">// When user queries, small chunk embeddings are matched (precise), but full parent is returned (contextual)</span>
+<span class="c1">// Store mapping: child chunk ID → full parent document text containing that child</span>
+<span class="c1">// This hybrid approach gets best of both: precision in retrieval + context for LLM reasoning</span>
+<span class="c1">// GOTCHA: Must maintain this mapping throughout document lifecycle; use UUID for stability</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">childToParent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="c1">// Populate during ingestion: for each small chunk, store reference to its full parent document</span>
+<span class="c1">// Example: child &quot;mitochondria produce ATP&quot; maps to parent &quot;Section 3: Cellular Energy [...full section...]&quot;</span>
+<span class="c1">// On retrieval: retrieve precise chunk, return full parent document section to LLM</span>
+<span class="c1">// This gives LLM full context while ensuring most relevant chunk was selected for retrieval</span>
+</code></pre></div>
+
+<h3>d) Corrective RAG (CRAG)</h3>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">Retrieve</span><span class="w"> </span><span class="n">documents</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">Grade</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">doc</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Is this relevant?&quot;</span><span class="w"> </span><span class="p">(</span><span class="n">LLM</span><span class="w"> </span><span class="n">judge</span><span class="p">)</span>
+<span class="mf">3.</span><span class="w"> </span><span class="kr">If</span><span class="w"> </span><span class="n">relevant</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">it</span>
+<span class="mf">4.</span><span class="w"> </span><span class="kr">If</span><span class="w"> </span><span class="ow">NOT</span><span class="w"> </span><span class="n">relevant</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">rewrite</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">web</span><span class="w"> </span><span class="n">search</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">those</span><span class="w"> </span><span class="n">instead</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">Generate</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="nb">val</span><span class="n">idated</span><span class="w"> </span><span class="n">docs</span><span class="w"> </span><span class="kr">on</span><span class="n">ly</span>
+</code></pre></div>
+
+<h3>e) Agentic RAG (Router)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agentic RAG with query routing: classify queries and route to domain-specific retrievers</span>
+<span class="c1">// Improves accuracy by using specialized knowledge bases for different query types</span>
+<span class="c1">// ARCHITECTURE: Query Classifier (LLM) → Route to specialized retriever → Augment → Answer</span>
+<span class="c1">// BENEFIT: Avoid mixing technical docs with HR docs; improves retrieval precision and relevance</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.rag.content.retriever.ContentRetriever</span><span class="p">;</span>
+
+<span class="c1">// Define service interface for classifying query intent</span>
+<span class="c1">// Uses @UserMessage template with placeholder injection to classify the query</span>
+<span class="kd">interface</span> <span class="nc">QueryClassifier</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// LLM classifies query into domain categories; @V injects the query parameter into template</span>
+<span class="w">    </span><span class="c1">// TEMPLATE SYNTAX: {{query}} is replaced with method parameter value; returns one of three categories</span>
+<span class="w">    </span><span class="nd">@UserMessage</span><span class="p">(</span><span class="s">&quot;Classify this query as TECHNICAL, FINANCIAL, or HR: {{query}}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="nd">@V</span><span class="p">(</span><span class="s">&quot;query&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns one of the three categories (lowercase or uppercase)</span>
+<span class="p">}</span>
+
+<span class="c1">// Create instance of classifier service (LLM-backed)</span>
+<span class="c1">// AiServices.create generates implementation using provided chatModel</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">classifier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">QueryClassifier</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">chatModel</span><span class="p">);</span>
+
+<span class="c1">// Map domain categories to specialized retrievers (each trained on relevant knowledge base)</span>
+<span class="c1">// TECHNICAL retriever: documents about software, architecture, infrastructure</span>
+<span class="c1">// FINANCIAL retriever: documents about budgets, costs, revenue, financial statements</span>
+<span class="c1">// HR retriever: documents about hiring, policies, benefits, organizational structure</span>
+<span class="c1">// Each retriever can have different embedding model, chunk size, or even vector DB for optimal fit</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">ContentRetriever</span><span class="o">&gt;</span><span class="w"> </span><span class="n">retrievers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;TECHNICAL&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">techRetriever</span><span class="p">,</span><span class="w">      </span><span class="c1">// Tech-specific vector store (optimized for code, architecture docs)</span>
+<span class="w">    </span><span class="s">&quot;FINANCIAL&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">financeRetriever</span><span class="p">,</span><span class="w">   </span><span class="c1">// Finance-specific vector store (optimized for reports, numbers)</span>
+<span class="w">    </span><span class="s">&quot;HR&quot;</span><span class="p">,</span><span class="w">        </span><span class="n">hrRetriever</span><span class="w">         </span><span class="c1">// HR-specific vector store (optimized for policy, procedure docs)</span>
+<span class="p">);</span>
+
+<span class="c1">// Build routing retriever: classifies query, then routes to appropriate domain retriever</span>
+<span class="c1">// ContentRetriever functional interface: takes Query → returns List&lt;Content&gt;</span>
+<span class="n">ContentRetriever</span><span class="w"> </span><span class="n">routingRetriever</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Classify query into domain using LLM (example: &quot;What&#39;s our Q4 revenue?&quot; → &quot;FINANCIAL&quot;)</span>
+<span class="w">    </span><span class="c1">// IMPORTANT: Query.text() extracts the actual text; classification is LLM call (costs tokens)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">classifier</span><span class="p">.</span><span class="na">classify</span><span class="p">(</span><span class="n">query</span><span class="p">.</span><span class="na">text</span><span class="p">()).</span><span class="na">trim</span><span class="p">();</span><span class="w">  </span><span class="c1">// trim() removes whitespace; handles case variations</span>
+
+<span class="w">    </span><span class="c1">// Route to specialized retriever, fall back to tech retriever if category not found</span>
+<span class="w">    </span><span class="c1">// getOrDefault prevents NullPointerException if LLM returns unexpected category</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">retrievers</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">category</span><span class="p">,</span><span class="w"> </span><span class="n">techRetriever</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">retrieve</span><span class="p">(</span><span class="n">query</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns top-K docs from appropriate domain knowledge base</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<hr />
+<h2>5.4 Embedding Techniques</h2>
+<p><strong>What are embeddings?</strong> Dense vector representations where similar meanings are close in vector space.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Embedding fundamentals: convert text to dense vectors where semantic similarity = vector proximity</span>
+<span class="c1">// Embeddings enable semantic search: &quot;king&quot; and &quot;queen&quot; are close, &quot;king&quot; and &quot;bicycle&quot; are far</span>
+<span class="c1">// MATHEMATICAL BASIS: vectors are real numbers in N-dimensional space; &quot;close&quot; = small Euclidean distance</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiEmbeddingModel</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.embedding.Embedding</span><span class="p">;</span>
+
+<span class="c1">// Initialize embedding model: converts any text into a 1536-dimensional vector</span>
+<span class="c1">// Returns Embedding object wrapping float[] array (can be extracted via .vector())</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">embeddingModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiEmbeddingModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Requires valid OpenAI API key</span>
+<span class="w">    </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;text-embedding-3-small&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Latest, fastest: ~0.02/1M tokens, 1536 dims</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Embed similar words: semantically close concepts produce similar vectors</span>
+<span class="c1">// Each embed() call is an API request to OpenAI; batching recommended for multiple embeds</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">king</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">.</span><span class="na">embed</span><span class="p">(</span><span class="s">&quot;king&quot;</span><span class="p">).</span><span class="na">content</span><span class="p">();</span><span class="w">    </span><span class="c1">// Returns Embedding with 1536-dim vector</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">queen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">.</span><span class="na">embed</span><span class="p">(</span><span class="s">&quot;queen&quot;</span><span class="p">).</span><span class="na">content</span><span class="p">();</span><span class="w">   </span><span class="c1">// Same-sized vector representation</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">bike</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">.</span><span class="na">embed</span><span class="p">(</span><span class="s">&quot;bicycle&quot;</span><span class="p">).</span><span class="na">content</span><span class="p">();</span><span class="w"> </span><span class="c1">// Another 1536-dim vector</span>
+
+<span class="c1">// Compare vectors using cosine similarity: measures angle between vectors (0=orthogonal, 1=identical)</span>
+<span class="c1">// INTERPRETATION: 0.85 = semantically very close, 0.5 = somewhat related, 0.15 = semantically distant</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">cosineSimilarity</span><span class="p">(</span><span class="n">king</span><span class="p">,</span><span class="w"> </span><span class="n">queen</span><span class="p">));</span><span class="w"> </span><span class="c1">// ~0.85 (similar semantically: both royalty/power)</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">cosineSimilarity</span><span class="p">(</span><span class="n">king</span><span class="p">,</span><span class="w"> </span><span class="n">bike</span><span class="p">));</span><span class="w">   </span><span class="c1">// ~0.15 (semantically unrelated: no conceptual overlap)</span>
+
+<span class="c1">// Static helper: compute cosine similarity between two embeddings</span>
+<span class="c1">// FORMULA: (a·b) / (||a|| * ||b||) where · is dot product, || || is L2 norm</span>
+<span class="c1">// RESULT RANGE: [-1, 1] in theory; [-1, 1] practically for normalized embeddings</span>
+<span class="c1">// PERFORMANCE: O(n) where n = embedding dimension (1536 for text-embedding-3-small)</span>
+<span class="kd">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">cosineSimilarity</span><span class="p">(</span><span class="n">Embedding</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Embedding</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="o">[]</span><span class="w"> </span><span class="n">va</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">vector</span><span class="p">(),</span><span class="w"> </span><span class="n">vb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">vector</span><span class="p">();</span><span class="w">  </span><span class="c1">// Extract float arrays from embeddings (immutable)</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">dot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">normA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">normB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// Single pass: compute dot product and norms simultaneously for efficiency</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">va</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">dot</span><span class="w">   </span><span class="o">+=</span><span class="w"> </span><span class="n">va</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">vb</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span><span class="w">        </span><span class="c1">// Accumulate dot product: sum of element-wise products</span>
+<span class="w">        </span><span class="n">normA</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">va</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">va</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span><span class="w">        </span><span class="c1">// Accumulate squared norm of vector a</span>
+<span class="w">        </span><span class="n">normB</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">vb</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">vb</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span><span class="w">        </span><span class="c1">// Accumulate squared norm of vector b</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Return normalized dot product (cosine of angle between vectors)</span>
+<span class="w">    </span><span class="c1">// GOTCHA: If either norm is 0 (shouldn&#39;t happen with embeddings), result is NaN/infinity</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">dot</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">Math</span><span class="p">.</span><span class="na">sqrt</span><span class="p">(</span><span class="n">normA</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">sqrt</span><span class="p">(</span><span class="n">normB</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Model Comparison:</strong>
+| Model | Dims | Speed | Quality | Cost |
+|---|---|---|---|---|
+| <code>text-embedding-3-small</code> | 1536 | Fast | Good | $0.02/1M tokens |
+| <code>text-embedding-3-large</code> | 3072 | Slower | Best | $0.13/1M tokens |
+| <code>all-MiniLM-L6-v2</code> (local) | 384 | Very fast | OK | Free |
+| Cohere <code>embed-v3</code> | 1024 | Fast | Great | $0.10/1M tokens |</p>
+<p><strong>Dimensionality Reduction (Matryoshka embeddings):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Dimensionality reduction using Matryoshka embeddings: reduce vector size while maintaining quality</span>
+<span class="c1">// Trade-off: smaller vectors (256 dims) use less storage/memory but may lose some semantic precision</span>
+<span class="c1">// WHEN TO USE: High-volume RAG systems where storage/latency is bottleneck; sacrifice 1-2% accuracy for 8x savings</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiEmbeddingModel</span><span class="p">;</span>
+
+<span class="c1">// Build embedding model with reduced dimensionality</span>
+<span class="c1">// text-embedding-3-large normally produces 3072-dim vectors</span>
+<span class="c1">// Matryoshka compression reduces to 256 dims (8x smaller) with minimal accuracy loss (~1-2%)</span>
+<span class="c1">// GOTCHA: Matryoshka embeddings must be from a compatible model; not all models support this</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiEmbeddingModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Requires valid OpenAI API key</span>
+<span class="w">    </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;text-embedding-3-large&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Use large model for better quality before compression</span>
+<span class="w">    </span><span class="p">.</span><span class="na">dimensions</span><span class="p">(</span><span class="mi">256</span><span class="p">)</span><span class="w">  </span><span class="c1">// Reduce from default 3072 → 256 dimensions</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">  </span><span class="c1">// Cost: same as full model, but storage reduced 8x</span>
+
+<span class="c1">// Embed text: returns 256-dimensional vector instead of 3072</span>
+<span class="c1">// PERFORMANCE: Same latency as full embedding, but vector operations are 8x faster</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">embed</span><span class="p">(</span><span class="s">&quot;Hello world&quot;</span><span class="p">).</span><span class="na">content</span><span class="p">();</span>
+
+<span class="c1">// Verify dimensionality: will be exactly 256</span>
+<span class="c1">// VERIFICATION: Always verify dimensions in production to catch configuration errors early</span>
+<span class="c1">// Note: Matryoshka embeddings are mathematically derived by truncating the full 3072-dim vector</span>
+<span class="c1">// This works well in practice because OpenAI&#39;s models are trained to support this reduction</span>
+<span class="c1">// BEST PRACTICE: Test ranking quality before deploying; 256 dims often sufficient for many RAG use cases</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">embedding</span><span class="p">.</span><span class="na">vector</span><span class="p">().</span><span class="na">length</span><span class="p">);</span><span class="w"> </span><span class="c1">// Output: 256</span>
+</code></pre></div>
+
+<hr />
+<h2>5.5 Chunking Strategies</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Chunking strategies: different approaches to split documents into retrievable chunks</span>
+<span class="c1">// Quality of chunks directly impacts RAG quality: poor chunks = poor retrieval = poor answers</span>
+<span class="c1">// TRADEOFF: Too large = loses context precision, too small = fragments context, both hurt retrieval accuracy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.document.splitter.*</span><span class="p">;</span>
+
+<span class="c1">// Strategy 1: Fixed-size chunking (simplest, least effective)</span>
+<span class="c1">// Splits every N characters regardless of semantic boundaries</span>
+<span class="c1">// WHEN TO USE: Simple text (logs, raw data); never use for structured documents (code, reports)</span>
+<span class="c1">// Problem: may split mid-sentence, loses context; only use for very simple documents</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">fixedSplitter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DocumentSplitters</span><span class="p">.</span><span class="na">recursive</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">);</span><span class="w">  </span><span class="c1">// 500 char chunks, 50 char overlap</span>
+
+<span class="c1">// Strategy 2: Recursive intelligent splitting (RECOMMENDED FOR MOST CASES)</span>
+<span class="c1">// Respects document structure: tries to split on paragraph → sentence → word boundaries</span>
+<span class="c1">// Token-aware: uses OpenAI tokenizer to ensure chunks don&#39;t exceed token limits</span>
+<span class="c1">// ALGORITHM: Tries to split on \n\n first (paragraphs), then \n (lines), then sentences, then words</span>
+<span class="c1">// Benefits: preserves semantic units, maintains context, respects LLM token limits</span>
+<span class="c1">// GOTCHA: Slower than fixed-size due to recursive processing, but quality improvement worth it</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">recursiveSplitter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DocumentSplitters</span><span class="p">.</span><span class="na">recursive</span><span class="p">(</span>
+<span class="w">    </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w">  </span><span class="c1">// 1000 token chunks, 200 token overlap (not 1000 chars!)</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">OpenAiTokenizer</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Uses gpt-4o tokenizer for accuracy; different models have different token counts</span>
+<span class="p">);</span><span class="w">  </span><span class="c1">// Intelligently chooses split points: prefers \n\n, then \n, then sentences, then words</span>
+
+<span class="c1">// Strategy 3: Structural splitting by document units (for specific formats)</span>
+<span class="c1">// Split on paragraph boundaries: each chunk = whole paragraphs up to max size</span>
+<span class="c1">// WHEN TO USE: Documents with clear paragraph structure (essays, reports, articles)</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">paragraphSplitter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DocumentByParagraphSplitter</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span><span class="w">  </span><span class="c1">// Max 1000 chars per paragraph unit</span>
+
+<span class="c1">// Split on sentence boundaries: each chunk = complete sentences up to max size</span>
+<span class="c1">// Best for conversational or fine-grained documents; ensures no mid-sentence splits</span>
+<span class="c1">// WHEN TO USE: Dialog transcripts, Q&amp;A documents, fine-grained reference materials</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">sentenceSplitter</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DocumentBySentenceSplitter</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">);</span><span class="w">  </span><span class="c1">// Max 500 chars per sentence unit</span>
+
+<span class="c1">// Strategy 4: Agentic chunking (most expensive but highest quality)</span>
+<span class="c1">// Let LLM decide chunk boundaries based on semantic content</span>
+<span class="c1">// APPROACH: prompt LLM with document, ask it to identify logical sections, split there</span>
+<span class="c1">// WHEN TO USE: High-value documents where retrieval quality is critical; budget allows LLM calls</span>
+<span class="c1">// Pros: captures semantic structure perfectly; Cons: slow (one LLM call per doc), expensive (~$0.001-0.01/doc)</span>
+<span class="c1">// Implement as custom DocumentSplitter that calls LLM to identify boundaries</span>
+<span class="c1">// GOTCHA: Ensure LLM has sufficient context window to read entire document before splitting</span>
+</code></pre></div>
+
+<hr />
+<p><strong>Next:</strong> <a href="06_ml_deep_learning.html">Chapter 6 — ML &amp; Deep Learning →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="04_model_context_protocol.html">← Ch 4</a>
+      <a class="nav-btn nav-next" href="06_ml_deep_learning.html">Ch 6 →</a>
+      <span class="nav-current">Chapter 5</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

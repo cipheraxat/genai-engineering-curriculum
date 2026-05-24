@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 13: Containerization &amp; Microservices Architecture</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="12_ui_ux_patterns.html">← Ch 12</a>
+      <a class="nav-btn nav-next" href="14_infrastructure_as_code.html">Ch 14 →</a>
+      <span class="nav-current">Chapter 13</span>
+    </div>
+  </nav>
+<h1>Chapter 13: Containerization &amp; Microservices Architecture</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> AI services are still services — they need Docker, health checks, and Kubernetes for GPU workloads. This chapter covers how GenAI apps deploy at scale.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§13.1</td>
+<td>Docker for AI Services</td>
+<td>Docker images for AI: multi-stage builds, model caching, and non-root containers for security.</td>
+</tr>
+<tr>
+<td>§13.2</td>
+<td>Microservice Architecture for GenAI</td>
+<td>Microservice boundaries for GenAI — separate ingestion, retrieval, generation, and eval services.</td>
+</tr>
+<tr>
+<td>§13.3</td>
+<td>Kubernetes for AI Workloads</td>
+<td>Kubernetes GPU scheduling, HPA, and resource limits — run inference reliably under load.</td>
+</tr>
+<tr>
+<td>§13.4</td>
+<td>Distributed Architecture Deep Dive</td>
+<td>Circuit breakers, retries, and service mesh patterns — LLM APIs fail; your architecture must absorb it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapters 1 and 3 (Python services). Complete Chapter 15 (FastAPI) before deploying containers — or read 15 first if you learn backend-first.</p>
+<p><strong>In production today:</strong> Production LLM apps split into embedding workers, inference servers (vLLM), API gateways, and vector DBs — each containerized and orchestrated. K8s with GPU node pools is standard for self-hosted inference.</p>
+<p><strong>Checkpoint:</strong> Dockerize a FastAPI RAG service and sketch a microservice diagram with at least four components.</p>
+<hr />
+<h2>13.1 Docker for AI Services</h2>
+<p><strong>Tutor's framing:</strong> Docker images for AI: multi-stage builds, model caching, and non-root containers for security.</p>
+<div class="codehilite"><pre><span></span><code><span class="c"># Dockerfile for an LLM API service</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
+
+<span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+<span class="k">COPY</span><span class="w"> </span>requirements.txt<span class="w"> </span>.
+<span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+
+<span class="k">COPY</span><span class="w"> </span>.<span class="w"> </span>.
+
+<span class="c"># Don&#39;t run as root (security best practice)</span>
+<span class="k">RUN</span><span class="w"> </span>useradd<span class="w"> </span>-m<span class="w"> </span>appuser
+<span class="k">USER</span><span class="w"> </span><span class="s">appuser</span>
+
+<span class="k">EXPOSE</span><span class="w"> </span><span class="s">8000</span>
+<span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;uvicorn&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;main:app&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;--host&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;--port&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;8000&quot;</span><span class="p">]</span>
+</code></pre></div>
+
+<h3>Docker Compose — Full AI Stack</h3>
+<div class="codehilite"><pre><span></span><code><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;3.8&#39;</span>
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">api</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./api</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;8000:8000&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OPENAI_API_KEY=${OPENAI_API_KEY}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">REDIS_URL=redis://redis:6379</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">QDRANT_URL=http://qdrant:6333</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">redis</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">qdrant</span><span class="p p-Indicator">]</span>
+
+<span class="w">  </span><span class="nt">frontend</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./frontend</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;3000:3000&quot;</span><span class="p p-Indicator">]</span>
+
+<span class="w">  </span><span class="nt">redis</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">redis:7-alpine</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;6379:6379&quot;</span><span class="p p-Indicator">]</span>
+
+<span class="w">  </span><span class="nt">qdrant</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qdrant/qdrant:latest</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;6333:6333&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">qdrant_data</span><span class="p p-Indicator">:</span><span class="nv">/qdrant/storage</span><span class="p p-Indicator">]</span>
+
+<span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">qdrant_data</span><span class="p">:</span>
+</code></pre></div>
+
+<hr />
+<h2>13.2 Microservice Architecture for GenAI</h2>
+<p><strong>Tutor's framing:</strong> Microservice boundaries for GenAI — separate ingestion, retrieval, generation, and eval services.</p>
+<div class="codehilite"><pre><span></span><code>┌─────────┐   ┌──────────────┐   ┌──────────────┐   ┌─────────────┐
+│ Frontend │──►│ API Gateway  │──►│ Chat Service │──►│ LLM Service │
+│ (React)  │   │ (Kong/Nginx) │   │ (FastAPI)    │   │ (vLLM)      │
+└─────────┘   └──────┬───────┘   └──────┬───────┘   └─────────────┘
+                     │                   │
+              ┌──────▼───────┐    ┌──────▼───────┐
+              │ Auth Service │    │ RAG Service  │──► Vector DB
+              └──────────────┘    └──────────────┘
+</code></pre></div>
+
+<h3>FastAPI Microservice</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ChatRequest</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ChatResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">reply</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">sources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/chat&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">ChatResponse</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">req</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="k">await</span> <span class="n">rag_service</span><span class="o">.</span><span class="n">retrieve</span><span class="p">(</span><span class="n">req</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm_service</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span>
+        <span class="n">message</span><span class="o">=</span><span class="n">req</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">docs</span><span class="p">,</span> <span class="n">session_id</span><span class="o">=</span><span class="n">req</span><span class="o">.</span><span class="n">session_id</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">ChatResponse</span><span class="p">(</span><span class="n">reply</span><span class="o">=</span><span class="n">reply</span><span class="p">,</span> <span class="n">sources</span><span class="o">=</span><span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">source</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">])</span>
+</code></pre></div>
+
+<hr />
+<h2>13.3 Kubernetes for AI Workloads</h2>
+<p><strong>Tutor's framing:</strong> Kubernetes GPU scheduling, HPA, and resource limits — run inference reliably under load.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># GPU-enabled LLM deployment</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm-service</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm-service</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vllm</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vllm/vllm-openai:latest</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">nvidia.com/gpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;32Gi&quot;</span>
+<span class="w">        </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="nn">---</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">autoscaling/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HorizontalPodAutoscaler</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm-hpa</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">scaleTargetRef</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm-service</span>
+<span class="w">  </span><span class="nt">minReplicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">maxReplicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="w">  </span><span class="nt">metrics</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pods</span>
+<span class="w">    </span><span class="nt">pods</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">metric</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu_utilization</span>
+<span class="w">      </span><span class="nt">target</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AverageValue</span>
+<span class="w">        </span><span class="nt">averageValue</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;70&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>13.4 Distributed Architecture Deep Dive</h2>
+<p><strong>Tutor's framing:</strong> Circuit breakers, retries, and service mesh patterns — LLM APIs fail; your architecture must absorb it.</p>
+<h3>Service Communication Patterns</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>When</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sync (REST/gRPC)</strong></td>
+<td>Need immediate response</td>
+<td>Chat API → LLM service</td>
+</tr>
+<tr>
+<td><strong>Async (Message Queue)</strong></td>
+<td>Fire-and-forget, long processing</td>
+<td>Document ingestion → Kafka → Embedding service</td>
+</tr>
+<tr>
+<td><strong>Event-Driven</strong></td>
+<td>React to state changes</td>
+<td>New doc uploaded → trigger re-indexing</td>
+</tr>
+</tbody>
+</table>
+<h3>Service Mesh (Istio/Linkerd)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Retry policy for flaky LLM service</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">networking.istio.io/v1alpha3</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">VirtualService</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm-service</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">llm-service</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">http</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">route</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destination</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm-service</span>
+<span class="w">    </span><span class="nt">retries</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">attempts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">perTryTimeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+<span class="w">      </span><span class="nt">retryOn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5xx,reset,connect-failure</span>
+<span class="w">    </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">90s</span>
+</code></pre></div>
+
+<h3>Circuit Breaker Pattern</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">circuitbreaker</span>
+
+<span class="nd">@circuitbreaker</span><span class="o">.</span><span class="n">circuit</span><span class="p">(</span><span class="n">failure_threshold</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">recovery_timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">call_llm</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;If LLM service fails 5 times, stop calling for 30s.&quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">httpx</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;http://llm-service:8000/generate&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;prompt&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">})</span>
+    <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Senior loops ask how you'd deploy RAG + inference on Kubernetes — GPU scheduling, secrets, and health checks.</p>
+<p><strong>Q: How do you containerize a RAG microservice stack?</strong></p>
+<blockquote>
+<p>Separate images: (1) API gateway / FastAPI, (2) embedding worker (CPU), (3) optional vLLM inference (GPU). Shared secrets via K8s Secrets or External Secrets Operator — never bake API keys into images. Readiness probe checks vector DB + model loaded.</p>
+</blockquote>
+<p><strong>Q: How do you request GPUs in Kubernetes for vLLM?</strong></p>
+<blockquote>
+<p>Install NVIDIA device plugin; set <code>resources.limits.nvidia.com/gpu: 1</code> on the pod; use <code>nodeSelector</code> or taints/tolerations for GPU node pools. Embedding workers stay on CPU pools to save GPU budget.</p>
+</blockquote>
+<p><strong>Q: Liveness vs readiness for an LLM serving pod?</strong></p>
+<blockquote>
+<p><strong>Liveness:</strong> process responds (restart if hung). <strong>Readiness:</strong> model weights loaded, GPU memory allocated, dependency health (vector DB ping). Don't route traffic until readiness passes — cold-start can take minutes.</p>
+</blockquote>
+<p><strong>Q: How do you scale RAG under load?</strong></p>
+<blockquote>
+<p>Horizontally scale stateless API replicas; embedding workers via queue (Redis/SQS); cache query embeddings; vector DB read replicas or sharding. GPU inference scales on queue depth + autoscaling policies, not raw HTTP RPS alone.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>13.5 GPU &amp; secrets for AI workloads (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> GenAI microservices differ from typical APIs — GPU memory and API keys need special handling.</p>
+<p><strong>Kubernetes GPU node pools:</strong> Label nodes <code>nvidia.com/gpu=true</code>; request <code>resources.limits.nvidia.com/gpu: 1</code> for vLLM pods. Use separate pools for inference vs embedding workers.</p>
+<p><strong>Secrets:</strong> Never bake <code>OPENAI_API_KEY</code> into images — use K8s Secrets, AWS Secrets Manager, or External Secrets Operator. Rotate keys without redeploying app code.</p>
+<p><strong>Health checks:</strong> Liveness = process up; readiness = model loaded + vector DB reachable. Embedding workers should expose queue depth metrics.</p>
+<p><strong>Next:</strong> <a href="14_infrastructure_as_code.html">Chapter 14 — Infrastructure-as-Code &amp; Cloud Platforms →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="12_ui_ux_patterns.html">← Ch 12</a>
+      <a class="nav-btn nav-next" href="14_infrastructure_as_code.html">Ch 14 →</a>
+      <span class="nav-current">Chapter 13</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

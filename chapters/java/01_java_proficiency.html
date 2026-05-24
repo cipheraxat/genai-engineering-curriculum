@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>application.yml — Resilience4j config</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <span class="nav-btn nav-disabled">← Prev</span>
+      <a class="nav-btn nav-next" href="02_javascript_frontend.html">Ch 2 →</a>
+      <span class="nav-current">Chapter 1</span>
+    </div>
+  </nav>
+<p>ls# Chapter 1: Java Proficiency for GenAI</p>
+<blockquote>
+<p><strong>Why Java?</strong> Enterprise-grade performance, type safety, Spring Boot ecosystem, and LangChain4j bring GenAI capabilities to Java with native concurrency (Virtual Threads), structured outputs (records), and production-ready deployments.</p>
+</blockquote>
+<hr />
+<h2>1.1 Async / Parallel LLM Calls</h2>
+<p>LLM API calls are <strong>I/O-bound</strong>. Java provides multiple concurrency models to fire calls in parallel.</p>
+<h3>CompletableFuture (Java 8+)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// CompletableFuture: Non-blocking async pattern for parallel LLM calls</span>
+<span class="c1">// This pattern allows multiple LLM requests to execute concurrently without blocking,</span>
+<span class="c1">// improving throughput when dealing with I/O-bound operations like API calls.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.CompletableFuture</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiChatModel</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ParallelLLM</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Initialize OpenAI model once (reuse for all calls)</span>
+<span class="w">    </span><span class="c1">// Using the builder pattern for flexible configuration</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Load API key from environment variable (never hardcode secrets)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">)</span><span class="w">                       </span><span class="c1">// Use GPT-4 Omni model for best quality</span>
+<span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">                                  </span><span class="c1">// Create immutable model instance</span>
+
+<span class="w">    </span><span class="c1">// Generate responses for multiple prompts in parallel</span>
+<span class="w">    </span><span class="c1">// @param prompts - List of prompt strings to send to the model</span>
+<span class="w">    </span><span class="c1">// @return List of generated responses in the same order as input prompts</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">generateParallel</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">prompts</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Convert each prompt string into an async CompletableFuture that calls the model</span>
+<span class="w">        </span><span class="c1">// supplyAsync() = execute concurrently without blocking the main thread</span>
+<span class="w">        </span><span class="c1">// Uses the default ForkJoinPool for task execution</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">futures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prompts</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">prompt</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">                </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">)))</span><span class="w">  </span><span class="c1">// Each prompt runs in its own thread-pool task</span>
+<span class="w">            </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Wait for ALL futures to complete and collect results into a List</span>
+<span class="w">        </span><span class="c1">// join() = blocking call on each future (but all are executing in parallel)</span>
+<span class="w">        </span><span class="c1">// This ensures all async operations finish before we return</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">futures</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">CompletableFuture</span><span class="p">::</span><span class="n">join</span><span class="p">)</span><span class="w">  </span><span class="c1">// Join blocks until that future completes</span>
+<span class="w">            </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span><span class="w">                       </span><span class="c1">// Collect completed results into a new List</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3>Virtual Threads (Java 21+) — Lightweight threads like Python coroutines</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Virtual Threads: Ultra-lightweight concurrency (1M threads possible)</span>
+<span class="c1">// Virtual threads are much cheaper than traditional threads, allowing massive parallelism</span>
+<span class="c1">// without creating expensive OS-level threads. Each virtual thread can be suspended/resumed efficiently.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.Executors</span><span class="p">;</span>
+
+<span class="c1">// try-with-resources: auto-close executor when block exits (ensures resource cleanup)</span>
+<span class="c1">// Creates a virtual thread executor that launches one thread per task (scalable to millions)</span>
+<span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Executors</span><span class="p">.</span><span class="na">newVirtualThreadPerTaskExecutor</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Submit each prompt to executor; returns a Future for each</span>
+<span class="w">    </span><span class="c1">// executor.submit() is non-blocking - returns immediately while task runs in background</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="n">futures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prompts</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">prompt</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="na">submit</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">)))</span><span class="w">  </span><span class="c1">// Non-blocking submit of async task</span>
+<span class="w">        </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Wait for all futures to complete and extract their results</span>
+<span class="w">    </span><span class="c1">// This transforms Future&lt;String&gt; objects into their actual String values</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">futures</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="na">get</span><span class="p">();</span><span class="w">  </span><span class="c1">// Blocking: waits for this specific future to complete and returns its value</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">                </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">RuntimeException</span><span class="p">(</span><span class="n">e</span><span class="p">);</span><span class="w">  </span><span class="c1">// Wrap checked exception as unchecked</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">})</span>
+<span class="w">        </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span><span class="w">  </span><span class="c1">// Collect all responses into a List</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Key concurrency patterns:</strong>
+| Pattern | Use Case |
+|---|---|
+| <code>CompletableFuture.supplyAsync()</code> | Non-blocking single async call |
+| <code>CompletableFuture.allOf()</code> | Wait for multiple futures |
+| <code>Executors.newVirtualThreadPerTaskExecutor()</code> | Lightweight threads (Java 21+) |
+| <code>Flux</code> (Reactor) | Reactive streams for SSE/WebSockets |</p>
+<hr />
+<h2>1.2 Streaming (Token-by-Token Output)</h2>
+<p>Java equivalent of Python generators with <code>yield</code> — use callbacks or reactive streams.</p>
+<h3>StreamingResponseHandler (LangChain4j)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Streaming: Token-by-token response handler (like Python yield)</span>
+<span class="c1">// This pattern allows real-time processing of tokens as they arrive from the LLM,</span>
+<span class="c1">// enabling reactive UIs and efficient memory usage for long outputs.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiStreamingChatModel</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.StreamingResponseHandler</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.message.AiMessage</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.output.Response</span><span class="p">;</span>
+
+<span class="c1">// Initialize streaming model (different from non-streaming ChatModel)</span>
+<span class="c1">// Streaming models handle partial responses more efficiently</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">streamingModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiStreamingChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Load API credentials from environment</span>
+<span class="w">    </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">)</span><span class="w">                       </span><span class="c1">// GPT-4 Omni for high-quality streaming</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Pass a callback handler that processes tokens as they arrive</span>
+<span class="c1">// The handler implements three callback methods: onNext, onComplete, onError</span>
+<span class="n">streamingModel</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="s">&quot;Write a haiku about AI&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StreamingResponseHandler</span><span class="o">&lt;</span><span class="n">AiMessage</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onNext</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Called immediately when each token arrives from the API stream</span>
+<span class="w">        </span><span class="c1">// Tokens are partial strings building up the full response</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">token</span><span class="p">);</span><span class="w">  </span><span class="c1">// Print token without newline for natural streaming effect</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onComplete</span><span class="p">(</span><span class="n">Response</span><span class="o">&lt;</span><span class="n">AiMessage</span><span class="o">&gt;</span><span class="w"> </span><span class="n">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Called once when all tokens have arrived and stream is closed</span>
+<span class="w">        </span><span class="c1">// response object contains metadata like token usage statistics</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;\n[Done — &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="na">tokenUsage</span><span class="p">().</span><span class="na">totalTokenCount</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; tokens]&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onError</span><span class="p">(</span><span class="n">Throwable</span><span class="w"> </span><span class="n">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Called if the API connection or stream encounters an error</span>
+<span class="w">        </span><span class="c1">// Allows for graceful error handling and user feedback</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">err</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Error: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">error</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h3>Spring Boot SSE Streaming Endpoint</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Server-Sent Events: Stream tokens directly to the browser</span>
+<span class="c1">// SSE provides a simple one-way connection for pushing updates to clients,</span>
+<span class="c1">// ideal for streaming LLM responses to web UIs without WebSocket complexity.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.bind.annotation.*</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.http.MediaType</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">reactor.core.publisher.Flux</span><span class="p">;</span><span class="w">  </span><span class="c1">// Reactive stream publisher</span>
+
+<span class="nd">@RestController</span><span class="w">  </span><span class="c1">// Marks this class as a REST endpoint handler (auto-serializes responses)</span>
+<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">&quot;/api/v1&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Base path for all endpoints in this controller</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ChatController</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// POST /api/v1/stream with SSE response format</span>
+<span class="w">    </span><span class="c1">// produces = MediaType.TEXT_EVENT_STREAM_VALUE sets the content type for streaming</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;/stream&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">produces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MediaType</span><span class="p">.</span><span class="na">TEXT_EVENT_STREAM_VALUE</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Flux</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">streamChat</span><span class="p">(</span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">ChatRequest</span><span class="w"> </span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Flux&lt;T&gt; = async stream of T items over time (like Observable/Publisher in reactive libraries)</span>
+<span class="w">        </span><span class="c1">// Flux lazily evaluates - doesn&#39;t execute until a subscriber connects</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Flux</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">sink</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// sink = entry point to emit items to the stream</span>
+<span class="w">            </span><span class="c1">// Call LLM streaming model with callback that feeds tokens to the Flux</span>
+<span class="w">            </span><span class="n">streamingModel</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">getMessage</span><span class="p">(),</span>
+<span class="w">                </span><span class="k">new</span><span class="w"> </span><span class="n">StreamingResponseHandler</span><span class="o">&lt;</span><span class="n">AiMessage</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="c1">// As each token arrives, push it to the HTTP stream</span>
+<span class="w">                    </span><span class="nd">@Override</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onNext</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">                        </span><span class="n">sink</span><span class="p">.</span><span class="na">next</span><span class="p">(</span><span class="n">token</span><span class="p">);</span><span class="w">  </span><span class="c1">// Emit token to client via SSE (client receives in real-time)</span>
+<span class="w">                    </span><span class="p">}</span>
+<span class="w">                    </span><span class="c1">// When all tokens received, close the stream</span>
+<span class="w">                    </span><span class="nd">@Override</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onComplete</span><span class="p">(</span><span class="n">Response</span><span class="o">&lt;</span><span class="n">AiMessage</span><span class="o">&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">                        </span><span class="n">sink</span><span class="p">.</span><span class="na">complete</span><span class="p">();</span><span class="w">  </span><span class="c1">// Signal stream end to browser</span>
+<span class="w">                    </span><span class="p">}</span>
+<span class="w">                    </span><span class="c1">// If error occurs, propagate it to client</span>
+<span class="w">                    </span><span class="nd">@Override</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onError</span><span class="p">(</span><span class="n">Throwable</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span>
+<span class="w">                        </span><span class="n">sink</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="n">e</span><span class="p">);</span><span class="w">  </span><span class="c1">// Signal error to client (browser handles appropriately)</span>
+<span class="w">                    </span><span class="p">}</span>
+<span class="w">                </span><span class="p">});</span>
+<span class="w">        </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>1.3 Structured Output (Records = Pydantic)</h2>
+<p>Java records are immutable data carriers — the equivalent of Python's Pydantic <code>BaseModel</code> for typed LLM responses.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Records: Immutable value objects for structured LLM output (Java 16+)</span>
+<span class="c1">// Like Python Pydantic BaseModel but compile-time validated and type-safe</span>
+<span class="c1">// Records automatically generate equals(), hashCode(), toString(), and field accessors</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">MovieReview</span><span class="p">(</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w">              </span><span class="c1">// Required field - movie title</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">sentiment</span><span class="p">,</span><span class="w">          </span><span class="c1">// Expected values: &quot;positive&quot;, &quot;negative&quot;, &quot;neutral&quot;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">score</span><span class="p">,</span><span class="w">              </span><span class="c1">// Score from 0-10 (normalized relevance metric)</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">keyThemes</span><span class="w">     </span><span class="c1">// Extract key themes/topics from review</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Define interface that LLM will call to extract structured data</span>
+<span class="c1">// LangChain4j will implement this interface to handle LLM calls with structured output</span>
+<span class="kd">interface</span> <span class="nc">ReviewExtractor</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// @UserMessage: Tell the model what to extract</span>
+<span class="w">    </span><span class="c1">// {{review}} = template placeholder replaced at runtime with actual parameter value</span>
+<span class="w">    </span><span class="nd">@UserMessage</span><span class="p">(</span><span class="s">&quot;Analyze this review and extract structured data: {{review}}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">MovieReview</span><span class="w"> </span><span class="nf">extractReview</span><span class="p">(</span><span class="nd">@V</span><span class="p">(</span><span class="s">&quot;review&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">review</span><span class="p">);</span><span class="w">  </span><span class="c1">// @V() binds parameter to template variable</span>
+<span class="p">}</span>
+
+<span class="c1">// Build the extractor using AiServices (LangChain4j builder pattern)</span>
+<span class="c1">// AiServices creates a proxy implementation that handles serialization/deserialization</span>
+<span class="n">ReviewExtractor</span><span class="w"> </span><span class="n">extractor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">ReviewExtractor</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chatLanguageModel</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="w">  </span><span class="c1">// Use the initialized OpenAI model for LLM calls</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">  </span><span class="c1">// AiServices generates the implementation automatically</span>
+
+<span class="c1">// Call the LLM through the interface; LangChain4j handles serialization</span>
+<span class="c1">// The LLM returns JSON which is automatically deserialized to MovieReview record</span>
+<span class="n">MovieReview</span><span class="w"> </span><span class="n">review</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">extractor</span><span class="p">.</span><span class="na">extractReview</span><span class="p">(</span><span class="s">&quot;Inception was mind-bending...&quot;</span><span class="p">);</span>
+<span class="c1">// LLM returns JSON string like: {&quot;title&quot;:&quot;Inception&quot;, &quot;sentiment&quot;:&quot;positive&quot;, &quot;score&quot;:9.0, &quot;keyThemes&quot;:[&quot;dreams&quot;,&quot;reality&quot;]}</span>
+<span class="c1">// AiServices deserializes directly to MovieReview record with type safety</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">review</span><span class="p">.</span><span class="na">sentiment</span><span class="p">());</span><span class="w">   </span><span class="c1">// &quot;positive&quot; (type-safe - compiler verified)</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">review</span><span class="p">.</span><span class="na">score</span><span class="p">());</span><span class="w">       </span><span class="c1">// 9.0 (validated as double - no string parsing needed)</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">review</span><span class="p">.</span><span class="na">keyThemes</span><span class="p">());</span><span class="w">   </span><span class="c1">// [&quot;dreams&quot;, &quot;reality&quot;, &quot;time&quot;] (List&lt;String&gt;)</span>
+</code></pre></div>
+
+<p><strong>Why Records matter in GenAI:</strong>
+- LLM outputs are unpredictable strings → Records + LangChain4j validates &amp; enforces structure
+- OpenAI's function calling returns JSON → Jackson deserializes to records safely
+- LangChain4j uses records everywhere for tool definitions and output schemas</p>
+<h3>Jackson Validation (equivalent to Pydantic Field validators)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Jackson Validation: Data validation similar to Pydantic validators</span>
+<span class="c1">// These annotations automatically validate input at deserialization time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.annotation.JsonProperty</span><span class="p">;</span><span class="w">  </span><span class="c1">// JSON serialization hint for field names</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jakarta.validation.constraints.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Bean validation annotations (standard Java)</span>
+
+<span class="c1">// Record with validation constraints on each field</span>
+<span class="c1">// Constraints are checked when deserialized from JSON or parameters</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">LLMConfig</span><span class="p">(</span>
+<span class="w">    </span><span class="nd">@NotBlank</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w">  </span><span class="c1">// Cannot be null or empty string (required field)</span>
+<span class="w">    </span><span class="nd">@DecimalMin</span><span class="p">(</span><span class="s">&quot;0.0&quot;</span><span class="p">)</span><span class="w"> </span><span class="nd">@DecimalMax</span><span class="p">(</span><span class="s">&quot;2.0&quot;</span><span class="p">)</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">temperature</span><span class="p">,</span><span class="w">  </span><span class="c1">// Range validation: 0.0 to 2.0</span>
+<span class="w">    </span><span class="nd">@Min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="nd">@Max</span><span class="p">(</span><span class="mi">128000</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">maxTokens</span><span class="p">,</span><span class="w">  </span><span class="c1">// Integer range validation: 1 to 128000 tokens</span>
+<span class="w">    </span><span class="nd">@Nullable</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">systemPrompt</span><span class="w">  </span><span class="c1">// Explicitly allow null values for this optional field</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Compact constructor: runs after field assignment, like __post_init__ in Pydantic</span>
+<span class="w">    </span><span class="c1">// Used to initialize defaults or perform additional validation</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">LLMConfig</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Set default values if fields are not provided or are null</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">model</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;gpt-4o&quot;</span><span class="p">;</span><span class="w">  </span><span class="c1">// Default model if not specified</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.7</span><span class="p">;</span><span class="w">  </span><span class="c1">// Default temperature (note: 0 is valid, should check != 0)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">maxTokens</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">maxTokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w">  </span><span class="c1">// Default max tokens (note: 0 is valid, should check != 0)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>1.4 Retry / Resilience (Annotations = Decorators)</h2>
+<p>Java doesn't have decorators — use <strong>annotations</strong> + Spring AOP or Resilience4j:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Resilience4j: Retry + Circuit Breaker patterns (Python decorator equivalent)</span>
+<span class="c1">// These patterns provide fault tolerance: automatically retry failed calls,</span>
+<span class="c1">// and fail fast if service is experiencing issues (circuit breaker pattern).</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io.github.resilience4j.retry.annotation.Retry</span><span class="p">;</span><span class="w">  </span><span class="c1">// Retry on failure</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker</span><span class="p">;</span><span class="w">  </span><span class="c1">// Fail-fast</span>
+
+<span class="nd">@Service</span><span class="w">  </span><span class="c1">// Spring service component (manages lifecycle and dependencies)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LLMService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// @Retry: Automatically retry up to 3 times on failure</span>
+<span class="w">    </span><span class="c1">// fallbackMethod: Call this method if all retries fail (graceful degradation)</span>
+<span class="w">    </span><span class="nd">@Retry</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;llmRetry&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">fallbackMethod</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;fallbackGenerate&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="c1">// @CircuitBreaker: If too many failures, stop calling and return fast (prevents cascading failures)</span>
+<span class="w">    </span><span class="c1">// name = &quot;llmCircuitBreaker&quot; references configuration in application.yml</span>
+<span class="w">    </span><span class="nd">@CircuitBreaker</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;llmCircuitBreaker&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">prompt</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Call LLM model (may fail, will retry automatically if configured)</span>
+<span class="w">        </span><span class="c1">// If retry exhaustion occurs, fallbackGenerate will be called instead</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Fallback method called when all retries fail (or circuit is open/half-open)</span>
+<span class="w">    </span><span class="c1">// Method signature must match original: same params + Exception parameter</span>
+<span class="w">    </span><span class="c1">// Provides degraded but safe response instead of throwing exception</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">fallbackGenerate</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">prompt</span><span class="p">,</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Return degraded response instead of crashing the application</span>
+<span class="w">        </span><span class="c1">// This maintains service availability at the cost of reduced functionality</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Service temporarily unavailable. Please try again.&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># application.yml — Resilience4j config</span>
+<span class="nt">resilience4j</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">retry</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">instances</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">llmRetry</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">maxAttempts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">        </span><span class="nt">waitDuration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1s</span>
+<span class="w">        </span><span class="nt">exponentialBackoffMultiplier</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">        </span><span class="nt">retryExceptions</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">java.net.SocketTimeoutException</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dev.langchain4j.exception.HttpException</span>
+</code></pre></div>
+
+<hr />
+<h2>1.5 Resource Management (try-with-resources = Context Managers)</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// try-with-resources: Auto-close resources (like Python context manager)</span>
+<span class="c1">// Ensures cleanup happens automatically even if exceptions occur</span>
+<span class="c1">// Timer that measures elapsed time and prints on close</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LLMTimer</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">AutoCloseable</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// Marks this as resource for try-with-resources</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">;</span><span class="w">  </span><span class="c1">// Display label for the timer (identifies which operation)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">start</span><span class="p">;</span><span class="w">    </span><span class="c1">// Starting timestamp in nanoseconds (precise timing)</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">LLMTimer</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="na">nanoTime</span><span class="p">();</span><span class="w">  </span><span class="c1">// Record start time in nanoseconds</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">close</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// Called automatically when block exits (success or exception)</span>
+<span class="w">        </span><span class="kt">long</span><span class="w"> </span><span class="n">elapsed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">nanoTime</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">;</span><span class="w">  </span><span class="c1">// Convert nanoseconds to milliseconds</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;%s: %dms%n&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">elapsed</span><span class="p">);</span><span class="w">  </span><span class="c1">// Print label and elapsed time formatted</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Usage: try-with-resources automatically calls close() at end of block</span>
+<span class="c1">// Try block ensures cleanup regardless of normal completion or exception</span>
+<span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">timer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LLMTimer</span><span class="p">(</span><span class="s">&quot;LLM call&quot;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// Timer starts here (resource acquired)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="s">&quot;Hello&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// LLM call happens (may take time)</span>
+<span class="p">}</span><span class="w">  </span><span class="c1">// Timer.close() called automatically when exiting try block, prints elapsed time</span>
+<span class="c1">// Output: &quot;LLM call: 823ms&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>1.6 Type Safety &amp; Data Classes</h2>
+<p>Java has native static typing — no need for type hints like Python.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Type-safe record for storing LLM evaluation results</span>
+<span class="c1">// Compile-time type checking prevents errors at runtime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="c1">// Immutable record with compile-time typed fields (no type hints needed like Python)</span>
+<span class="c1">// Each field type is verified at compile time - no runtime type surprises</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">EvalResult</span><span class="p">(</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">latencyMs</span><span class="p">,</span><span class="w">      </span><span class="c1">// Response time in milliseconds (timing metric)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">tokenCount</span><span class="p">,</span><span class="w">        </span><span class="c1">// Total tokens consumed (usage metric)</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">costUsd</span><span class="p">,</span><span class="w">        </span><span class="c1">// Estimated cost in USD (billing metric)</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">qualityScore</span><span class="w">    </span><span class="c1">// Evaluation score (0.0-1.0 normalized)</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Type-safe functional processing of evaluation results</span>
+<span class="c1">// Return type is explicitly Map&lt;String, Double&gt; (checked at compile time)</span>
+<span class="c1">// All operations are verified to produce correct types</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Double</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">processResults</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">EvalResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">        </span><span class="c1">// Calculate average latency across all results</span>
+<span class="w">        </span><span class="s">&quot;avg_latency&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">mapToDouble</span><span class="p">(</span><span class="n">EvalResult</span><span class="p">::</span><span class="n">latencyMs</span><span class="p">)</span><span class="w">  </span><span class="c1">// Extract latency field from each result (method reference)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">average</span><span class="p">()</span><span class="w">  </span><span class="c1">// Compute average (returns OptionalDouble)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">orElse</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w">  </span><span class="c1">// Default to 0 if no results (safe navigation)</span>
+<span class="w">        </span><span class="c1">// Calculate total cost across all results</span>
+<span class="w">        </span><span class="s">&quot;total_cost&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">mapToDouble</span><span class="p">(</span><span class="n">EvalResult</span><span class="p">::</span><span class="n">costUsd</span><span class="p">)</span><span class="w">  </span><span class="c1">// Extract cost field from each result</span>
+<span class="w">            </span><span class="p">.</span><span class="na">sum</span><span class="p">()</span><span class="w">  </span><span class="c1">// Sum all costs (more efficient than reduce for primitives)</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>1.7 RAG in Java (LangChain4j)</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// RAG Pattern in LangChain4j: Retrieve documents, then augment LLM context</span>
+<span class="c1">// This enables the LLM to reference specific documents for accurate, grounded responses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.document.Document</span><span class="p">;</span><span class="w">  </span><span class="c1">// Document wrapper with metadata</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.segment.TextSegment</span><span class="p">;</span><span class="w">  </span><span class="c1">// Chunk of document text (for storage)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore</span><span class="p">;</span><span class="w">  </span><span class="c1">// Vector store (in-memory)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.embedding.AllMiniLmL6V2EmbeddingModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// Embedding model</span>
+
+<span class="c1">// Create in-memory vector store (use external DB like Pinecone in production for scale)</span>
+<span class="c1">// InMemoryEmbeddingStore stores vectors in RAM - fast but lost on restart</span>
+<span class="n">EmbeddingStore</span><span class="o">&lt;</span><span class="n">TextSegment</span><span class="o">&gt;</span><span class="w"> </span><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryEmbeddingStore</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="c1">// Initialize embedding model (encodes text to vectors for semantic search)</span>
+<span class="c1">// Creates embeddings that capture semantic meaning (words with similar meanings cluster together)</span>
+<span class="n">EmbeddingModel</span><span class="w"> </span><span class="n">embeddingModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AllMiniLmL6V2EmbeddingModel</span><span class="p">();</span>
+
+<span class="c1">// Step 1: Ingest documents into vector store</span>
+<span class="c1">// Create document from raw text (can also load from files)</span>
+<span class="n">Document</span><span class="w"> </span><span class="n">doc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Document</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="s">&quot;AI is transforming healthcare...&quot;</span><span class="p">);</span>
+<span class="c1">// Build ingestion pipeline: converts text → embeddings → stores vectors</span>
+<span class="c1">// This process makes documents searchable by meaning, not just keywords</span>
+<span class="n">EmbeddingStoreIngestor</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingModel</span><span class="p">(</span><span class="n">embeddingModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// Converts text to vectors (embedding step)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingStore</span><span class="p">(</span><span class="n">store</span><span class="p">)</span><span class="w">  </span><span class="c1">// Store the resulting vectors in our vector store</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">ingest</span><span class="p">(</span><span class="n">doc</span><span class="p">);</span><span class="w">  </span><span class="c1">// Execute ingestion (blocks until complete)</span>
+
+<span class="c1">// Step 2: Define RAG-powered assistant interface</span>
+<span class="c1">// LangChain4j uses reflection to implement this interface</span>
+<span class="kd">interface</span> <span class="nc">RAGAssistant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">question</span><span class="p">);</span><span class="w">  </span><span class="c1">// Interface for LangChain4j to implement with RAG</span>
+<span class="p">}</span>
+
+<span class="c1">// Step 3: Build retriever (finds relevant documents for a question)</span>
+<span class="c1">// Retriever performs semantic similarity search to find relevant context</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">retriever</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EmbeddingStoreContentRetriever</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingStore</span><span class="p">(</span><span class="n">store</span><span class="p">)</span><span class="w">  </span><span class="c1">// Use our vector store</span>
+<span class="w">    </span><span class="p">.</span><span class="na">embeddingModel</span><span class="p">(</span><span class="n">embeddingModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// Same model as ingestion (must match!)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">maxResults</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w">  </span><span class="c1">// Retrieve top 5 most relevant chunks (balance depth vs cost)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">minScore</span><span class="p">(</span><span class="mf">0.7</span><span class="p">)</span><span class="w">  </span><span class="c1">// Filter by relevance threshold (0-1 scale, higher = more similar)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Step 4: Build RAG assistant (combines retriever + LLM)</span>
+<span class="c1">// The assistant coordinates: retrieve relevant docs → augment prompt → call LLM</span>
+<span class="n">RAGAssistant</span><span class="w"> </span><span class="n">assistant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">RAGAssistant</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chatLanguageModel</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="w">  </span><span class="c1">// Main LLM for generation (answers questions)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">contentRetriever</span><span class="p">(</span><span class="n">retriever</span><span class="p">)</span><span class="w">  </span><span class="c1">// Retrieve relevant docs first (context)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">  </span><span class="c1">// LangChain4j auto-implements RAGAssistant</span>
+
+<span class="c1">// Step 5: Use the assistant (retrieves context, then generates answer)</span>
+<span class="c1">// Flow: retrieve(question) → query LLM with &quot;Answer based on: [documents]&quot; → return answer</span>
+<span class="n">String</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assistant</span><span class="p">.</span><span class="na">answer</span><span class="p">(</span><span class="s">&quot;How is AI used in healthcare?&quot;</span><span class="p">);</span>
+</code></pre></div>
+
+<hr />
+<h2>1.8 Python ↔ Java Quick Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Python</th>
+<th>Java</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Async parallel</strong></td>
+<td><code>asyncio.gather(*tasks)</code></td>
+<td><code>CompletableFuture</code> / Virtual Threads</td>
+</tr>
+<tr>
+<td><strong>Streaming</strong></td>
+<td><code>yield</code> / <code>async for</code></td>
+<td><code>StreamingResponseHandler</code> / <code>Flux</code></td>
+</tr>
+<tr>
+<td><strong>Structured output</strong></td>
+<td><code>Pydantic BaseModel</code></td>
+<td><code>record</code> + <code>AiServices</code> interface</td>
+</tr>
+<tr>
+<td><strong>Validation</strong></td>
+<td><code>Field(ge=0, le=10)</code></td>
+<td><code>@Min(0) @Max(10)</code> (Jakarta)</td>
+</tr>
+<tr>
+<td><strong>Retry decorator</strong></td>
+<td><code>@retry_on_failure()</code></td>
+<td><code>@Retry</code> (Resilience4j)</td>
+</tr>
+<tr>
+<td><strong>Context manager</strong></td>
+<td><code>with</code> / <code>@contextmanager</code></td>
+<td><code>try-with-resources</code> / <code>AutoCloseable</code></td>
+</tr>
+<tr>
+<td><strong>Type hints</strong></td>
+<td><code>def f(x: str) -&gt; int:</code></td>
+<td>Native static typing</td>
+</tr>
+<tr>
+<td><strong>Data class</strong></td>
+<td><code>@dataclass</code></td>
+<td><code>record</code> (Java 16+)</td>
+</tr>
+<tr>
+<td><strong>LLM framework</strong></td>
+<td>LangChain</td>
+<td>LangChain4j</td>
+</tr>
+<tr>
+<td><strong>Web framework</strong></td>
+<td>FastAPI</td>
+<td>Spring Boot (WebFlux)</td>
+</tr>
+<tr>
+<td><strong>Package manager</strong></td>
+<td>pip / poetry</td>
+<td>Maven / Gradle</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>Next:</strong> <a href="02_javascript_frontend.html">Chapter 2 — JavaScript, AJAX, jQuery &amp; Angular/React →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <span class="nav-btn nav-disabled">← Prev</span>
+      <a class="nav-btn nav-next" href="02_javascript_frontend.html">Ch 2 →</a>
+      <span class="nav-current">Chapter 1</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

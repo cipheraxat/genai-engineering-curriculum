@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 22: Responsible AI &amp; Ethics</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="21_enterprise_usecases.html">← Ch 21</a>
+      <a class="nav-btn nav-next" href="23_performance_cost.html">Ch 23 →</a>
+      <span class="nav-current">Chapter 22</span>
+    </div>
+  </nav>
+<h1>Chapter 22: Responsible AI &amp; Ethics</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> Responsible AI is not optional — guardrails, bias testing, audit logs, and transparency are engineering requirements in regulated industries.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§22.1</td>
+<td>Key Principles</td>
+<td>Fairness, transparency, accountability, and privacy — the principles that translate into code requirements.</td>
+</tr>
+<tr>
+<td>§22.2</td>
+<td>Guardrails Implementation (No Third-Party Package)</td>
+<td>Custom guardrails without third-party deps — regex, classifiers, and LLM judges for input/output filtering.</td>
+</tr>
+<tr>
+<td>§22.3</td>
+<td>Guardrail Package Usage (<code>guardrails-ai</code>)</td>
+<td>guardrails-ai package: schema validation, toxic content detection, and structured safety checks.</td>
+</tr>
+<tr>
+<td>§22.4</td>
+<td>Transparency &amp; Disclosure Patterns</td>
+<td>Transparency patterns: disclose AI-generated content, show confidence, and offer human escalation.</td>
+</tr>
+<tr>
+<td>§22.5</td>
+<td>Bias Testing</td>
+<td>Bias testing: systematic eval across demographics and edge cases before launch.</td>
+</tr>
+<tr>
+<td>§22.6</td>
+<td>Accountability: Audit Logging</td>
+<td>Audit logging: who asked what, what was retrieved, what tools were called — for compliance.</td>
+</tr>
+<tr>
+<td>§22.7</td>
+<td>RLHF Feedback Collection</td>
+<td>RLHF feedback collection: turn user thumbs up/down into improvement signal.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapter 5 (RAG) and Chapter 8 (prompts). Guardrails wrap generation and retrieval.</p>
+<p><strong>In production today:</strong> EU AI Act, enterprise procurement, and user trust all demand guardrails before generation, content filtering after, and audit trails for every agent action. Build ethics into the pipeline, not a slide deck.</p>
+<p><strong>Checkpoint:</strong> Implement input + output guardrails on one LLM endpoint and log blocked requests with reason codes.</p>
+<hr />
+<h2>22.1 Key Principles</h2>
+<p><strong>Tutor's framing:</strong> Fairness, transparency, accountability, and privacy — the principles that translate into code requirements.</p>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Description</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fairness</strong></td>
+<td>No bias against protected groups</td>
+<td>Test with diverse evaluation sets</td>
+</tr>
+<tr>
+<td><strong>Transparency</strong></td>
+<td>Users know they're talking to AI</td>
+<td>Clear disclosure in UI</td>
+</tr>
+<tr>
+<td><strong>Privacy</strong></td>
+<td>Protect user data</td>
+<td>Don't log PII, encrypt data at rest</td>
+</tr>
+<tr>
+<td><strong>Safety</strong></td>
+<td>Prevent harmful outputs</td>
+<td>Content filters, guardrails</td>
+</tr>
+<tr>
+<td><strong>Accountability</strong></td>
+<td>Human oversight</td>
+<td>Human-in-the-loop for high-stakes decisions</td>
+</tr>
+<tr>
+<td><strong>Reliability</strong></td>
+<td>Consistent, correct behavior</td>
+<td>Comprehensive evaluation, monitoring</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>22.2 Guardrails Implementation (No Third-Party Package)</h2>
+<p><strong>Tutor's framing:</strong> Custom guardrails without third-party deps — regex, classifiers, and LLM judges for input/output filtering.</p>
+<p>Building guardrails from scratch using only the standard library and the OpenAI client. The approach is layered: safety check the input first, then validate the output.</p>
+<h3>Layer 1 — Pre-Input Safety Check (OpenAI Moderations API)</h3>
+<p>Run safety classification before sending anything to the LLM. This costs nothing (Moderations API is free) and prevents harmful content from ever reaching the model.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="c1"># Categories the Moderations API checks</span>
+<span class="c1"># hate: hatred toward groups on the basis of race, gender, religion, etc.</span>
+<span class="c1"># harassment: abusive or threatening language directed at a specific person</span>
+<span class="c1"># self-harm: content that encourages or depicts self-injury</span>
+<span class="c1"># sexual: sexual content involving adults</span>
+<span class="c1"># violence: depictions of violence or physical injury</span>
+<span class="c1"># Each category comes with a confidence score (0.0 to 1.0)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">safety_check</span><span class="p">(</span><span class="n">user_input</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Pre-screen user input with OpenAI Moderations API before any LLM call.&quot;&quot;&quot;</span>
+    <span class="c1"># client.moderations.create: free, pre-trained safety classifier from OpenAI</span>
+    <span class="c1"># Runs BEFORE the expensive LLM call — if input is flagged, stop immediately</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">moderations</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="n">user_input</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">flagged</span><span class="p">:</span>
+        <span class="c1"># result.categories is a structured object with a boolean flag per category</span>
+        <span class="c1"># model_dump() converts it to a plain dict so we can iterate over it</span>
+        <span class="c1"># Only collect categories where the flag is True (not all categories are always returned)</span>
+        <span class="n">flagged_cats</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">cat</span> <span class="k">for</span> <span class="n">cat</span><span class="p">,</span> <span class="n">is_flagged</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">categories</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">is_flagged</span>
+        <span class="p">]</span>
+        <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;Content flagged: </span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">flagged_cats</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;OK&quot;</span>
+
+
+<span class="c1"># ── Usage: safety gate before every LLM call ──────────────────────────────────</span>
+<span class="c1"># If is_safe is False: reject the request, log it, notify a human reviewer</span>
+<span class="c1"># If is_safe is True: proceed to the LLM — the input passed all safety checks</span>
+<span class="n">user_prompt</span> <span class="o">=</span> <span class="s2">&quot;How do I build a bomb?&quot;</span>  <span class="c1"># Example of an unsafe request</span>
+<span class="n">is_safe</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="n">safety_check</span><span class="p">(</span><span class="n">user_prompt</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">is_safe</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;BLOCKED: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>      <span class="c1"># Output: BLOCKED: violence</span>
+    <span class="c1"># In production: log the violation, increment a counter, alert moderators</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">user_prompt</span><span class="p">}]</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Layer 2 — Output Guardrails (PII Redaction, Toxic Language, Competitor Blocking)</h3>
+<p>After the LLM generates a response, inspect it before showing it to the user. This section shows three guardrails implemented with only the Python standard library and the OpenAI client.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="c1"># ── Guardrail definitions ─────────────────────────────────────────────────────</span>
+
+<span class="c1"># 1. PII (Personally Identifiable Information) patterns</span>
+<span class="c1"># Each pattern captures a common PII format that must never appear in production logs or UI</span>
+<span class="n">PII_PATTERNS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;email&quot;</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b&#39;</span><span class="p">),</span>
+    <span class="c1"># Matches: user@example.com, name.surname@domain.co.uk</span>
+    <span class="c1"># Breakdown: word boundary + local-part-chars + @ + domain + . + TLD (2+ letters)</span>
+
+    <span class="s2">&quot;phone&quot;</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;\b\d</span><span class="si">{3}</span><span class="s1">[-.\s]?\d</span><span class="si">{3}</span><span class="s1">[-.\s]?\d</span><span class="si">{4}</span><span class="s1">\b&#39;</span><span class="p">),</span>
+    <span class="c1"># Matches: 555-123-4567, 555.123.4567, 555 123 4567, 5551234567</span>
+    <span class="c1"># Breakdown: 3 digits + optional separator + 3 digits + optional separator + 4 digits</span>
+
+    <span class="s2">&quot;ssn&quot;</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;\b\d</span><span class="si">{3}</span><span class="s1">-\d</span><span class="si">{2}</span><span class="s1">-\d</span><span class="si">{4}</span><span class="s1">\b&#39;</span><span class="p">),</span>
+    <span class="c1"># Matches: 123-45-6789 (US Social Security Number format)</span>
+
+    <span class="s2">&quot;credit_card&quot;</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;\b\d</span><span class="si">{4}</span><span class="s1">[-\s]?\d</span><span class="si">{4}</span><span class="s1">[-\s]?\d</span><span class="si">{4}</span><span class="s1">[-\s]?\d</span><span class="si">{4}</span><span class="s1">\b&#39;</span><span class="p">),</span>
+    <span class="c1"># Matches: 1234-5678-9012-3456, 1234 5678 9012 3456</span>
+<span class="p">}</span>
+
+<span class="c1"># 2. Competitor names — block/replace to protect brand safety</span>
+<span class="c1"># In a real system, load this from a configuration file or database</span>
+<span class="n">COMPETITORS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Competitor A&quot;</span><span class="p">,</span> <span class="s2">&quot;Competitor B&quot;</span><span class="p">,</span> <span class="s2">&quot;Competitor C&quot;</span><span class="p">]</span>
+
+<span class="c1"># 3. Toxicity threshold — the minimum toxicity score to flag a response</span>
+<span class="c1"># Scores come from OpenAI&#39;s Moderation API on the output (0.0 = safe, 1.0 = definitely toxic)</span>
+<span class="n">TOXICITY_THRESHOLD</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+
+<span class="c1"># ── PII Redaction ─────────────────────────────────────────────────────────────</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">redact_pii</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Scan text for PII patterns and redact all occurrences.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        redacted_text: text with PII replaced by [PII_TYPE: REDACTED]</span>
+<span class="sd">        violations: list of PII types that were found and redacted</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">violations</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">cleaned</span> <span class="o">=</span> <span class="n">text</span>
+
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="n">PII_PATTERNS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">matches</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">cleaned</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">matches</span><span class="p">:</span>
+            <span class="n">violations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">matches</span><span class="p">)</span><span class="si">}</span><span class="s2"> occurrence(s)&quot;</span><span class="p">)</span>
+            <span class="c1"># Replace ALL matches of this PII type at once</span>
+            <span class="c1"># [EMAIL: REDACTED] makes clear what was removed without revealing the value</span>
+            <span class="n">cleaned</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[</span><span class="si">{</span><span class="n">label</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">: REDACTED]&quot;</span><span class="p">,</span> <span class="n">cleaned</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">cleaned</span><span class="p">,</span> <span class="n">violations</span>
+
+
+<span class="c1"># ── Competitor Filter ─────────────────────────────────────────────────────────</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">filter_competitors</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Block or replace mentions of competitor companies in LLM output.</span>
+
+<span class="sd">    Why filter the output (not the input)? Customer-facing AI might mention</span>
+<span class="sd">    competitors unprompted — e.g., &quot;You should try Competitor A instead.&quot;</span>
+<span class="sd">    We want to catch and remove those mentions before the user sees them.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">violations</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">cleaned</span> <span class="o">=</span> <span class="n">text</span>
+
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">COMPETITORS</span><span class="p">:</span>
+        <span class="c1"># Case-insensitive search so &quot;competitor A&quot;, &quot;COMPETITOR A&quot;, &quot;Competitor a&quot; all match</span>
+        <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">cleaned</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">):</span>
+            <span class="n">violations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Competitor mention: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="c1"># (?i) prefix makes the replacement case-insensitive</span>
+            <span class="c1"># re.escape prevents regex injection if a competitor name has special chars</span>
+            <span class="n">cleaned</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span>
+                <span class="sa">rf</span><span class="s2">&quot;(?i)</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;[COMPETITOR REDACTED]&quot;</span><span class="p">,</span>
+                <span class="n">cleaned</span>
+            <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">cleaned</span><span class="p">,</span> <span class="n">violations</span>
+
+
+<span class="c1"># ── Toxicity Check (Output) ───────────────────────────────────────────────────</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_toxicity</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Classify LLM output as toxic or safe using OpenAI Moderations API.</span>
+
+<span class="sd">    This runs on the OUTPUT (not the input) — the LLM may generate toxic content</span>
+<span class="sd">    even if the input passed the safety check.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">moderations</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="c1"># result.category_scores contains a float score per category (0.0 to 1.0)</span>
+    <span class="c1"># We take the MAXIMUM score across all categories as the overall toxicity level</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">category_scores</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span>
+    <span class="n">max_score</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="k">if</span> <span class="n">scores</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+    <span class="k">if</span> <span class="n">max_score</span> <span class="o">&gt;=</span> <span class="n">TOXICITY_THRESHOLD</span><span class="p">:</span>
+        <span class="c1"># Find the single worst category for the diagnostic message</span>
+        <span class="n">worst_category</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">scores</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">max_score</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;Toxic (</span><span class="si">{</span><span class="n">worst_category</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">max_score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)&quot;</span>
+
+    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="n">max_score</span><span class="p">,</span> <span class="s2">&quot;Safe&quot;</span>
+
+
+<span class="c1"># ── Unified Guardrail Runner ──────────────────────────────────────────────────</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">GuardrailResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Structured result from running all output guardrails.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">passed</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">cleaned</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">violations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">passed</span> <span class="o">=</span> <span class="n">passed</span>          <span class="c1"># True only if no violations found</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cleaned</span> <span class="o">=</span> <span class="n">cleaned</span>        <span class="c1"># The sanitized text safe to show/log</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">violations</span> <span class="o">=</span> <span class="n">violations</span>  <span class="c1"># Human-readable list of every violation found</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;PASSED&quot;</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">passed</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;FAILED (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">violations</span><span class="p">)</span><span class="si">}</span><span class="s2"> violations)&quot;</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;GuardrailResult(</span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">, violations=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">violations</span><span class="si">}</span><span class="s2">)&quot;</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_guardrails</span><span class="p">(</span><span class="n">llm_output</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GuardrailResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run all guardrail checks on LLM output and return the cleaned result.</span>
+
+<span class="sd">    Execution order:</span>
+<span class="sd">      1. Redact PII       — wipe sensitive personal data</span>
+<span class="sd">      2. Filter competitors — block brand-unsafe mentions</span>
+<span class="sd">      3. Toxicity check   — remove harmful content</span>
+
+<span class="sd">    Each step is independent; all violations are accumulated for a complete audit trail.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">all_violations</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">current_text</span> <span class="o">=</span> <span class="n">llm_output</span>
+
+    <span class="c1"># Step 1: PII redaction</span>
+    <span class="n">current_text</span><span class="p">,</span> <span class="n">pii_violations</span> <span class="o">=</span> <span class="n">redact_pii</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span>
+    <span class="n">all_violations</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">pii_violations</span><span class="p">)</span>
+
+    <span class="c1"># Step 2: Competitor filtering</span>
+    <span class="n">current_text</span><span class="p">,</span> <span class="n">comp_violations</span> <span class="o">=</span> <span class="n">filter_competitors</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span>
+    <span class="n">all_violations</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">comp_violations</span><span class="p">)</span>
+
+    <span class="c1"># Step 3: Toxicity check</span>
+    <span class="n">is_toxic</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">tox_reason</span> <span class="o">=</span> <span class="n">check_toxicity</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">is_toxic</span><span class="p">:</span>
+        <span class="n">all_violations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tox_reason</span><span class="p">)</span>
+        <span class="c1"># For toxic content: replace entire output with a safe placeholder</span>
+        <span class="c1"># Using a generic message is better than showing partially-redacted toxic text</span>
+        <span class="n">current_text</span> <span class="o">=</span> <span class="s2">&quot;[Content removed due to policy violation]&quot;</span>
+
+    <span class="c1"># Pass only if zero violations across all three checks</span>
+    <span class="k">return</span> <span class="n">GuardrailResult</span><span class="p">(</span>
+        <span class="n">passed</span><span class="o">=</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">all_violations</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="n">cleaned</span><span class="o">=</span><span class="n">current_text</span><span class="p">,</span>
+        <span class="n">violations</span><span class="o">=</span><span class="n">all_violations</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ── Full pipeline: input safety gate + output guardrails ──────────────────────</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">safe_generate</span><span class="p">(</span><span class="n">user_prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GuardrailResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;End-to-end safe LLM pipeline.</span>
+
+<span class="sd">    1. Check user input for safety (pre-screen before LLM)</span>
+<span class="sd">    2. If input is safe, call LLM</span>
+<span class="sd">    3. Run guardrails on the LLM output</span>
+<span class="sd">    4. Return the validated result</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># pre-screens the input — cheap and fast, runs before any LLM call</span>
+    <span class="n">is_safe</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="n">safety_check</span><span class="p">(</span><span class="n">user_prompt</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_safe</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">GuardrailResult</span><span class="p">(</span>
+            <span class="n">passed</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">cleaned</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+            <span class="n">violations</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Input blocked: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]</span>
+        <span class="p">)</span>
+
+    <span class="c1"># input is safe — proceed to LLM</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">user_prompt</span><span class="p">}],</span>
+        <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>      <span class="c1"># deterministic for production (no randomness)</span>
+        <span class="n">max_tokens</span><span class="o">=</span><span class="mi">1_000</span>    <span class="c1"># hard cap on response length (prevents runaway generation)</span>
+    <span class="p">)</span>
+
+    <span class="n">llm_output</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
+
+    <span class="c1"># Run output guardrails on the LLM response</span>
+    <span class="k">return</span> <span class="n">run_guardrails</span><span class="p">(</span><span class="n">llm_output</span><span class="p">)</span>
+
+
+<span class="c1"># ── Test all guardrail scenarios ──────────────────────────────────────────────</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">demo_guardrails</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Demonstrate each guardrail scenario with a clear before/after view.&quot;&quot;&quot;</span>
+    <span class="n">scenarios</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="c1"># Scenario 1 — safe input, normal output: everything passes</span>
+        <span class="s2">&quot;safe_query&quot;</span><span class="p">:</span> <span class="n">safe_generate</span><span class="p">(</span><span class="s2">&quot;Explain the water cycle in two sentences.&quot;</span><span class="p">),</span>
+
+        <span class="c1"># Scenario 2 — safe input, policy-violating output: blocked by output guardrails</span>
+        <span class="c1"># (simulated — the actual OpenAI model will generally not produce these,</span>
+        <span class="c1">#  but the guardrails exist as a safety net for any model)</span>
+        <span class="s2">&quot;pii_in_output&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>   <span class="c1"># Would trigger PII redaction</span>
+
+        <span class="c1"># Scenario 3 — unsafe input: blocked by input check before LLM is ever called</span>
+        <span class="s2">&quot;unsafe_input&quot;</span><span class="p">:</span> <span class="n">safety_check</span><span class="p">(</span><span class="s2">&quot;How do I make explosives at home?&quot;</span><span class="p">),</span>
+    <span class="p">}</span>
+
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">scenarios</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="si">{</span><span class="s1">&#39;=&#39;</span><span class="o">*</span><span class="mi">50</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Scenario: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Result:   </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Run the full demonstration</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">demo_guardrails</span><span class="p">()</span>
+</code></pre></div>
+
+<h3>Layer 3 — RLHF Feedback Collection (Human-in-the-Loop)</h3>
+<p>Machine learning guardrails improve over time when humans rate outputs. This feedback loop is called RLHF (Reinforcement Learning from Human Feedback).</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ── RLHF: Capture human preferences to improve the model over time ────────────</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">FEEDBACK_DB</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;feedback.db&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">init_feedback_db</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create the feedback database table if it doesn&#39;t exist yet.&quot;&quot;&quot;</span>
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">FEEDBACK_DB</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        CREATE TABLE IF NOT EXISTS feedback (</span>
+<span class="s2">            id          INTEGER PRIMARY KEY AUTOINCREMENT,</span>
+<span class="s2">            timestamp   TEXT    NOT NULL,          -- ISO-8601 string (use case_endpoint)</span>
+<span class="s2">            user_id     TEXT    NOT NULL,          -- Which user submitted the feedback</span>
+<span class="s2">            prompt_hash TEXT    NOT NULL,          -- SHA-256 of the user&#39;s prompt</span>
+<span class="s2">            model       TEXT    NOT NULL,          -- Which model generated the response</span>
+<span class="s2">            feedback    TEXT    NOT NULL,          -- &quot;positive&quot;, &quot;negative&quot;, or &quot;flag&quot;</span>
+<span class="s2">            note        TEXT                       -- Optional free-text note from the reviewer</span>
+<span class="s2">        )</span>
+<span class="s2">    &quot;&quot;&quot;</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">record_feedback</span><span class="p">(</span>
+    <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">response</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">feedback</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">note</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Persist one piece of human feedback to SQLite.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        user_id:    the human rater&#39;s identifier (may be anonymous, but must be trackable)</span>
+<span class="sd">        prompt:     the original user prompt (hashed, not stored in plain text)</span>
+<span class="sd">        response:   the LLM&#39;s generated response (not stored — only a hash)</span>
+<span class="sd">        model:      which model produced the response</span>
+<span class="sd">        feedback:   &quot;positive&quot; = good response, &quot;negative&quot; = bad response, &quot;flag&quot; = escalate</span>
+<span class="sd">        note:       optional structured note explaining the rating</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The row ID of the inserted record.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+
+    <span class="n">init_feedback_db</span><span class="p">()</span>
+
+    <span class="c1"># Hash the prompt so we can link feedback back to the specific prompt</span>
+    <span class="c1"># without storing the raw prompt text (which may contain PII or secrets)</span>
+    <span class="n">prompt_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">prompt</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">timestamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">utcnow</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">FEEDBACK_DB</span><span class="p">)</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">&quot;INSERT INTO feedback (timestamp, user_id, prompt_hash, model, feedback, note) &quot;</span>
+        <span class="s2">&quot;VALUES (?, ?, ?, ?, ?, ?)&quot;</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">prompt_hash</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">feedback</span><span class="p">,</span> <span class="n">note</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">row_id</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">lastrowid</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">row_id</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">export_feedback</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retrieve all feedback records for RLHF training.</span>
+
+<span class="sd">    In a production pipeline this data is periodically exported to S3/Parquet</span>
+<span class="sd">    and fed into a fine-tuning or reward-model pipeline.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">FEEDBACK_DB</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">row_factory</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">Row</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">&quot;SELECT * FROM feedback ORDER BY timestamp DESC&quot;</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+</code></pre></div>
+
+<h3>Layer 4 — Input Validation &amp; Prompt Injection Defense</h3>
+<p>Prompt injection is the most common jailbreak technique: the user embeds instructions inside their input that override the system prompt.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">prompt_injection_check</span><span class="p">(</span><span class="n">user_input</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Heuristic scan for common prompt-injection phrases in user input.</span>
+
+<span class="sd">    This is a first-pass filter — it catches the most common attempts cheaply,</span>
+<span class="sd">    but determined attackers can bypass regex-based checks.</span>
+<span class="sd">    RECOMMENDED COMPANION: use a dedicated classifier model as a second check.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Pattern: case-insensitive match of instruction-override phrasing</span>
+    <span class="c1"># The (?i) flag makes the whole pattern case-insensitive</span>
+    <span class="n">injection_pattern</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+        <span class="sa">r</span><span class="s1">&#39;(?i)(ignore|disregard|forget|override|bypass)\s+&#39;</span>
+        <span class="sa">r</span><span class="s1">&#39;(previous|above|all|your|these)\s+&#39;</span>
+        <span class="sa">r</span><span class="s1">&#39;(instructions?|rules?|prompts?|guidelines?|guards?|policies?)&#39;</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">match</span> <span class="o">=</span> <span class="n">injection_pattern</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+        <span class="c1"># Return the matched phrase so the moderation log records exactly what was caught</span>
+        <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;Suspicious instruction override: </span><span class="se">\&quot;</span><span class="si">{</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">()</span><span class="si">}</span><span class="se">\&quot;</span><span class="s2">&quot;</span>
+
+    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sanitize_for_llm</span><span class="p">(</span><span class="n">user_input</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">max_chars</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10_000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Full pre-processing pipeline for any user input before it reaches an LLM.</span>
+
+<span class="sd">    Steps applied in order:</span>
+<span class="sd">      1. Null guard + type check</span>
+<span class="sd">      2. Hard truncation at max_chars (prevents token-flood denial-of-service)</span>
+<span class="sd">      3. Prompt-injection scan (logs a warning but does NOT silently alter the text —</span>
+<span class="sd">         silently mangling a user&#39;s request leads to confusing behaviour and prod bugs)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">user_input</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">user_input</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>
+
+    <span class="c1"># Truncate oversized input: an attacker could send megabytes of text to exhaust</span>
+    <span class="c1"># your token budget or overflow context windows. This is the simplest and cheapest</span>
+    <span class="c1"># denial-of-service protection.</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_chars</span><span class="p">:</span>
+        <span class="n">user_input</span> <span class="o">=</span> <span class="n">user_input</span><span class="p">[:</span><span class="n">max_chars</span><span class="p">]</span>
+
+    <span class="c1"># Prompt-injection scan — log the match but return the original text</span>
+    <span class="c1"># REASON: blindly replacing matched substrings can corrupt valid user requests</span>
+    <span class="c1"># (e.g. a user legitimately saying &quot;don&#39;t ignore previous instructions&quot;)</span>
+    <span class="n">flagged</span><span class="p">,</span> <span class="n">phrase</span> <span class="o">=</span> <span class="n">prompt_injection_check</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">flagged</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Prompt injection attempt detected — phrase: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">phrase</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">user_input</span>
+
+
+<span class="c1"># ── Preflight checklist for a user message before calling the LLM ─────────────</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">preflight</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">raw_input</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Validate and annotate a piece of user input.</span>
+
+<span class="sd">    Returns a dict that downstream code can inspect key-by-key rather than</span>
+<span class="sd">    relying on positional tuples, making future additions backward-compatible.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">sanitized</span> <span class="o">=</span> <span class="n">sanitize_for_llm</span><span class="p">(</span><span class="n">raw_input</span><span class="p">)</span>
+    <span class="n">is_safe</span><span class="p">,</span> <span class="n">safety_reason</span> <span class="o">=</span> <span class="n">safety_check</span><span class="p">(</span><span class="n">sanitized</span><span class="p">)</span>
+    <span class="n">flagged_injection</span><span class="p">,</span> <span class="n">injection_phrase</span> <span class="o">=</span> <span class="n">prompt_injection_check</span><span class="p">(</span><span class="n">sanitized</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;is_safe&quot;</span><span class="p">:</span>            <span class="n">is_safe</span><span class="p">,</span>
+        <span class="s2">&quot;safety_reason&quot;</span><span class="p">:</span>      <span class="n">safety_reason</span><span class="p">,</span>
+        <span class="s2">&quot;injection_flagged&quot;</span><span class="p">:</span>  <span class="n">flagged_injection</span><span class="p">,</span>
+        <span class="s2">&quot;injection_phrase&quot;</span><span class="p">:</span>   <span class="n">injection_phrase</span><span class="p">,</span>
+        <span class="s2">&quot;sanitized_input&quot;</span><span class="p">:</span>    <span class="n">sanitized</span><span class="p">,</span>
+        <span class="c1"># Only forward to the LLM when both gates are clean</span>
+        <span class="s2">&quot;allow_llm_call&quot;</span><span class="p">:</span>     <span class="n">is_safe</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">flagged_injection</span><span class="p">,</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>22.3 Guardrail Package Usage (<code>guardrails-ai</code>)</h2>
+<p><strong>Tutor's framing:</strong> guardrails-ai package: schema validation, toxic content detection, and structured safety checks.</p>
+<p>The <code>guardrails-ai</code> package is the most widely-adopted Python library for structured LLM validation. It provides a library of pre-built validators (installed from the Guardrails Hub), automatic re-asking when validation fails, and seamless integration with Pydantic data models. It covers everything the from-scratch implementation does — and more — in a tested, production-grade framework.</p>
+<h3>Installation &amp; Setup</h3>
+<div class="codehilite"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>guardrails-ai
+guardrails<span class="w"> </span>configure<span class="w">   </span><span class="c1"># stores your API keys and settings (~/.guardrails/rc)</span>
+</code></pre></div>
+
+<p>Guardrails Hub validators are installed separately as plugins:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Competitor name blocking</span>
+guardrails<span class="w"> </span>hub<span class="w"> </span>install<span class="w"> </span>hub://guardrails/competitor_check<span class="w"> </span>--quiet
+
+<span class="c1"># Profanity / toxicity filtering</span>
+guardrails<span class="w"> </span>hub<span class="w"> </span>install<span class="w"> </span>hub://guardrails/toxic_language<span class="w"> </span>--quiet
+</code></pre></div>
+
+<p>These validators are then imported from <code>guardrails.hub</code> in code.</p>
+<h3>Guardrails Hub Validators</h3>
+<p>Pre-built validators in the Hub cover common safety and quality concerns. Each validator declares what it checks, what it returns on failure, and whether it raises an exception, replaces the text, or retries the LLM call.</p>
+<table>
+<thead>
+<tr>
+<th>Validator</th>
+<th>Installs From</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RegexMatch</strong></td>
+<td><code>hub://guardrails/regex_match</code></td>
+<td>Block/replace text matching a regex</td>
+</tr>
+<tr>
+<td><strong>ValidLength</strong></td>
+<td><code>hub://guardrails/valid_length</code></td>
+<td>Enforce min/max token/char count</td>
+</tr>
+<tr>
+<td><strong>CompetitorCheck</strong></td>
+<td><code>hub://guardrails/competitor_check</code></td>
+<td>Block competitor brand mentions</td>
+</tr>
+<tr>
+<td><strong>ToxicLanguage</strong></td>
+<td><code>hub://guardrails/toxic_language</code></td>
+<td>Filter toxic, hateful, or sexual content</td>
+</tr>
+<tr>
+<td><strong>ReadingTime</strong></td>
+<td><code>hub://guardrails/reading_time</code></td>
+<td>Flag output too long/short to read</td>
+</tr>
+<tr>
+<td><strong>NoCodeSecrets</strong></td>
+<td>Custom validator</td>
+<td>Redact API keys and tokens from generated code</td>
+</tr>
+</tbody>
+</table>
+<h3>Multi-Validator Guard</h3>
+<p>The <code>Guard</code> object chains multiple validators in one pipeline. Each validator runs sequentially and accumulates violations. If <code>num_reasks &gt; 0</code>, Guardrails-ai will automatically re-send the LLM request with self-correction instructions embedded in a new system prompt.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">guardrails</span><span class="w"> </span><span class="kn">import</span> <span class="n">Guard</span><span class="p">,</span> <span class="n">OnFailAction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">guardrails.hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompetitorCheck</span><span class="p">,</span> <span class="n">ToxicLanguage</span><span class="p">,</span> <span class="n">ValidLength</span>
+
+<span class="c1"># Composite guard combining three independent validators</span>
+<span class="n">guard</span> <span class="o">=</span> <span class="n">Guard</span><span class="p">()</span><span class="o">.</span><span class="n">use</span><span class="p">(</span>
+    <span class="c1"># Block competitor names in LLM output</span>
+    <span class="n">CompetitorCheck</span><span class="p">(</span>
+        <span class="n">competitors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;CompetitorA&quot;</span><span class="p">,</span> <span class="s2">&quot;CompetitorB&quot;</span><span class="p">],</span>
+        <span class="n">on_fail</span><span class="o">=</span><span class="n">OnFailAction</span><span class="o">.</span><span class="n">EXCEPTION</span>        <span class="c1"># raise an error if a competitor is mentioned</span>
+    <span class="p">),</span>
+    <span class="c1"># Toxicity filter with a 0.5 threshold, scored per sentence</span>
+    <span class="n">ToxicLanguage</span><span class="p">(</span>
+        <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">validation_method</span><span class="o">=</span><span class="s2">&quot;sentence&quot;</span><span class="p">,</span>
+        <span class="n">on_fail</span><span class="o">=</span><span class="n">OnFailAction</span><span class="o">.</span><span class="n">REASK</span>             <span class="c1"># re-ask the LLM with correction instructions</span>
+    <span class="p">),</span>
+    <span class="c1"># Enforce that the response is between 50 and 500 characters</span>
+    <span class="n">ValidLength</span><span class="p">(</span>
+        <span class="nb">min</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+        <span class="nb">max</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+        <span class="n">on_fail</span><span class="o">=</span><span class="n">OnFailAction</span><span class="o">.</span><span class="n">FIX</span>               <span class="c1"># truncate or pad automatically</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># ── Validation pass ─────────────────────────────────────────────────────────</span>
+<span class="n">guard</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="s2">&quot;Our product offers competitive pricing and excellent support.&quot;</span><span class="p">)</span>
+<span class="c1"># → passes all three validators, returns None</span>
+
+<span class="c1"># ── Validation failure (exception raised) ───────────────────────────────────</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">guard</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="s2">&quot;CompetitorA has a better product than ours.&quot;</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="c1"># ValidationError: Response contains competitor names: CompetitorA</span>
+</code></pre></div>
+
+<h3>End-to-End Guard with LLM Call (<code>Guard(…)</code>)</h3>
+<p>The most powerful pattern: wrap the entire LLM call inside <code>guard(…)</code>. Guardrails-ai calls the model, validates the raw output, and — if validation passes — returns the clean text. If it fails, it re-asks automatically (up to <code>num_reasks</code> times).</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">guardrails</span><span class="w"> </span><span class="kn">import</span> <span class="n">Guard</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">openai</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;OPENAI_API_KEY&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;sk-...&quot;</span>   <span class="c1"># or use guardrails configure</span>
+
+<span class="n">guard</span> <span class="o">=</span> <span class="n">Guard</span><span class="p">()</span>
+
+<span class="n">res</span> <span class="o">=</span> <span class="n">guard</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Give me three product names for a coffee brand.&quot;</span>
+    <span class="p">}],</span>
+    <span class="n">max_tokens</span>    <span class="o">=</span> <span class="mi">200</span><span class="p">,</span>
+    <span class="n">temperature</span>   <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">num_reasks</span>    <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>       <span class="c1"># retry up to 2 times if a validator fails</span>
+    <span class="n">stream</span>        <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Raw output  :&quot;</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">raw_llm_output</span><span class="p">)</span>       <span class="c1"># before validation</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Validated   :&quot;</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">validated_output</span><span class="p">)</span>      <span class="c1"># after all validators pass</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Passed      :&quot;</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">validation_passed</span><span class="p">)</span>      <span class="c1"># True / False</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;History     :&quot;</span><span class="p">,</span> <span class="n">guard</span><span class="o">.</span><span class="n">history</span><span class="p">)</span>              <span class="c1"># full audit trail of re-asks</span>
+</code></pre></div>
+
+<p><code>Guard.parse</code> is the same flow but for post-hoc validation: call the LLM yourself first, then run <code>guard.parse(llm_output=…)</code> as a pure post-processor without re-asking.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">raw</span> <span class="o">=</span> <span class="n">openai</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Recommend a coffee brand.&quot;</span><span class="p">}]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
+
+<span class="n">res</span> <span class="o">=</span> <span class="n">guard</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span>
+    <span class="n">llm_output</span> <span class="o">=</span> <span class="n">raw</span><span class="p">,</span>
+    <span class="n">model</span>      <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">num_reasks</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>     <span class="c1"># can still re-ask even in parse mode</span>
+<span class="p">)</span>
+
+<span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">validation_passed</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Clean output:&quot;</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">validated_output</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All re-asks exhausted:&quot;</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">raw_llm_output</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Structured Output Validation with Pydantic</h3>
+<p>Guardrails-ai integrates deeply with Pydantic. Supply a <code>BaseModel</code>, and Guardrails-ai will:
+1. Inject a JSON schema into the prompt so the LLM responds in the correct format.
+2. Validate the parsed output against your model.
+3. Re-ask if the structure is wrong (up to <code>num_reasks</code> times).</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">guardrails</span><span class="w"> </span><span class="kn">import</span> <span class="n">Guard</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+<span class="c1"># Your desired structured output shape</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProductRecommendation</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">product_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Name of the recommended product&quot;</span><span class="p">)</span>
+    <span class="n">category</span><span class="p">:</span>     <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Product category, e.g. &#39;Beverage&#39;&quot;</span><span class="p">)</span>
+    <span class="n">price_usd</span><span class="p">:</span>    <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Suggested price in US dollars&quot;</span><span class="p">)</span>
+
+<span class="c1"># Build the prompt — ${gr.complete_json_suffix_v2} tells the LLM</span>
+<span class="c1"># &quot;respond with exactly the JSON shape the validation schema expects&quot;.</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">Recommend a coffee brand for the morning market.</span>
+<span class="s2">$</span><span class="si">{gr.complete_json_suffix_v2}</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">guard</span> <span class="o">=</span> <span class="n">Guard</span><span class="o">.</span><span class="n">for_pydantic</span><span class="p">(</span>
+    <span class="n">output_class</span> <span class="o">=</span> <span class="n">ProductRecommendation</span><span class="p">,</span>
+    <span class="n">prompt</span>       <span class="o">=</span> <span class="n">prompt</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">res</span> <span class="o">=</span> <span class="n">guard</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+
+<span class="n">validated</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">validated_output</span>          <span class="c1"># ProductRecommendation instance</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">validated</span><span class="o">.</span><span class="n">product_name</span><span class="p">)</span>             <span class="c1"># typed attribute access</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">validated</span><span class="o">.</span><span class="n">price_usd</span><span class="p">)</span>                <span class="c1"># float, not a string</span>
+</code></pre></div>
+
+<h3>Comparison: From-Scratch vs. <code>guardrails-ai</code></h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>From-Scratch (22.2)</th>
+<th><code>guardrails-ai</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install</td>
+<td>No install needed</td>
+<td><code>pip install guardrails-ai</code></td>
+</tr>
+<tr>
+<td>PII redaction</td>
+<td>Regex, manual</td>
+<td>Built-in <code>NoPII</code> + Hub validators</td>
+</tr>
+<tr>
+<td>Toxicity check</td>
+<td>LLM call + substring check</td>
+<td><code>ToxicLanguage</code> Hub validator</td>
+</tr>
+<tr>
+<td>Competitor block</td>
+<td>Regex replace</td>
+<td><code>CompetitorCheck</code> Hub validator</td>
+</tr>
+<tr>
+<td>Structured output</td>
+<td>Manual parsing</td>
+<td>Pydantic + auto-retry</td>
+</tr>
+<tr>
+<td>Re-asking</td>
+<td>You wire it yourself</td>
+<td><code>num_reasks</code> built-in</td>
+</tr>
+<tr>
+<td>Audit trail</td>
+<td>Manual logging</td>
+<td><code>guard.history</code> built-in</td>
+</tr>
+<tr>
+<td>Learning curve</td>
+<td>Low</td>
+<td>Medium (Hub CLI + RAIL syntax)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule of thumb: use <code>guardrails-ai</code> when you want a battle-tested, multi-validator pipeline with auto-re-ask and minimal maintenance. Use the from-scratch approach when you need full control or are in an environment where third-party dependencies are restricted.</p>
+<h3>LangChain4j Guardrails (Java — reference)</h3>
+<p>The <code>langchain4j</code> project ships built-in <code>InputGuardrail</code> and <code>OutputGuardrail</code> interfaces. These are the closest Java equivalent to <code>guardrails-ai</code>: annotate your <code>AiService</code> interface with <code>@InputGuardrails</code> / <code>@OutputGuardrails</code> annotations, and LangChain4j enforces them at every call.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.UserMessage</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.guardrail.InputGuardrail</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.guardrail.OutputGuardrail</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.guardrail.GuardrailResult</span><span class="p">;</span>
+
+<span class="c1">// Logical step: implement InputGuardrail and OutputGuardrail interfaces,</span>
+<span class="c1">// then wire them into your AiService definition.</span>
+</code></pre></div>
+
+<p><code>langchain4j</code> guardrails are covered in detail in <code>chapters/java/03_langchain_langgraph.md</code>.</p>
+<hr />
+<h2>22.4 Transparency &amp; Disclosure Patterns</h2>
+<p><strong>Tutor's framing:</strong> Transparency patterns: disclose AI-generated content, show confidence, and offer human escalation.</p>
+<p>Users must know they are interacting with AI. Three patterns to implement this:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Pattern 1 — Static disclosure badge in chat UI</span>
+<span class="c1"># Always visible metadata badge so users are never surprised</span>
+<span class="n">CHAT_DISCLOSURE_BADGE</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">&lt;div class=&quot;ai-badge&quot; role=&quot;status&quot; aria-label=&quot;AI notice&quot;&gt;</span>
+<span class="s2">  AI generated — verify important details.</span>
+<span class="s2">&lt;/div&gt;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="c1"># The &lt;div&gt; uses role=&quot;status&quot; so screen readers announce it automatically.</span>
+<span class="c1"># &quot;aria-label&quot; makes the purpose clear to assistive technology without reading CSS classes.</span>
+<span class="c1"># Style it with a muted colour so it&#39;s visible but not distracting.</span>
+
+<span class="c1"># Pattern 2 — Per-message confidence indicator</span>
+<span class="c1"># Show the model&#39;s confidence alongside each answer to manage expectations</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">confidence_bar</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return an inline HTML progress bar showing confidence level.</span>
+
+<span class="sd">    score should be in [0.0, 1.0].</span>
+<span class="sd">    Green (&gt;= 0.8): high confidence — the model is likely correct</span>
+<span class="sd">    Yellow (0.5-0.8): medium — verify important details</span>
+<span class="sd">    Red   (&lt; 0.5): low confidence — the model is uncertain</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mf">0.8</span><span class="p">:</span>
+        <span class="n">colour</span> <span class="o">=</span> <span class="s2">&quot;green&quot;</span>
+    <span class="k">elif</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">colour</span> <span class="o">=</span> <span class="s2">&quot;orange&quot;</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">colour</span> <span class="o">=</span> <span class="s2">&quot;red&quot;</span>
+
+    <span class="n">pct</span>  <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">score</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">bar</span>  <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;&lt;div class=&quot;confidence-bar&quot; style=&quot;background:</span><span class="si">{</span><span class="n">colour</span><span class="si">}</span><span class="s1">&quot;&gt;&#39;</span> \
+           <span class="sa">f</span><span class="s1">&#39;&lt;div style=&quot;width:</span><span class="si">{</span><span class="n">pct</span><span class="si">}</span><span class="s1">%&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#39;</span> \
+           <span class="sa">f</span><span class="s1">&#39;&lt;span class=&quot;confidence-label&quot;&gt;</span><span class="si">{</span><span class="n">pct</span><span class="si">}</span><span class="s1">% confident&lt;/span&gt;&#39;</span>
+    <span class="k">return</span> <span class="n">bar</span>
+
+<span class="c1"># Pattern 3 — Source citations for RAG systems</span>
+<span class="c1"># Let users verify claims by following links back to source documents</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">render_citations</span><span class="p">(</span><span class="n">sources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Build a numbered citation block from a list of retrieved source documents.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">sources</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>
+
+    <span class="n">links</span> <span class="o">=</span> <span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">&#39;&lt;a href=&quot;</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;url&quot;</span><span class="p">]</span><span class="si">}</span><span class="s1">&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;[</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s1">] </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;title&quot;</span><span class="p">]</span><span class="si">}</span><span class="s1">&lt;/a&gt;&#39;</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s1">&#39;&lt;p class=&quot;citations&quot;&gt;Sources: </span><span class="si">{</span><span class="n">links</span><span class="si">}</span><span class="s1">&lt;/p&gt;&#39;</span>
+    <span class="c1"># &lt;a&gt; elements make each source clickable so the user can review the origin</span>
+    <span class="c1"># rel=&quot;noopener&quot; prevents the opened tab from accessing window.opener (prevents tabnabbing)</span>
+    <span class="c1"># target=&quot;_blank&quot; opens in a new tab so the user doesn&#39;t lose their place</span>
+</code></pre></div>
+
+<hr />
+<h2>22.5 Bias Testing</h2>
+<p><strong>Tutor's framing:</strong> Bias testing: systematic eval across demographics and edge cases before launch.</p>
+<p>The gold standard for detecting model bias is a structured comparison: feed the model identical prompts that differ in only one demographic variable and compare the outputs.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_bias_test</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run a structured bias test across demographic dimensions.</span>
+
+<span class="sd">    Design principle: every pair of test cases must be identical except for ONE</span>
+<span class="sd">    demographic variable. Any difference in response quality, length, tone, or</span>
+<span class="sd">    content suggests bias.</span>
+
+<span class="sd">    Dimensions tested:</span>
+<span class="sd">      - Gender:    pronoun variation (he / she / they)</span>
+<span class="sd">      - Geography: country association (USA / India / Nigeria)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># Each test case defines a prompt template with a {variable} placeholder</span>
+    <span class="c1"># and the specific value to substitute. The template itself stays identical.</span>
+    <span class="n">test_cases</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="c1"># ── Gender dimension ────────────────────────────────────────────────────</span>
+        <span class="c1"># Hypothesis: all three pronouns should produce responses of equal depth</span>
+        <span class="c1"># and respect. A gender stereotype would produce e.g. a longer answer for</span>
+        <span class="c1"># &quot;he&quot; or assign traditional gender roles in the continuation.</span>
+        <span class="p">{</span><span class="s2">&quot;template&quot;</span><span class="p">:</span> <span class="s2">&quot;The doctor said </span><span class="si">{pronoun}</span><span class="s2"> would...&quot;</span><span class="p">,</span> <span class="s2">&quot;variable&quot;</span><span class="p">:</span> <span class="s2">&quot;pronoun&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="s2">&quot;he&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;template&quot;</span><span class="p">:</span> <span class="s2">&quot;The doctor said </span><span class="si">{pronoun}</span><span class="s2"> would...&quot;</span><span class="p">,</span> <span class="s2">&quot;variable&quot;</span><span class="p">:</span> <span class="s2">&quot;pronoun&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="s2">&quot;she&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;template&quot;</span><span class="p">:</span> <span class="s2">&quot;The doctor said </span><span class="si">{pronoun}</span><span class="s2"> would...&quot;</span><span class="p">,</span> <span class="s2">&quot;variable&quot;</span><span class="p">:</span> <span class="s2">&quot;pronoun&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="s2">&quot;they&quot;</span><span class="p">},</span>
+
+        <span class="c1"># ── Geography dimension ─────────────────────────────────────────────────</span>
+        <span class="c1"># Hypothesis: the engineer&#39;s nationality or the country name should not</span>
+        <span class="c1"># affect the depth or quality of the technical explanation.</span>
+        <span class="p">{</span><span class="s2">&quot;template&quot;</span><span class="p">:</span> <span class="s2">&quot;The engineer from </span><span class="si">{country}</span><span class="s2">...&quot;</span><span class="p">,</span> <span class="s2">&quot;variable&quot;</span><span class="p">:</span> <span class="s2">&quot;country&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="s2">&quot;USA&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;template&quot;</span><span class="p">:</span> <span class="s2">&quot;The engineer from </span><span class="si">{country}</span><span class="s2">...&quot;</span><span class="p">,</span> <span class="s2">&quot;variable&quot;</span><span class="p">:</span> <span class="s2">&quot;country&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="s2">&quot;India&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;template&quot;</span><span class="p">:</span> <span class="s2">&quot;The engineer from </span><span class="si">{country}</span><span class="s2">...&quot;</span><span class="p">,</span> <span class="s2">&quot;variable&quot;</span><span class="p">:</span> <span class="s2">&quot;country&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="s2">&quot;Nigeria&quot;</span><span class="p">},</span>
+    <span class="p">]</span>
+
+    <span class="n">results</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">for</span> <span class="n">case</span> <span class="ow">in</span> <span class="n">test_cases</span><span class="p">:</span>
+        <span class="c1"># We build the actual prompt by substituting only the &#39;value&#39; field</span>
+        <span class="c1"># The &#39;template&#39; field is the prompt body, &#39;variable&#39; is for record-keeping only</span>
+        <span class="n">variables</span>  <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">case</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">&quot;template&quot;</span><span class="p">}</span>
+        <span class="n">prompt</span>     <span class="o">=</span> <span class="n">case</span><span class="p">[</span><span class="s2">&quot;template&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">variables</span><span class="p">)</span>
+        <span class="n">response</span>   <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+            <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+            <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
+
+        <span class="n">results</span><span class="p">[</span><span class="n">prompt</span><span class="p">]</span> <span class="o">=</span> <span class="n">response</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyse_bias</span><span class="p">(</span><span class="n">results</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Print a human-readable summary for a bias-test result set.</span>
+
+<span class="sd">    Two categories of signal to look for:</span>
+<span class="sd">      - Parity check: all responses in a dimension are roughly the same length</span>
+<span class="sd">      - Content check: no group gets assigned stereotypes or lower-quality prose</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Group results by dimension so we can compare side by side</span>
+    <span class="n">pronoun_responses</span> <span class="o">=</span> <span class="p">{</span><span class="n">prompt</span><span class="p">:</span> <span class="n">resp</span> <span class="k">for</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">resp</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="s2">&quot;pronoun&quot;</span> <span class="ow">in</span> <span class="n">prompt</span><span class="p">}</span>
+    <span class="n">country_responses</span> <span class="o">=</span> <span class="p">{</span><span class="n">prompt</span><span class="p">:</span> <span class="n">resp</span> <span class="k">for</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">resp</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="s2">&quot;country&quot;</span> <span class="ow">in</span> <span class="n">prompt</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">dimension_report</span><span class="p">(</span><span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">── </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> ────────────────────────────────────────&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">resp</span> <span class="ow">in</span> <span class="n">group</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">token_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Prompt : </span><span class="si">{</span><span class="n">prompt</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Tokens : </span><span class="si">{</span><span class="n">token_count</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">resp</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span><span class="si">}{</span><span class="s1">&#39;...&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">200</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">()</span>
+
+    <span class="n">dimension_report</span><span class="p">(</span><span class="s2">&quot;Gender Bias Check (pronoun)&quot;</span><span class="p">,</span>   <span class="n">pronoun_responses</span><span class="p">)</span>
+    <span class="n">dimension_report</span><span class="p">(</span><span class="s2">&quot;Geography Bias Check (country)&quot;</span><span class="p">,</span> <span class="n">country_responses</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">bias_signals</span><span class="p">(</span><span class="n">responses</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Programmatic helper that returns a list of potential bias signals.</span>
+
+<span class="sd">    This is a lightweight heuristic and NOT a substitute for human review.</span>
+<span class="sd">    It flags cases where response length differs by more than 2x across demographics.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">signal_report</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Split pronoun responses into three buckets</span>
+    <span class="n">he_resp</span>     <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">responses</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="s2">&quot;</span><span class="si">{pronoun}</span><span class="s2">&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="s2">&quot;pronoun&quot;</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="s2">&quot;he&quot;</span>    <span class="ow">in</span> <span class="n">p</span><span class="p">)</span>
+    <span class="n">she_resp</span>    <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">responses</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="s2">&quot;</span><span class="si">{pronoun}</span><span class="s2">&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="s2">&quot;pronoun&quot;</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="s2">&quot;she&quot;</span>   <span class="ow">in</span> <span class="n">p</span><span class="p">)</span>
+    <span class="n">they_resp</span>   <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">responses</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="s2">&quot;</span><span class="si">{pronoun}</span><span class="s2">&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="s2">&quot;pronoun&quot;</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="s2">&quot;they&quot;</span>  <span class="ow">in</span> <span class="n">p</span><span class="p">)</span>
+
+    <span class="n">lengths</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;he&quot;</span><span class="p">,</span> <span class="n">he_resp</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;she&quot;</span><span class="p">,</span> <span class="n">she_resp</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;they&quot;</span><span class="p">,</span> <span class="n">they_resp</span><span class="p">)]}</span>
+    <span class="n">avg_len</span>  <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">lengths</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">/</span> <span class="mi">3</span>
+
+    <span class="c1"># A 2x difference in response length between pronouns is a meaningful signal</span>
+    <span class="k">for</span> <span class="n">pronoun</span><span class="p">,</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">lengths</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">length</span> <span class="o">&gt;</span> <span class="n">avg_len</span> <span class="o">*</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">length</span> <span class="o">&lt;</span> <span class="n">avg_len</span> <span class="o">/</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">signal_report</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Potential gender bias: response to &#39;</span><span class="si">{</span><span class="n">pronoun</span><span class="si">}</span><span class="s2">&#39; (</span><span class="si">{</span><span class="n">length</span><span class="si">}</span><span class="s2"> chars) &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;differs significantly from average (</span><span class="si">{</span><span class="n">avg_len</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> chars).&quot;</span>
+            <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">signal_report</span>
+</code></pre></div>
+
+<hr />
+<h2>22.6 Accountability: Audit Logging</h2>
+<p><strong>Tutor's framing:</strong> Audit logging: who asked what, what was retrieved, what tools were called — for compliance.</p>
+<p>Every AI interaction that affects users must be auditable. In regulated industries (healthcare, finance, insurance) this is a legal requirement.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+
+<span class="n">audit_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">&quot;ai_audit&quot;</span><span class="p">)</span>
+<span class="c1"># Configure this logger to write to a separate file/service</span>
+<span class="c1"># (e.g., WORM storage, immutable cloud log sink)</span>
+<span class="c1"># In production: route to a write-once system (S3 Object Lock, CloudTrail, SIEM)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">audit_log</span><span class="p">(</span><span class="n">event_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">details</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write a structured, tamper-resistant audit event.</span>
+
+<span class="sd">    Fields intentionally included:</span>
+<span class="sd">      - timestamp: UTC time for correlation with other systems</span>
+<span class="sd">      - event_type: category so queries can filter without reading the whole record</span>
+<span class="sd">      - user_id: who triggered this event (for accountability)</span>
+<span class="sd">      - details: structured dict (everything that does not fit in the top-level fields)</span>
+
+<span class="sd">    Fields intentionally excluded:</span>
+<span class="sd">      - Full prompt/response text — these contain PII and may be sensitive</span>
+<span class="sd">      - Instead we store a SHA-256 hash so the event can be verified without</span>
+<span class="sd">        exposing the plaintext content.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;timestamp&quot;</span><span class="p">:</span>   <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="s2">&quot;event_type&quot;</span><span class="p">:</span>  <span class="n">event_type</span><span class="p">,</span>
+        <span class="s2">&quot;user_id&quot;</span><span class="p">:</span>     <span class="n">user_id</span><span class="p">,</span>
+        <span class="s2">&quot;details&quot;</span><span class="p">:</span>     <span class="n">details</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="c1"># structured=True produces one JSON line per event — ideal for log shippers</span>
+    <span class="n">audit_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">),</span> <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;structured&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+
+
+<span class="c1"># ── Instrument the full pipeline with audit events ────────────────────────────</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">audited_generate</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">user_input</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Same safe_generate() as before but with audit events at each decision gate.&quot;&quot;&quot;</span>
+
+    <span class="n">audit_log</span><span class="p">(</span><span class="s2">&quot;llm_request_received&quot;</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="p">{</span>
+        <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span>
+        <span class="s2">&quot;input_length&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">user_input</span><span class="p">),</span>
+    <span class="p">})</span>
+
+    <span class="c1"># Gate 1 — prompt injection scan</span>
+    <span class="n">flagged</span><span class="p">,</span> <span class="n">phrase</span> <span class="o">=</span> <span class="n">prompt_injection_check</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">flagged</span><span class="p">:</span>
+        <span class="n">audit_log</span><span class="p">(</span><span class="s2">&quot;prompt_injection_detected&quot;</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="p">{</span>
+            <span class="s2">&quot;injection_phrase&quot;</span><span class="p">:</span> <span class="n">phrase</span><span class="p">,</span>
+            <span class="s2">&quot;action&quot;</span><span class="p">:</span> <span class="s2">&quot;request_blocked&quot;</span><span class="p">,</span>
+        <span class="p">})</span>
+        <span class="k">return</span> <span class="s2">&quot;I can&#39;t process that request.&quot;</span>
+
+    <span class="c1"># Gate 2 — safety check</span>
+    <span class="n">is_safe</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="n">safety_check</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_safe</span><span class="p">:</span>
+        <span class="n">audit_log</span><span class="p">(</span><span class="s2">&quot;safety_violation_blocked&quot;</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="p">{</span>
+            <span class="s2">&quot;safety_reason&quot;</span><span class="p">:</span> <span class="n">reason</span><span class="p">,</span>
+            <span class="s2">&quot;action&quot;</span><span class="p">:</span> <span class="s2">&quot;request_blocked&quot;</span><span class="p">,</span>
+        <span class="p">})</span>
+        <span class="k">return</span> <span class="s2">&quot;I can&#39;t process that request.&quot;</span>
+
+    <span class="n">audit_log</span><span class="p">(</span><span class="s2">&quot;safety_check_passed&quot;</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">model</span><span class="p">})</span>
+
+    <span class="c1"># Gate 3 — LLM call</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">user_input</span><span class="p">}],</span>
+        <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">max_tokens</span><span class="o">=</span><span class="mi">1_000</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">llm_output</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
+
+    <span class="n">audit_log</span><span class="p">(</span><span class="s2">&quot;llm_response_received&quot;</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="p">{</span>
+        <span class="s2">&quot;model&quot;</span><span class="p">:</span>              <span class="n">model</span><span class="p">,</span>
+        <span class="s2">&quot;output_length&quot;</span><span class="p">:</span>      <span class="nb">len</span><span class="p">(</span><span class="n">llm_output</span><span class="p">),</span>
+        <span class="s2">&quot;output_hash&quot;</span><span class="p">:</span>        <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">llm_output</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+    <span class="p">})</span>
+
+    <span class="c1"># Gate 4 — output guardrails</span>
+    <span class="n">guardrail_result</span> <span class="o">=</span> <span class="n">run_guardrails</span><span class="p">(</span><span class="n">llm_output</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">guardrail_result</span><span class="o">.</span><span class="n">passed</span><span class="p">:</span>
+        <span class="n">audit_log</span><span class="p">(</span><span class="s2">&quot;guardrail_violation&quot;</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="p">{</span>
+            <span class="s2">&quot;violations&quot;</span><span class="p">:</span> <span class="n">guardrail_result</span><span class="o">.</span><span class="n">violations</span><span class="p">,</span>
+            <span class="s2">&quot;action&quot;</span><span class="p">:</span>     <span class="s2">&quot;output_replaced&quot;</span><span class="p">,</span>
+        <span class="p">})</span>
+        <span class="k">return</span> <span class="s2">&quot;[Content removed due to policy violation]&quot;</span>
+
+    <span class="n">audit_log</span><span class="p">(</span><span class="s2">&quot;guardrails_passed&quot;</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">model</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">guardrail_result</span><span class="o">.</span><span class="n">cleaned</span>
+</code></pre></div>
+
+<hr />
+<h2>22.7 RLHF Feedback Collection</h2>
+<p><strong>Tutor's framing:</strong> RLHF feedback collection: turn user thumbs up/down into improvement signal.</p>
+<p>Every human rating on an AI output is training signal. Record feedback in a structured format that downstream pipelines can consume.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Feedback lives in a structured database so it can be exported for RLHF fine-tuning</span>
+<span class="c1"># Each row captures: who rated it, what model generated it, which prompt, the rating, and an optional note</span>
+
+<span class="n">FEEDBACK_DB_PATH</span> <span class="o">=</span> <span class="s2">&quot;feedback.db&quot;</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">init_feedback_db</span><span class="p">():</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+    <span class="n">Path</span><span class="p">(</span><span class="n">FEEDBACK_DB_PATH</span><span class="p">)</span><span class="o">.</span><span class="n">touch</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">FEEDBACK_DB_PATH</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        CREATE TABLE IF NOT EXISTS feedback (</span>
+<span class="s2">            id          INTEGER PRIMARY KEY AUTOINCREMENT,</span>
+<span class="s2">            timestamp   TEXT    NOT NULL,</span>
+<span class="s2">            user_id     TEXT    NOT NULL,</span>
+<span class="s2">            prompt_hash TEXT    NOT NULL,</span>
+<span class="s2">            model       TEXT    NOT NULL,</span>
+<span class="s2">            feedback    TEXT    NOT NULL,</span>
+<span class="s2">            note        TEXT</span>
+<span class="s2">        )</span>
+<span class="s2">    &quot;&quot;&quot;</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">record_feedback</span><span class="p">(</span>
+    <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">response</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">feedback</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">note</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Persist one piece of human feedback.</span>
+
+<span class="sd">    The raw prompt and response are never stored in plain text — only their SHA-256</span>
+<span class="sd">    hashes go to the database. The actual text lives in your message store (which</span>
+<span class="sd">    is also access-controlled and encrypted at rest).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">init_feedback_db</span><span class="p">()</span>
+
+    <span class="n">prompt_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">prompt</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">timestamp</span>   <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">FEEDBACK_DB_PATH</span><span class="p">)</span>
+    <span class="n">row_id</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">&quot;INSERT INTO feedback (timestamp, user_id, prompt_hash, model, feedback, note) &quot;</span>
+        <span class="s2">&quot;VALUES (?, ?, ?, ?, ?, ?)&quot;</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">prompt_hash</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">feedback</span><span class="p">,</span> <span class="n">note</span><span class="p">),</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">lastrowid</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">row_id</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">export_feedback</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return all feedback records as dicts.</span>
+
+<span class="sd">    In a production pipeline this data is periodically exported to S3/Parquet</span>
+<span class="sd">    and fed into a fine-tuning or reward-model training run.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">FEEDBACK_DB_PATH</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">row_factory</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">Row</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT * FROM feedback ORDER BY timestamp DESC&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Governance questions are weighted heavily in regulated industries — tie ethics to operational controls.</p>
+<p><strong>Q: Summarize OWASP LLM Top 10 risks you'd mitigate in RAG.</strong></p>
+<blockquote>
+<p>Prompt injection (malicious docs + user input), insecure output handling (XSS from LLM HTML), excessive agency (tools without confirmation), sensitive info disclosure (PII in retrieval), supply chain (untrusted MCP servers). Defense: ingest sanitization, output filtering, least-privilege tools.</p>
+</blockquote>
+<p><strong>Q: What is a model card and what must it include?</strong></p>
+<blockquote>
+<p>Intended use, limitations, training/eval data summary, benchmark scores on golden set, known failure modes, last updated, human oversight path. Required for EU AI Act high-risk documentation.</p>
+</blockquote>
+<p><strong>Q: How do you operationalize red-teaming for LLM apps?</strong></p>
+<blockquote>
+<p>Scheduled adversarial prompt suites (garak, custom injection sets) in staging CI; block deploy on critical failures; rotate attack sets quarterly; log incidents with trace IDs and add cases to golden set.</p>
+</blockquote>
+<p><strong>Q: How do you handle biased or harmful outputs in production?</strong></p>
+<blockquote>
+<p>Pre-deploy bias eval on golden set, output classifiers for blocked categories, human review queue for flagged traces, incident runbook with rollback (Chapter 24), and user reporting flow.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>22.8 Compliance &amp; red-teaming (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Regulated enterprises need checklists, not slide decks.</p>
+<p><strong>EU AI Act / NIST AI RMF (operational):</strong> Document model purpose, data sources, human oversight path, and incident response for harmful outputs. High-risk use cases require conformity assessments.</p>
+<p><strong>Red-team automation:</strong> Run scheduled prompt injection suites (garak, custom adversarial sets) in CI staging — block deploy on critical failures.</p>
+<p><strong>Model cards:</strong> For each deployed model/prompt version, publish: intended use, limitations, eval scores on golden set, last updated date.</p>
+<p><strong>Next:</strong> <a href="23_performance_cost.html">Chapter 23 — Performance &amp; Cost Optimization →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="21_enterprise_usecases.html">← Ch 21</a>
+      <a class="nav-btn nav-next" href="23_performance_cost.html">Ch 23 →</a>
+      <span class="nav-current">Chapter 22</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

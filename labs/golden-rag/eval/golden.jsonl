@@ -1,0 +1,3 @@
+{"question": "What is our refund policy for digital subscriptions?", "must_contain": ["prorated", "cancelled"], "source_file": "refund_policy.txt"}
+{"question": "When is standard support available?", "must_contain": ["Monday", "Friday", "IST"], "source_file": "support_hours.txt"}
+{"question": "What is the Enterprise support SLA for first response?", "must_contain": ["15-minute", "24/7"], "source_file": "support_hours.txt"}

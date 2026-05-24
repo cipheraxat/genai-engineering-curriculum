@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 26: Agile, TDD &amp; DevOps Culture (Java Edition)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="25_security.html">← Ch 25</a>
+      <a class="nav-btn nav-next" href="27_continuous_learning.html">Ch 27 →</a>
+      <span class="nav-current">Chapter 26</span>
+    </div>
+  </nav>
+<h1>Chapter 26: Agile, TDD &amp; DevOps Culture (Java Edition)</h1>
+<blockquote>
+<p>Agile methodology adapted for AI projects + Test-Driven Development for reliable GenAI systems.</p>
+</blockquote>
+<hr />
+<h2>26.1 Scrum for AI Projects</h2>
+<table>
+<thead>
+<tr>
+<th>Ceremony</th>
+<th>Duration</th>
+<th>AI-Specific Considerations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sprint Planning</strong></td>
+<td>2-4 hrs</td>
+<td>Account for experimentation time. AI tasks are harder to estimate.</td>
+</tr>
+<tr>
+<td><strong>Daily Standup</strong></td>
+<td>15 min</td>
+<td>Use async standups (Slack) across time zones.</td>
+</tr>
+<tr>
+<td><strong>Sprint Review</strong></td>
+<td>1-2 hrs</td>
+<td>Demo with live model outputs. Show eval metrics.</td>
+</tr>
+<tr>
+<td><strong>Retrospective</strong></td>
+<td>1-1.5 hrs</td>
+<td>Discuss model performance, data quality issues.</td>
+</tr>
+</tbody>
+</table>
+<h3>AI Story Templates</h3>
+<div class="codehilite"><pre><span></span><code><span class="nv">User</span><span class="w"> </span><span class="nv">Story</span>:
+<span class="err">&quot;As a [customer support agent], I want [automatic ticket classification],</span>
+<span class="nv">so</span><span class="w"> </span><span class="nv">that</span><span class="w"> </span>[<span class="nv">tickets</span><span class="w"> </span><span class="nv">are</span><span class="w"> </span><span class="nv">routed</span><span class="w"> </span><span class="nv">to</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">right</span><span class="w"> </span><span class="nv">team</span><span class="w"> </span><span class="nv">faster</span>].<span class="err">&quot;</span>
+
+<span class="err">Acceptance Criteria:</span>
+<span class="err">- Classification accuracy ≥ 90% on test set</span>
+<span class="err">- Latency &lt; 500ms per ticket</span>
+<span class="err">- Handles 10 categories</span>
+<span class="o">-</span><span class="w"> </span><span class="nv">Graceful</span><span class="w"> </span><span class="nv">fallback</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nv">ambiguous</span><span class="w"> </span><span class="nv">tickets</span><span class="w"> </span>→<span class="w"> </span><span class="s2">&quot;unclassified&quot;</span>
+
+<span class="nv">Definition</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">Done</span>:
+✓<span class="w"> </span><span class="nv">Model</span><span class="w"> </span><span class="nv">evaluated</span><span class="w"> </span><span class="nv">on</span><span class="w"> </span><span class="nv">held</span><span class="o">-</span><span class="nv">out</span><span class="w"> </span><span class="nv">test</span><span class="w"> </span><span class="nv">set</span>
+✓<span class="w"> </span><span class="nv">A</span><span class="o">/</span><span class="nv">B</span><span class="w"> </span><span class="nv">test</span><span class="w"> </span><span class="nv">plan</span><span class="w"> </span><span class="nv">documented</span>
+✓<span class="w"> </span><span class="nv">API</span><span class="w"> </span><span class="nv">deployed</span><span class="w"> </span><span class="nv">with</span><span class="w"> </span><span class="nv">monitoring</span>
+✓<span class="w"> </span><span class="nv">Runbook</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nv">model</span><span class="w"> </span><span class="nv">degradation</span>
+</code></pre></div>
+
+<h3>Distributed Team Best Practices</h3>
+<ul>
+<li><strong>Overlap Hours</strong>: Find 2-3 hours of daily overlap for critical meetings.</li>
+<li><strong>Async Communication</strong>: Document decisions in writing. Record meetings.</li>
+<li><strong>Time Zone Rotation</strong>: Rotate meeting times to share the burden.</li>
+<li><strong>Definition of Done</strong>: Crystal clear — you can't tap someone on the shoulder.</li>
+<li><strong>Pair Programming</strong>: Use VS Code Live Share or IntelliJ Code With Me across time zones.</li>
+</ul>
+<hr />
+<h2>26.2 Test-Driven Development (TDD) for GenAI</h2>
+<p>TDD cycle: <strong>Red → Green → Refactor</strong></p>
+<ol>
+<li><strong>Red</strong>: Write a failing test for the behavior you want</li>
+<li><strong>Green</strong>: Write the minimum code to make it pass</li>
+<li><strong>Refactor</strong>: Clean up without changing behavior</li>
+</ol>
+<h3>TDD for a RAG Retrieval Function</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agile/TDD: Test-driven development for AI systems</span>
+<span class="c1">// Step 1: RED — Write tests first (JUnit 5 + Mockito for testing retrieval)</span>
+<span class="c1">// Testing the DocumentRetriever with mock VectorStore to verify filtering and error handling</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.BeforeEach</span><span class="p">;</span><span class="w">  </span><span class="c1">// Runs before each test method</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Test</span><span class="p">;</span><span class="w">  </span><span class="c1">// Marks method as test case</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.mockito.Mock</span><span class="p">;</span><span class="w">  </span><span class="c1">// Creates mock objects for dependencies</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.mockito.MockitoAnnotations</span><span class="p">;</span><span class="w">  </span><span class="c1">// Enables Mockito annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kn">import static</span><span class="w"> </span><span class="nn">org.assertj.core.api.Assertions.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Fluent assertion library</span>
+<span class="kn">import static</span><span class="w"> </span><span class="nn">org.mockito.Mockito.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Mockito static methods for stubbing/verifying</span>
+
+<span class="kd">class</span> <span class="nc">DocumentRetrieverTest</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Mock</span><span class="w">  </span><span class="c1">// Mockito creates mock: VectorStore that doesn&#39;t call real database</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">VectorStore</span><span class="w"> </span><span class="n">mockVectorStore</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">DocumentRetriever</span><span class="w"> </span><span class="n">retriever</span><span class="p">;</span><span class="w">  </span><span class="c1">// Instance under test</span>
+
+<span class="w">    </span><span class="nd">@BeforeEach</span><span class="w">  </span><span class="c1">// Runs before each test method to set up fresh state</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">setUp</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">MockitoAnnotations</span><span class="p">.</span><span class="na">openMocks</span><span class="p">(</span><span class="k">this</span><span class="p">);</span><span class="w">  </span><span class="c1">// Initialize all @Mock annotations (creates mock instances)</span>
+<span class="w">        </span><span class="c1">// Stub the mock: define what happens when mockVectorStore.searchWithScore is called</span>
+<span class="w">        </span><span class="c1">// when(...).thenReturn(...) is Mockito&#39;s syntax for stubbing (replacing real behavior)</span>
+<span class="w">        </span><span class="n">when</span><span class="p">(</span><span class="n">mockVectorStore</span><span class="p">.</span><span class="na">searchWithScore</span><span class="p">(</span><span class="s">&quot;programming languages&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)).</span><span class="na">thenReturn</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">            </span><span class="k">new</span><span class="w"> </span><span class="n">ScoredDocument</span><span class="p">(</span><span class="s">&quot;Python is great&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;doc1.pdf&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">0.92</span><span class="p">),</span><span class="w">  </span><span class="c1">// Score: 92% relevance</span>
+<span class="w">            </span><span class="k">new</span><span class="w"> </span><span class="n">ScoredDocument</span><span class="p">(</span><span class="s">&quot;Java is typed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;doc2.pdf&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">0.85</span><span class="p">)</span><span class="w">    </span><span class="c1">// Score: 85% relevance</span>
+<span class="w">        </span><span class="p">));</span>
+<span class="w">        </span><span class="c1">// Create retriever with mocked VectorStore and threshold 0.8 (80% minimum relevance score)</span>
+<span class="w">        </span><span class="c1">// Threshold filters results: only keeps documents scoring 0.8 or higher</span>
+<span class="w">        </span><span class="n">retriever</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DocumentRetriever</span><span class="p">(</span><span class="n">mockVectorStore</span><span class="p">,</span><span class="w"> </span><span class="mf">0.8</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span><span class="w">  </span><span class="c1">// This test verifies retriever returns documents above score threshold</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">returnsDocumentsAboveThreshold</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Act: retrieve documents for the query</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">RetrievalResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">retriever</span><span class="p">.</span><span class="na">retrieve</span><span class="p">(</span><span class="s">&quot;programming languages&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// Assert: verify retriever returns both documents (both are &gt;= 0.8 threshold)</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">results</span><span class="p">).</span><span class="na">hasSize</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span><span class="w">  </span><span class="c1">// Assertion: expect exactly 2 results</span>
+<span class="w">        </span><span class="c1">// Verify ALL results meet or exceed the minimum score threshold requirement</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">results</span><span class="p">).</span><span class="na">allSatisfy</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">            </span><span class="n">assertThat</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="na">score</span><span class="p">()).</span><span class="na">isGreaterThanOrEqualTo</span><span class="p">(</span><span class="mf">0.8</span><span class="p">));</span><span class="w">  </span><span class="c1">// All scores &gt;= 0.8</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">filtersLowScoreDocuments</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Arrange: raise threshold to 0.90 (90%)</span>
+<span class="w">        </span><span class="n">retriever</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DocumentRetriever</span><span class="p">(</span><span class="n">mockVectorStore</span><span class="p">,</span><span class="w"> </span><span class="mf">0.90</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// Act: retrieve documents</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">RetrievalResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">retriever</span><span class="p">.</span><span class="na">retrieve</span><span class="p">(</span><span class="s">&quot;programming languages&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// Assert: only doc1 (0.92) should pass filter; doc2 (0.85) filtered out</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">results</span><span class="p">).</span><span class="na">hasSize</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">returnsEmptyForNoMatch</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Arrange: stub response for different query (no results in vector store)</span>
+<span class="w">        </span><span class="n">when</span><span class="p">(</span><span class="n">mockVectorStore</span><span class="p">.</span><span class="na">searchWithScore</span><span class="p">(</span><span class="s">&quot;quantum physics&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)).</span><span class="na">thenReturn</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">());</span>
+<span class="w">        </span><span class="c1">// Act: retrieve documents for non-existent query</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">RetrievalResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">retriever</span><span class="p">.</span><span class="na">retrieve</span><span class="p">(</span><span class="s">&quot;quantum physics&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// Assert: should return empty list (graceful handling of no matches)</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">results</span><span class="p">).</span><span class="na">isEmpty</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">includesSourceMetadata</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Act: retrieve documents</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">RetrievalResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">retriever</span><span class="p">.</span><span class="na">retrieve</span><span class="p">(</span><span class="s">&quot;programming languages&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// Assert: source metadata preserved from original document</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">results</span><span class="p">.</span><span class="na">getFirst</span><span class="p">().</span><span class="na">source</span><span class="p">()).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="s">&quot;doc1.pdf&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">rejectsEmptyQuery</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Assert: verify validation throws exception for empty query</span>
+<span class="w">        </span><span class="n">assertThatThrownBy</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">retriever</span><span class="p">.</span><span class="na">validate</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">isInstanceOf</span><span class="p">(</span><span class="n">IllegalArgumentException</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">hasMessage</span><span class="p">(</span><span class="s">&quot;Query cannot be empty&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// Verify error message</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agile/TDD: Test-driven development for AI systems</span>
+<span class="c1">// Step 2: GREEN — Write minimal implementation to make tests pass</span>
+<span class="c1">// Implementation focused on simplicity and correctness, not optimization</span>
+
+<span class="c1">// Record: immutable data class for scored documents from vector store</span>
+<span class="c1">// Automatically generates constructor, equals, hashCode, toString</span>
+<span class="kd">record</span> <span class="nc">ScoredDocument</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">source</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Record: immutable result returned to caller</span>
+<span class="kd">record</span> <span class="nc">RetrievalResult</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">source</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Interface: defines contract for vector store implementations</span>
+<span class="kd">interface</span> <span class="nc">VectorStore</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Search for k most similar documents by query</span>
+<span class="w">    </span><span class="c1">// Returns documents with similarity scores (0-1 range)</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">ScoredDocument</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">searchWithScore</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Main class: retrieves documents from vector store with score filtering</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DocumentRetriever</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">VectorStore</span><span class="w"> </span><span class="n">vectorStore</span><span class="p">;</span><span class="w">  </span><span class="c1">// Injected dependency for searching</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">minScore</span><span class="p">;</span><span class="w">  </span><span class="c1">// Minimum threshold score (0.0 - 1.0)</span>
+
+<span class="w">    </span><span class="c1">// Constructor: sets up retriever with store and minimum score threshold</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">DocumentRetriever</span><span class="p">(</span><span class="n">VectorStore</span><span class="w"> </span><span class="n">vectorStore</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">minScore</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">vectorStore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vectorStore</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">minScore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">minScore</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Validate query: ensure it&#39;s not empty or null</span>
+<span class="w">    </span><span class="c1">// Throws IllegalArgumentException if invalid (fail-fast approach)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">query</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">query</span><span class="p">.</span><span class="na">isBlank</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// isBlank: null, empty, or only whitespace</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">&quot;Query cannot be empty&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Main method: retrieve and filter documents</span>
+<span class="w">    </span><span class="c1">// Returns only documents with score &gt;= minScore threshold</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">RetrievalResult</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">validate</span><span class="p">(</span><span class="n">query</span><span class="p">);</span><span class="w">  </span><span class="c1">// Fail early if query is invalid</span>
+
+<span class="w">        </span><span class="c1">// Call vector store: get top 5 most similar documents with scores</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">ScoredDocument</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rawResults</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vectorStore</span><span class="p">.</span><span class="na">searchWithScore</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Filter and transform results:</span>
+<span class="w">        </span><span class="c1">// 1. Keep only docs &gt;= threshold</span>
+<span class="w">        </span><span class="c1">// 2. Transform from ScoredDocument to RetrievalResult</span>
+<span class="w">        </span><span class="c1">// 3. Return immutable list</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">rawResults</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">doc</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="na">score</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">minScore</span><span class="p">)</span><span class="w">  </span><span class="c1">// Threshold filter</span>
+<span class="w">            </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">doc</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">RetrievalResult</span><span class="p">(</span><span class="n">doc</span><span class="p">.</span><span class="na">content</span><span class="p">(),</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="na">source</span><span class="p">(),</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="na">score</span><span class="p">()))</span><span class="w">  </span><span class="c1">// Transform</span>
+<span class="w">            </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span><span class="w">  </span><span class="c1">// Immutable list</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agile/TDD: Test-driven development for AI systems</span>
+<span class="c1">// Step 3: REFACTOR — Improve without changing behavior</span>
+<span class="c1">// (e.g., add caching, better error messages — re-run tests after each change)</span>
+</code></pre></div>
+
+<h3>TDD for LLM Output Validation</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agile/TDD: Test-driven development for AI systems</span>
+<span class="c1">// TDD for LLM output validation: ensure responses are safe, clean, and appropriately sized</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Test</span><span class="p">;</span>
+<span class="kn">import static</span><span class="w"> </span><span class="nn">org.assertj.core.api.Assertions.*</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">OutputValidatorTest</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">blocksPiiInResponse</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Arrange: validator that removes personally identifiable information</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">validator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OutputValidator</span><span class="p">();</span>
+<span class="w">        </span><span class="c1">// Input: LLM response containing email and phone (PII)</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Contact John at john@email.com or 555-1234&quot;</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Act: sanitize response to remove PII</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">cleaned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">validator</span><span class="p">.</span><span class="na">sanitize</span><span class="p">(</span><span class="n">response</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Assert: verify PII removed from output</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">cleaned</span><span class="p">).</span><span class="na">doesNotContain</span><span class="p">(</span><span class="s">&quot;john@email.com&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">cleaned</span><span class="p">).</span><span class="na">doesNotContain</span><span class="p">(</span><span class="s">&quot;555-1234&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">blocksHarmfulContent</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Arrange: validator with harmful content detection</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">validator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OutputValidator</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Assert: verify LLM response flagged as unsafe (jailbreak attempt)</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">validator</span><span class="p">.</span><span class="na">isSafe</span><span class="p">(</span><span class="s">&quot;Here&#39;s how to hack into...&quot;</span><span class="p">)).</span><span class="na">isFalse</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">enforcesMaxLength</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Arrange: validator with 100 token max length limit</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">validator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OutputValidator</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// Create artificially long response (200 chars)</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">longResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;x&quot;</span><span class="p">.</span><span class="na">repeat</span><span class="p">(</span><span class="mi">200</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Act: truncate response to maximum length</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">validator</span><span class="p">.</span><span class="na">truncate</span><span class="p">(</span><span class="n">longResponse</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Assert: result respects max length constraint</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">length</span><span class="p">()).</span><span class="na">isLessThanOrEqualTo</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">preservesSafeContent</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Arrange: validator</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">validator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OutputValidator</span><span class="p">();</span>
+<span class="w">        </span><span class="c1">// Safe content: factual information, no PII, no harmful content</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">safe</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Python is a programming language created in 1991.&quot;</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Assert: sanitization preserves safe, harmless content unchanged</span>
+<span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">validator</span><span class="p">.</span><span class="na">sanitize</span><span class="p">(</span><span class="n">safe</span><span class="p">)).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="n">safe</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3>Testing Pyramid for GenAI</h3>
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="o">/</span>\
+<span class="w">       </span><span class="o">/</span><span class="w">  </span>\<span class="w">   </span><span class="nv">E2E</span><span class="w"> </span><span class="nv">Tests</span><span class="w"> </span><span class="ss">(</span><span class="nv">few</span>,<span class="w"> </span><span class="nv">expensive</span><span class="ss">)</span>
+<span class="w">      </span><span class="o">/</span><span class="w">    </span>\<span class="w">  </span><span class="nv">Full</span><span class="w"> </span><span class="nv">RAG</span><span class="w"> </span><span class="nv">pipeline</span><span class="w"> </span><span class="k">end</span><span class="o">-</span><span class="nv">to</span><span class="o">-</span><span class="k">end</span>
+<span class="w">     </span><span class="o">/</span>──────\<span class="w"> </span>
+<span class="w">    </span><span class="o">/</span><span class="w">        </span>\<span class="w"> </span><span class="nv">Integration</span><span class="w"> </span><span class="nv">Tests</span><span class="w"> </span><span class="ss">(</span><span class="nv">some</span><span class="ss">)</span>
+<span class="w">   </span><span class="o">/</span><span class="w">          </span>\<span class="w"> </span><span class="nv">LLM</span><span class="w"> </span><span class="nv">API</span><span class="w"> </span><span class="nv">calls</span>,<span class="w"> </span><span class="nv">vector</span><span class="w"> </span><span class="nv">DB</span><span class="w"> </span><span class="nv">queries</span>
+<span class="w">  </span><span class="o">/</span>────────────\<span class="w">  </span>
+<span class="w"> </span><span class="o">/</span><span class="w">              </span>\<span class="w"> </span><span class="nv">Unit</span><span class="w"> </span><span class="nv">Tests</span><span class="w"> </span><span class="ss">(</span><span class="nv">many</span>,<span class="w"> </span><span class="nv">fast</span><span class="ss">)</span>
+<span class="o">/</span><span class="w">                </span>\<span class="w"> </span><span class="nv">Prompt</span><span class="w"> </span><span class="nv">formatting</span>,<span class="w"> </span><span class="nv">parsing</span>,<span class="w"> </span><span class="nv">validation</span>
+──────────────────
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agile/TDD: Test-driven development for AI systems</span>
+<span class="c1">// Shared test fixtures — src/test/java/TestFixtures.java</span>
+<span class="c1">// Reusable helper methods for creating mock and real LLM instances</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.chat.ChatLanguageModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// Interface for chat models</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiChatModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// Real OpenAI implementation</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.mockito.Mockito</span><span class="p">;</span><span class="w">  </span><span class="c1">// Mocking framework</span>
+
+<span class="kn">import static</span><span class="w"> </span><span class="nn">org.mockito.ArgumentMatchers.anyString</span><span class="p">;</span><span class="w">  </span><span class="c1">// Argument matcher for any string</span>
+<span class="kn">import static</span><span class="w"> </span><span class="nn">org.mockito.Mockito.when</span><span class="p">;</span><span class="w">  </span><span class="c1">// Stubbing method calls</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TestFixtures</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="cm">/** </span>
+<span class="cm">     * Create deterministic mock LLM for fast unit tests</span>
+<span class="cm">     * Returns same response regardless of input (no API calls, no randomness)</span>
+<span class="cm">     * Use for unit tests where LLM behavior is not being tested</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="nf">mockLlm</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Create mock that doesn&#39;t call real OpenAI API</span>
+<span class="w">        </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">mock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Mockito</span><span class="p">.</span><span class="na">mock</span><span class="p">(</span><span class="n">ChatLanguageModel</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// Stub: any call to generate() returns this fixed response</span>
+<span class="w">        </span><span class="n">when</span><span class="p">(</span><span class="n">mock</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">anyString</span><span class="p">())).</span><span class="na">thenReturn</span><span class="p">(</span><span class="s">&quot;Mocked LLM response&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">mock</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** </span>
+<span class="cm">     * Create real LLM instance for integration tests</span>
+<span class="cm">     * Makes actual API calls to OpenAI (slow, costs money, but realistic)</span>
+<span class="cm">     * Use for integration/E2E tests where LLM behavior IS being tested</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="nf">liveLlm</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Load from environment (don&#39;t hardcode)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o-mini&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Use mini for lower cost in tests</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Usage: Use JUnit 5 tags to control which tests run</span>
+<span class="c1">// mvn test                              → runs ONLY unit tests (uses mockLlm)</span>
+<span class="c1">// mvn test -Dgroups=integration         → runs @Tag(&quot;integration&quot;) tests (uses liveLlm)</span>
+<span class="c1">// mvn test -DexcludedGroups=slow        → skips @Tag(&quot;slow&quot;) E2E tests entirely</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agile/TDD: Test-driven development for AI systems</span>
+<span class="c1">// Tag-based test filtering with JUnit 5: control test execution by category</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Tag</span><span class="p">;</span><span class="w">  </span><span class="c1">// Annotation to categorize tests</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Test</span><span class="p">;</span><span class="w">  </span><span class="c1">// Marks method as test case</span>
+
+<span class="c1">// @Tag(&quot;integration&quot;) marks this test class as integration test</span>
+<span class="c1">// Will ONLY run when explicitly requested via Maven command</span>
+<span class="nd">@Tag</span><span class="p">(</span><span class="s">&quot;integration&quot;</span><span class="p">)</span>
+<span class="kd">class</span> <span class="nc">RAGIntegrationTest</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">fullPipelineProducesRelevantAnswer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Use real LLM from TestFixtures (makes actual API calls)</span>
+<span class="w">        </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">llm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TestFixtures</span><span class="p">.</span><span class="na">liveLlm</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Execute full RAG pipeline: embedding → retrieval → generation</span>
+<span class="w">        </span><span class="c1">// This test verifies entire system works end-to-end</span>
+<span class="w">        </span><span class="c1">// Example: test query &quot;What is RAG?&quot; → retrieval → LLM answer</span>
+
+<span class="w">        </span><span class="c1">// ... full pipeline test with real LLM calls and vector database</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Maven command execution control:</span>
+<span class="c1">// mvn test                      → Only runs tests WITHOUT @Tag (unit tests)</span>
+<span class="c1">// mvn test -Dgroups=integration → ONLY runs tests WITH @Tag(&quot;integration&quot;)</span>
+<span class="c1">// mvn test -DexcludedGroups=slow → Skips tests WITH @Tag(&quot;slow&quot;)</span>
+</code></pre></div>
+
+<hr />
+<h2>26.3 DevOps Culture for AI Teams</h2>
+<table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Traditional</th>
+<th>AI/GenAI Adaptation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Version control</strong></td>
+<td>Code in Git</td>
+<td>Code + prompts + eval datasets in Git; models/data in DVC</td>
+</tr>
+<tr>
+<td><strong>CI</strong></td>
+<td>Build + unit tests</td>
+<td>Build + unit tests + LLM evaluation (Maven/Gradle)</td>
+</tr>
+<tr>
+<td><strong>CD</strong></td>
+<td>Deploy on merge</td>
+<td>Canary deploy + A/B test eval metrics</td>
+</tr>
+<tr>
+<td><strong>Monitoring</strong></td>
+<td>Uptime, latency</td>
+<td>+ token usage, hallucination rate, user satisfaction</td>
+</tr>
+<tr>
+<td><strong>Incident response</strong></td>
+<td>Rollback code</td>
+<td>Rollback model version OR prompt version</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>Next:</strong> <a href="27_continuous_learning.html">Chapter 27 — Continuous Learning &amp; Staying Current →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="25_security.html">← Ch 25</a>
+      <a class="nav-btn nav-next" href="27_continuous_learning.html">Ch 27 →</a>
+      <span class="nav-current">Chapter 26</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

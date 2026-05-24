@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GenAI Engineering — Table of Contents</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --card-bg: #fff;
+      --card-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height:1.65;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .wrap { max-width: 52rem; margin: 0 auto; }
+    h1, h2, h3 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    h1 {
+      font-size: 2rem;
+      margin: 0 0 0.35em;
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 2rem 0 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .lead {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+      border-left: 4px solid var(--border);
+      padding: 0.6rem 0 0.6rem 1rem;
+      background: rgba(255,255,255,0.6);
+    }
+    .study-path {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      margin: 0 0 2rem;
+      box-shadow: 0 1px 2px rgba(28,25,23,0.06);
+    }
+    .study-path h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+      text-transform: none;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .study-path p {
+      margin: 0 0 0.85rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .path-phase {
+      margin: 0.85rem 0 0;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .path-phase strong {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .path-phase a {
+      white-space: nowrap;
+    }
+    .path-note {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    .edition-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2rem;
+    }
+    .edition-cards a {
+      display: block;
+      padding: 1rem 1.15rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      text-decoration: none;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(28,25,23,0.06);
+    }
+    .edition-cards a:hover {
+      border-color: var(--link);
+      color: var(--link);
+    }
+    .edition-cards a span {
+      display: block;
+      font-weight: 400;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .jump {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      line-height: 1.8;
+    }
+    .jump a { white-space: nowrap; }
+    table.toc {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.toc thead th {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      text-align: left;
+      font-weight: 600;
+      padding: 0.65rem 0.85rem;
+      background: #f5f5f4;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    table.toc tbody tr { border-bottom: 1px solid var(--border); }
+    table.toc tbody tr:last-child { border-bottom: none; }
+    table.toc td {
+      padding: 0.75rem 0.85rem;
+      vertical-align: top;
+    }
+    table.toc td.num {
+      width: 2.5rem;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    table.toc td.links {
+      white-space: nowrap;
+      width: 1%;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.88rem;
+    }
+    table.toc strong { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 650; }
+    table.toc .blurb {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      line-height: 1.45;
+    }
+    .section-row td {
+      padding: 0.85rem 0.85rem 0.5rem;
+      background: #f5f5f4;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-row h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    @media (max-width: 40rem) {
+      table.toc thead { display: none; }
+      table.toc tbody tr {
+        display: block;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      table.toc td { display: block; padding: 0.25rem 0.85rem; border: none; }
+      table.toc td.num { font-size: 0.8rem; }
+      table.toc td.links { white-space: normal; padding-top: 0.5rem; }
+      .section-row td { padding: 0.75rem 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>GenAI Engineering — Table of Contents</h1>
+    <p class="lead">Open any chapter in your browser. All links point to the HTML edition beside the original Markdown sources. <strong>Recommended:</strong> follow the preferred study path below — chapter numbers in the book do not always match the best learning order.</p>
+
+    
+    <section class="study-path" id="interview-path" aria-labelledby="interview-path-heading">
+      <h2 id="interview-path-heading">AI engineer interview prep (2026)</h2>
+      <p>Aligns with how companies structure rounds: fundamentals → RAG/agents → system design → governance. Every Python chapter includes an <strong>Interview Questions &amp; Answers</strong> section — study by tier, then drill the linked chapters.</p>
+
+      <div class="path-phase">
+        <strong>Tier 1 — Screening (all levels)</strong>
+        Python async &amp; API patterns:
+        <a href="python/01_python_proficiency.html">1</a>,
+        <a href="python/05_rag_architectures.html">5</a>,
+        <a href="python/08_prompt_engineering.html">8</a>,
+        <a href="python/09_vector_databases.html">9</a>
+      </div>
+      <div class="path-phase">
+        <strong>Tier 2 — Mid-level technical</strong>
+        Orchestration, retrieval, eval, APIs:
+        <a href="python/03_langchain_langgraph.html">3</a>,
+        <a href="python/04_model_context_protocol.html">4</a>,
+        <a href="python/07_model_evaluation.html">7</a>,
+        <a href="python/10_semantic_search.html">10</a>,
+        <a href="python/11_data_processing.html">11</a>,
+        <a href="python/15_rest_web_apis.html">15</a>
+      </div>
+      <div class="path-phase">
+        <strong>Tier 3 — Senior / system design</strong>
+        Scale, inference, ops, cost:
+        <a href="python/05_rag_architectures.html">5</a>,
+        <a href="python/13_containers_microservices.html">13</a>,
+        <a href="python/17_observability.html">17</a>,
+        <a href="python/19_llm_inferencing.html">19</a>,
+        <a href="python/23_performance_cost.html">23</a>,
+        <a href="python/24_mlops.html">24</a>
+      </div>
+      <div class="path-phase">
+        <strong>Tier 4 — Governance &amp; behavioral</strong>
+        Enterprise, security, process:
+        <a href="python/21_enterprise_usecases.html">21</a>,
+        <a href="python/22_responsible_ai.html">22</a>,
+        <a href="python/25_security.html">25</a>,
+        <a href="python/26_agile_tdd_devops.html">26</a>,
+        <a href="python/27_continuous_learning.html">27</a>
+      </div>
+      <p class="path-note"><strong>Must-know topics in 2026:</strong> end-to-end RAG (chunk → hybrid search → rerank → cite), LangGraph + MCP agents, RAGAS/CI eval gates, prompt injection defenses, PagedAttention/vLLM basics, <strong>RAG vs fine-tuning vs prompt decision framework</strong> (Ch. 5), and the <a href="python/21_enterprise_usecases.html#216-system-design-capstone-multi-tenant-rag-at-10m-documents">10M-doc system design capstone (Ch. 21 §21.6)</a>.</p>
+    </section>
+
+    <section class="study-path" id="golden-rag-path" aria-labelledby="golden-rag-heading">
+      <h2 id="golden-rag-heading">Golden RAG lab path (build once, interview everywhere)</h2>
+      <p>One end-to-end pipeline tying the highest-value chapters — build this as a portfolio project.</p>
+      <div class="path-phase">
+        <strong>Ingest → index → retrieve → evaluate → ship</strong>
+        <a href="python/11_data_processing.html">11 ingest</a> →
+        <a href="python/05_rag_architectures.html">5 chunk &amp; embed</a> →
+        <a href="python/09_vector_databases.html">9 store</a> →
+        <a href="python/10_semantic_search.html">10 hybrid + rerank</a> →
+        <a href="python/07_model_evaluation.html">7 RAGAS eval</a> →
+        <a href="python/16_cicd_pipelines.html">16 CI gate</a> →
+        <a href="python/17_observability.html">17 trace</a> →
+        <a href="python/15_rest_web_apis.html">15 API</a> →
+        <a href="python/12_ui_ux_patterns.html">12 citations UI</a>
+      </div>
+      <p class="path-note">Capstone narrative for system design interviews: <a href="python/21_enterprise_usecases.html#216-system-design-capstone-multi-tenant-rag-at-10m-documents">Chapter 21 §21.6</a>. <strong>Starter repo:</strong> <a href="../labs/golden-rag/README.md">labs/golden-rag</a> (ingest → Chroma → CLI/API → golden eval).</p>
+    </section>
+
+    <section class="study-path" id="study-path" aria-labelledby="study-path-heading">
+      <h2 id="study-path-heading">Preferred study path (Python edition)</h2>
+      <p>Core GenAI engineering first, then full-stack, then production and enterprise. Each phase builds on the previous.</p>
+
+      <div class="path-phase">
+        <strong>Phase 1 — Foundations</strong>
+        <a href="python/01_python_proficiency.html">1</a> →
+        <a href="python/03_langchain_langgraph.html">3</a> →
+        <a href="python/04_model_context_protocol.html">4</a> →
+        <a href="python/05_rag_architectures.html">5</a> →
+        <a href="python/09_vector_databases.html">9</a> →
+        <a href="python/10_semantic_search.html">10</a>
+      </div>
+      <div class="path-phase">
+        <strong>Phase 2 — Prompts, eval &amp; data</strong>
+        <a href="python/08_prompt_engineering.html">8</a> →
+        <a href="python/07_model_evaluation.html">7</a> →
+        <a href="python/11_data_processing.html">11</a>
+      </div>
+      <div class="path-phase">
+        <strong>Phase 3 — Full-stack product</strong>
+        <a href="python/15_rest_web_apis.html">15</a> →
+        <a href="python/02_javascript_frontend.html">2</a> →
+        <a href="python/12_ui_ux_patterns.html">12</a>
+      </div>
+      <div class="path-phase">
+        <strong>Phase 4 — Scale &amp; cost</strong>
+        <a href="python/06_ml_deep_learning.html">6</a> →
+        <a href="python/19_llm_inferencing.html">19</a> →
+        <a href="python/23_performance_cost.html">23</a>
+      </div>
+      <div class="path-phase">
+        <strong>Phase 5 — Production ops</strong>
+        <a href="python/17_observability.html">17</a> →
+        <a href="python/16_cicd_pipelines.html">16</a> →
+        <a href="python/24_mlops.html">24</a> →
+        <a href="python/13_containers_microservices.html">13</a> →
+        <a href="python/14_infrastructure_as_code.html">14</a> →
+        <a href="python/18_cloud_platforms.html">18</a>
+      </div>
+      <div class="path-phase">
+        <strong>Phase 6 — Enterprise &amp; process</strong>
+        <a href="python/25_security.html">25</a> →
+        <a href="python/22_responsible_ai.html">22</a> →
+        <a href="python/21_enterprise_usecases.html">21</a> →
+        <a href="python/20_adk_autogen_openai.html">20</a> →
+        <a href="python/26_agile_tdd_devops.html">26</a> →
+        <a href="python/27_continuous_learning.html">27</a>
+      </div>
+      <p class="path-note">Chapters marked with a <em>2026 supplement</em> section at the end cover production gaps (Vercel AI SDK, Responses API, eval CI gates, prompt caching, etc.). Book order (1–27) remains in the table below for reference.</p>
+    </section>
+
+    <div class="edition-cards">
+      <a href="python/README.html">Python edition<span>LangChain, FastAPI, PyTorch — 27 chapters</span></a>
+      <a href="java/README.html">Java edition<span>LangChain4j, Spring Boot, DJL — 27 chapters</span></a>
+    </div>
+
+    <p class="jump" id="toc-top"><strong>Jump to section:</strong>
+      <a href="#interview-path">Interview prep</a> ·
+      <a href="#golden-rag-path">Golden RAG lab</a> ·
+      <a href="#study-path">Study path</a> ·
+      <a href="#sec-core">Core</a> ·
+      <a href="#sec-orch">Orchestration</a> ·
+      <a href="#sec-ml">ML &amp; eval</a> ·
+      <a href="#sec-prompt">Prompt &amp; retrieval</a> ·
+      <a href="#sec-data">Data</a> ·
+      <a href="#sec-ux">UX</a> ·
+      <a href="#sec-infra">Infra &amp; DevOps</a> ·
+      <a href="#sec-cloud">Cloud</a> ·
+      <a href="#sec-fw">Frameworks</a> ·
+      <a href="#sec-ent">Enterprise</a> ·
+      <a href="#sec-process">Process</a>
+    </p>
+
+    <table class="toc" aria-label="All chapters">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Chapter</th>
+          <th scope="col">Python</th>
+          <th scope="col">Java</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr class="section-row" id="sec-core"><td colspan="4"><h3>Core programming</h3></td></tr>
+        <tr>
+          <td class="num">1</td>
+          <td><strong>Python proficiency</strong><span class="blurb">Python: async, generators, Pydantic, decorators, type hints. Java: CompletableFuture, virtual threads, records, LangChain4j.</span></td>
+          <td class="links"><a href="python/01_python_proficiency.html">Open</a></td>
+          <td class="links"><a href="java/01_java_proficiency.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">2</td>
+          <td><strong>JavaScript &amp; frontend</strong><span class="blurb">JS async/await, AJAX, SSE, React chat UI, Vercel AI SDK.</span></td>
+          <td class="links"><a href="python/02_javascript_frontend.html">Open</a></td>
+          <td class="links"><a href="java/02_javascript_frontend.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-orch"><td colspan="4"><h3>LLM orchestration &amp; agents</h3></td></tr>
+        <tr>
+          <td class="num">3</td>
+          <td><strong>LangChain &amp; LangGraph</strong><span class="blurb">Python: LCEL, tools/agents, memory, human-in-the-loop. Java: LangChain4j, AiServices, StateGraph.</span></td>
+          <td class="links"><a href="python/03_langchain_langgraph.html">Open</a></td>
+          <td class="links"><a href="java/03_langchain_langgraph.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">4</td>
+          <td><strong>Model Context Protocol (MCP)</strong><span class="blurb">Architecture, primitives, servers, context window management (FastMCP / Spring MCP).</span></td>
+          <td class="links"><a href="python/04_model_context_protocol.html">Open</a></td>
+          <td class="links"><a href="java/04_model_context_protocol.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">5</td>
+          <td><strong>RAG architectures &amp; embeddings</strong><span class="blurb">Hybrid search, multi-query, CRAG, agentic RAG, chunking.</span></td>
+          <td class="links"><a href="python/05_rag_architectures.html">Open</a></td>
+          <td class="links"><a href="java/05_rag_architectures.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-ml"><td colspan="4"><h3>ML &amp; model training</h3></td></tr>
+        <tr>
+          <td class="num">6</td>
+          <td><strong>ML &amp; deep learning</strong><span class="blurb">Python: PyTorch, HuggingFace, LoRA, Optuna. Java: DJL, Tribuo.</span></td>
+          <td class="links"><a href="python/06_ml_deep_learning.html">Open</a></td>
+          <td class="links"><a href="java/06_ml_deep_learning.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">7</td>
+          <td><strong>Model evaluation &amp; metrics</strong><span class="blurb">RAGAS, LLM-as-Judge, DeepEval, evaluation pipelines.</span></td>
+          <td class="links"><a href="python/07_model_evaluation.html">Open</a></td>
+          <td class="links"><a href="java/07_model_evaluation.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-prompt"><td colspan="4"><h3>Prompt &amp; retrieval engineering</h3></td></tr>
+        <tr>
+          <td class="num">8</td>
+          <td><strong>Prompt engineering</strong><span class="blurb">Few-shot, CoT, ReAct, structured output, injection defense.</span></td>
+          <td class="links"><a href="python/08_prompt_engineering.html">Open</a></td>
+          <td class="links"><a href="java/08_prompt_engineering.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">9</td>
+          <td><strong>Vector databases</strong><span class="blurb">Chroma, Pinecone, pgvector, HNSW / IVF / PQ indexing.</span></td>
+          <td class="links"><a href="python/09_vector_databases.html">Open</a></td>
+          <td class="links"><a href="java/09_vector_databases.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">10</td>
+          <td><strong>Semantic search</strong><span class="blurb">Semantic vs keyword, reranking, document retrieval.</span></td>
+          <td class="links"><a href="python/10_semantic_search.html">Open</a></td>
+          <td class="links"><a href="java/10_semantic_search.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-data"><td colspan="4"><h3>Data engineering</h3></td></tr>
+        <tr>
+          <td class="num">11</td>
+          <td><strong>Data processing &amp; science</strong><span class="blurb">Text-to-SQL, PDFs/images, PySpark, Hadoop, statistics.</span></td>
+          <td class="links"><a href="python/11_data_processing.html">Open</a></td>
+          <td class="links"><a href="java/11_data_processing.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-ux"><td colspan="4"><h3>Frontend &amp; UX</h3></td></tr>
+        <tr>
+          <td class="num">12</td>
+          <td><strong>UI/UX patterns for AI</strong><span class="blurb">Confidence, citations, feedback, suggested actions.</span></td>
+          <td class="links"><a href="python/12_ui_ux_patterns.html">Open</a></td>
+          <td class="links"><a href="java/12_ui_ux_patterns.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-infra"><td colspan="4"><h3>Infrastructure &amp; DevOps</h3></td></tr>
+        <tr>
+          <td class="num">13</td>
+          <td><strong>Containers &amp; microservices</strong><span class="blurb">Docker, Kubernetes GPU, mesh, circuit breakers.</span></td>
+          <td class="links"><a href="python/13_containers_microservices.html">Open</a></td>
+          <td class="links"><a href="java/13_containers_microservices.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">14</td>
+          <td><strong>Infrastructure-as-code</strong><span class="blurb">Terraform, cloud SDKs, Ansible.</span></td>
+          <td class="links"><a href="python/14_infrastructure_as_code.html">Open</a></td>
+          <td class="links"><a href="java/14_infrastructure_as_code.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">15</td>
+          <td><strong>REST Web APIs</strong><span class="blurb">FastAPI SSE streaming, auth, versioning, webhooks.</span></td>
+          <td class="links"><a href="python/15_rest_web_apis.html">Open</a></td>
+          <td class="links"><a href="java/15_rest_soap_apis.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">16</td>
+          <td><strong>CI/CD pipelines</strong><span class="blurb">GitHub Actions, Jenkins, Harness, DVC.</span></td>
+          <td class="links"><a href="python/16_cicd_pipelines.html">Open</a></td>
+          <td class="links"><a href="java/16_cicd_pipelines.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">17</td>
+          <td><strong>Observability &amp; monitoring</strong><span class="blurb">Prometheus, Grafana, ELK, Datadog, structured logging.</span></td>
+          <td class="links"><a href="python/17_observability.html">Open</a></td>
+          <td class="links"><a href="java/17_observability.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-cloud"><td colspan="4"><h3>Cloud AI platforms</h3></td></tr>
+        <tr>
+          <td class="num">18</td>
+          <td><strong>Cloud AI platforms</strong><span class="blurb">Vertex AI, Azure OpenAI, AWS Bedrock / SageMaker.</span></td>
+          <td class="links"><a href="python/18_cloud_platforms.html">Open</a></td>
+          <td class="links"><a href="java/18_cloud_platforms.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">19</td>
+          <td><strong>LLM inferencing (vLLM)</strong><span class="blurb">PagedAttention, batching, quantization, benchmarks.</span></td>
+          <td class="links"><a href="python/19_llm_inferencing.html">Open</a></td>
+          <td class="links"><a href="java/19_llm_inferencing.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-fw"><td colspan="4"><h3>Frameworks &amp; APIs</h3></td></tr>
+        <tr>
+          <td class="num">20</td>
+          <td><strong>Multi-agent &amp; OpenAI</strong><span class="blurb">ADK, A2A, AutoGen, OpenAI tool use (chapter titles vary by edition).</span></td>
+          <td class="links"><a href="python/20_adk_autogen_openai.html">Open</a></td>
+          <td class="links"><a href="java/20_adk_autogen_openai.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-ent"><td colspan="4"><h3>Enterprise &amp; production</h3></td></tr>
+        <tr>
+          <td class="num">21</td>
+          <td><strong>Enterprise GenAI use cases</strong><span class="blurb">AI gateway, POC methodology, production patterns.</span></td>
+          <td class="links"><a href="python/21_enterprise_usecases.html">Open</a></td>
+          <td class="links"><a href="java/21_enterprise_usecases.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">22</td>
+          <td><strong>Responsible AI &amp; ethics</strong><span class="blurb">Fairness, guardrails, content safety, bias testing.</span></td>
+          <td class="links"><a href="python/22_responsible_ai.html">Open</a></td>
+          <td class="links"><a href="java/22_responsible_ai.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">23</td>
+          <td><strong>Performance &amp; cost optimization</strong><span class="blurb">Model tiering, caching, token efficiency.</span></td>
+          <td class="links"><a href="python/23_performance_cost.html">Open</a></td>
+          <td class="links"><a href="java/23_performance_cost.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">24</td>
+          <td><strong>MLOps for LLM applications</strong><span class="blurb">Experiment tracking, A/B tests, production monitoring.</span></td>
+          <td class="links"><a href="python/24_mlops.html">Open</a></td>
+          <td class="links"><a href="java/24_mlops.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">25</td>
+          <td><strong>Security best practices</strong><span class="blurb">OWASP LLM Top 10, sanitization, secure RAG.</span></td>
+          <td class="links"><a href="python/25_security.html">Open</a></td>
+          <td class="links"><a href="java/25_security.html">Open</a></td>
+        </tr>
+
+        <tr class="section-row" id="sec-process"><td colspan="4"><h3>Process &amp; growth</h3></td></tr>
+        <tr>
+          <td class="num">26</td>
+          <td><strong>Agile, TDD &amp; DevOps</strong><span class="blurb">Scrum for AI, TDD, testing pyramid.</span></td>
+          <td class="links"><a href="python/26_agile_tdd_devops.html">Open</a></td>
+          <td class="links"><a href="java/26_agile_tdd_devops.html">Open</a></td>
+        </tr>
+        <tr>
+          <td class="num">27</td>
+          <td><strong>Continuous learning</strong><span class="blurb">Staying current, experiments, T-shaped depth.</span></td>
+          <td class="links"><a href="python/27_continuous_learning.html">Open</a></td>
+          <td class="links"><a href="java/27_continuous_learning.html">Open</a></td>
+        </tr>
+
+      </tbody>
+    </table>
+
+    <footer>
+      <p><a href="README.html">Original hub page</a> (markdown-derived). Tip: bookmark <code style="font-size:0.9em;">chapters/index.html</code> as your reader home.</p>
+    </footer>
+  </div>
+</body>
+</html>

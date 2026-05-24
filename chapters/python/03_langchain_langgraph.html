@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 3: LLM Orchestration — LangChain &amp; LangGraph</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="02_javascript_frontend.html">← Ch 2</a>
+      <a class="nav-btn nav-next" href="04_model_context_protocol.html">Ch 4 →</a>
+      <span class="nav-current">Chapter 3</span>
+    </div>
+  </nav>
+<h1>Chapter 3: LLM Orchestration — LangChain &amp; LangGraph</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> LangChain is the duct tape of GenAI — models, prompts, retrievers, and chains. LangGraph adds stateful agent loops. This is where single LLM calls become workflows.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§3.1</td>
+<td>LangChain Core Concepts</td>
+<td>Five abstractions — Models, Prompts, Chains, Retrievers, Tools — appear in every LangChain codebase.</td>
+</tr>
+<tr>
+<td>§3.2</td>
+<td>LCEL (LangChain Expression Language) — The Pipe Syntax</td>
+<td>LCEL pipe syntax (<code>prompt | llm | parser</code>) is how modern LangChain composes pipelines.</td>
+</tr>
+<tr>
+<td>§3.3</td>
+<td>Tools &amp; Agents</td>
+<td>Tools turn LLMs into actors.</td>
+</tr>
+<tr>
+<td>§3.4</td>
+<td>Memory / Chat History</td>
+<td>Chat memory (buffer, summary, entity) keeps multi-turn conversations coherent without blowing the context window.</td>
+</tr>
+<tr>
+<td>§3.5</td>
+<td>Output Parsers</td>
+<td>Output parsers convert messy LLM text into typed Python objects — the bridge to Pydantic from Chapter 1.</td>
+</tr>
+<tr>
+<td>§3.6</td>
+<td>LangGraph — Stateful Multi-Step Agents</td>
+<td>LangGraph models agents as graphs with state, cycles, and human-in-the-loop — the 2026 pattern for reliable autonomous workflows.</td>
+</tr>
+<tr>
+<td>§3.7</td>
+<td>Callbacks &amp; Observability</td>
+<td>Callbacks and tracers hook into every step — essential for debugging and the observability you'll ship in Chapter 17.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapter 1 (Python, Pydantic). You'll use LCEL in every RAG and agent chapter after this.</p>
+<p><strong>In production today:</strong> Production AI in 2026 is orchestration: route queries, call tools, maintain memory, and loop until done. LangChain/LangGraph are the most common Python frameworks for this — used in RAG apps, agents, and multi-step pipelines.</p>
+<p><strong>Checkpoint:</strong> Build an LCEL chain that retrieves docs, calls an LLM, and parses structured output — then extend it to a LangGraph agent with a tool.</p>
+<hr />
+<h2>3.1 LangChain Core Concepts</h2>
+<p><strong>Tutor's framing:</strong> Five abstractions — Models, Prompts, Chains, Retrievers, Tools — appear in every LangChain codebase. Learn the vocabulary first.</p>
+<p><strong>The 5 Key Abstractions:</strong>
+| Abstraction | Purpose | Example |
+|---|---|---|
+| <strong>Models</strong> | LLM wrappers | <code>ChatOpenAI(model="gpt-4o")</code> |
+| <strong>Prompts</strong> | Template management | <code>ChatPromptTemplate.from_messages(...)</code> |
+| <strong>Chains</strong> | Sequential pipelines | <code>prompt \| llm \| parser</code> |
+| <strong>Retrievers</strong> | Fetch relevant docs | <code>vectorstore.as_retriever()</code> |
+| <strong>Tools</strong> | External capabilities | <code>TavilySearchResults()</code> |</p>
+<h3>Why LangChain over plain OpenAI SDK?</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Without LangChain — hard-coded, provider-specific, hard to test</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">answer_question</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">context_docs</span><span class="p">):</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">&quot;content&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">context_docs</span><span class="p">)</span>
+    <span class="c1"># Directly calls OpenAI — to switch to Anthropic you&#39;d rewrite everything</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Answer based on context only.&quot;</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Context: </span><span class="si">{</span><span class="n">context</span><span class="si">}</span><span class="se">\n</span><span class="s2">Question: </span><span class="si">{</span><span class="n">question</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">}</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
+
+<span class="c1"># With LangChain — composable, swappable, and observable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.output_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrOutputParser</span>
+
+<span class="c1"># ChatPromptTemplate: a reusable template with {variable} placeholders</span>
+<span class="c1"># from_messages: takes a list of (role, template) tuples</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;Answer based on context only.&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;Context: </span><span class="si">{context}</span><span class="se">\n</span><span class="s2">Question: </span><span class="si">{question}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="p">])</span>
+
+<span class="c1"># The | (pipe) operator chains components: prompt feeds into llm feeds into parser</span>
+<span class="c1"># prompt output → ChatOpenAI input → StrOutputParser input</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>
+<span class="c1"># To switch to Anthropic: just replace ChatOpenAI with ChatAnthropic (one word change!)</span>
+<span class="c1"># chain = prompt | ChatAnthropic(model=&quot;claude-3-5-sonnet&quot;) | StrOutputParser()</span>
+</code></pre></div>
+
+<hr />
+<h2>3.2 LCEL (LangChain Expression Language) — The Pipe Syntax</h2>
+<p><strong>Tutor's framing:</strong> LCEL pipe syntax (<code>prompt | llm | parser</code>) is how modern LangChain composes pipelines. Readable, testable, and parallelizable.</p>
+<p>The <code>|</code> operator chains components — output of one feeds into input of next.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.output_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrOutputParser</span>
+
+<span class="c1"># Build a chain: prompt → LLM → string output</span>
+<span class="c1"># {role} and {question} are template variables — filled in at invoke time</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;You are a </span><span class="si">{role}</span><span class="s2">. Be concise.&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{question}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="p">])</span>
+<span class="c1"># temperature=0: deterministic output (same input → same output, good for testing)</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="c1"># StrOutputParser: extracts the text string from the LLM&#39;s response object</span>
+<span class="n">parser</span> <span class="o">=</span> <span class="n">StrOutputParser</span><span class="p">()</span>
+
+<span class="c1"># The | operator creates a Runnable chain (LCEL)</span>
+<span class="c1"># Data flows left→right: prompt formats → llm generates → parser extracts string</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">parser</span>
+
+<span class="c1"># invoke(): synchronous call — waits for the full response before returning</span>
+<span class="c1"># Input must be a dict matching the template&#39;s variable names</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;physicist&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;What is entropy?&quot;</span><span class="p">})</span>
+
+<span class="c1"># stream(): yields tokens as they arrive (same as invoke but progressive)</span>
+<span class="c1"># Useful for chat UIs where you want to show text appearing in real time</span>
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chain</span><span class="o">.</span><span class="n">stream</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;chef&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;How do I make pasta?&quot;</span><span class="p">}):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># Print each token immediately without newline</span>
+
+<span class="c1"># batch(): runs multiple inputs concurrently (LangChain handles the parallelism)</span>
+<span class="c1"># Much faster than calling chain.invoke() in a loop</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">batch</span><span class="p">([</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;lawyer&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;What is habeas corpus?&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;doctor&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;What is a myocardial infarction?&quot;</span><span class="p">},</span>
+<span class="p">])</span>
+<span class="c1"># results is a list of strings, one per input, in the same order as the input list</span>
+</code></pre></div>
+
+<h3>LCEL building blocks</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnablePassthrough</span><span class="p">,</span> <span class="n">RunnableParallel</span><span class="p">,</span> <span class="n">RunnableLambda</span>
+
+<span class="c1"># RunnablePassthrough — lets input pass through unchanged (no transformation)</span>
+<span class="c1"># RunnableParallel — runs multiple chains SIMULTANEOUSLY and merges results into a dict</span>
+<span class="c1"># RunnableLambda — wraps any regular Python function so it can be used in a chain</span>
+
+<span class="c1"># --- Parallel branches: run 3 LLM calls at the same time --- #</span>
+<span class="n">parallel_chain</span> <span class="o">=</span> <span class="n">RunnableParallel</span><span class="p">(</span>
+    <span class="c1"># Each key in RunnableParallel is a separate chain branch run concurrently</span>
+    <span class="c1"># The keys become keys in the output dict</span>
+    <span class="n">summary</span><span class="o">=</span><span class="n">summary_prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">parser</span><span class="p">,</span>      <span class="c1"># Branch 1: summarize</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">keywords_prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">parser</span><span class="p">,</span>    <span class="c1"># Branch 2: extract keywords</span>
+    <span class="n">sentiment</span><span class="o">=</span><span class="n">sentiment_prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">parser</span><span class="p">,</span>  <span class="c1"># Branch 3: classify sentiment</span>
+<span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">parallel_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;Quarterly earnings report...&quot;</span><span class="p">})</span>
+<span class="c1"># All 3 LLM calls run SIMULTANEOUSLY — total time ≈ max(t1, t2, t3), not t1+t2+t3</span>
+<span class="c1"># result = {&quot;summary&quot;: &quot;Revenue grew 12%...&quot;, &quot;keywords&quot;: &quot;Q4, revenue...&quot;, &quot;sentiment&quot;: &quot;positive&quot;}</span>
+
+<span class="c1"># --- Custom Python function in a chain --- #</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">format_docs</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># Join multiple retrieved documents with a separator</span>
+    <span class="c1"># This creates readable context for the LLM</span>
+    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">---</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span>
+
+<span class="n">rag_chain</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">{</span>
+        <span class="c1"># Dict syntax creates a RunnableParallel — both keys are computed in parallel</span>
+        <span class="c1"># &quot;context&quot;: takes the question, runs through retriever, then formats docs</span>
+        <span class="s2">&quot;context&quot;</span><span class="p">:</span> <span class="n">retriever</span> <span class="o">|</span> <span class="n">RunnableLambda</span><span class="p">(</span><span class="n">format_docs</span><span class="p">),</span>  <span class="c1"># retriever → format</span>
+        <span class="c1"># &quot;question&quot;: passes the original question through unchanged to the prompt</span>
+        <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="n">RunnablePassthrough</span><span class="p">()</span>  <span class="c1"># Input flows through without modification</span>
+    <span class="p">}</span>
+    <span class="o">|</span> <span class="n">prompt</span>   <span class="c1"># Now prompt receives {&quot;context&quot;: &quot;...&quot;, &quot;question&quot;: &quot;...&quot;}</span>
+    <span class="o">|</span> <span class="n">llm</span>
+    <span class="o">|</span> <span class="n">parser</span>
+<span class="p">)</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="n">rag_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;What is RAG?&quot;</span><span class="p">)</span>  <span class="c1"># The question goes to both branches above</span>
+
+<span class="c1"># --- Branching with RunnableBranch: route to different chains based on content --- #</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnableBranch</span>
+
+<span class="c1"># RunnableBranch: list of (condition, chain) pairs — first matching condition wins</span>
+<span class="n">router</span> <span class="o">=</span> <span class="n">RunnableBranch</span><span class="p">(</span>
+    <span class="c1"># Each tuple: (condition_lambda, chain_to_use_if_true)</span>
+    <span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="s2">&quot;sql&quot;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;question&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">sql_chain</span><span class="p">),</span>   <span class="c1"># If &quot;sql&quot; in question → sql_chain</span>
+    <span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="s2">&quot;code&quot;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;question&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">code_chain</span><span class="p">),</span> <span class="c1"># If &quot;code&quot; in question → code_chain</span>
+    <span class="n">default_chain</span>  <span class="c1"># If no condition matches, use this (must be last, no condition)</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h3>Configurable chains (runtime overrides)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigurableField</span>
+
+<span class="c1"># .configurable_fields() marks certain parameters as overridable at runtime</span>
+<span class="c1"># ConfigurableField(id=...) gives each configurable field a name used in &#39;config&#39;</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span><span class="o">.</span><span class="n">configurable_fields</span><span class="p">(</span>
+    <span class="n">temperature</span><span class="o">=</span><span class="n">ConfigurableField</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">&quot;temperature&quot;</span><span class="p">),</span>   <span class="c1"># Can override via config[&quot;configurable&quot;][&quot;temperature&quot;]</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">ConfigurableField</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">&quot;model_name&quot;</span><span class="p">)</span>           <span class="c1"># Can override via config[&quot;configurable&quot;][&quot;model_name&quot;]</span>
+<span class="p">)</span>
+
+<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">parser</span>  <span class="c1"># Build chain once; configuration changes at call time</span>
+
+<span class="c1"># Override temperature for creative tasks — without rebuilding the chain</span>
+<span class="c1"># config is passed as a second argument to invoke()/stream()/batch()</span>
+<span class="n">creative_result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;poet&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;Write a verse&quot;</span><span class="p">},</span>
+    <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;temperature&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}}</span>  <span class="c1"># More creative output</span>
+<span class="p">)</span>
+<span class="c1"># Override BOTH model and temperature for cost/latency optimization</span>
+<span class="n">fast_result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;analyst&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;Summarize this&quot;</span><span class="p">},</span>
+    <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;model_name&quot;</span><span class="p">:</span> <span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="s2">&quot;temperature&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}}</span>
+    <span class="c1"># Uses cheaper, faster model for deterministic summarization tasks</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>3.3 Tools &amp; Agents</h2>
+<p><strong>Tutor's framing:</strong> Tools turn LLMs into actors. The model decides <em>when</em> to search, calculate, or call an API — this is the foundation of agents.</p>
+<p>Agents use LLMs to <strong>decide</strong> which tools to call and in what order.</p>
+<h3>Creating tools with the <code>@tool</code> decorator</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_react_agent</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="c1"># @tool decorator: converts a Python function into a LangChain Tool</span>
+<span class="c1"># The LLM reads the function name + docstring to understand WHEN and HOW to call it</span>
+<span class="c1"># Type hints are turned into a JSON schema so the LLM knows what arguments to provide</span>
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="n">expression</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Evaluate a mathematical expression. Use Python syntax (e.g., &#39;2 + 2&#39;, &#39;100 * 1.08&#39;).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        expression: A valid Python math expression as a string.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># eval() executes Python code — DANGEROUS in production (arbitrary code execution)</span>
+    <span class="c1"># {&quot;__builtins__&quot;: {}} removes all built-in functions to limit damage (not fully safe!)</span>
+    <span class="c1"># In production: use numexpr, sympy, or a dedicated math API</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;__builtins__&quot;</span><span class="p">:</span> <span class="p">{}})</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>           <span class="c1"># Tools must return strings (LLM reads text, not Python objects)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span>         <span class="c1"># Return error as string so LLM can react to it</span>
+
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">search_products</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Search the product catalog by name, category, or description.</span>
+<span class="sd">    Returns product name, SKU, price, and availability.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        query: Search term (product name or category)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># In production, this would query a real database</span>
+    <span class="n">products</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;laptop&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;ProBook 15&quot;</span><span class="p">,</span> <span class="s2">&quot;price&quot;</span><span class="p">:</span> <span class="mi">999</span><span class="p">,</span> <span class="s2">&quot;sku&quot;</span><span class="p">:</span> <span class="s2">&quot;LAP-001&quot;</span><span class="p">,</span> <span class="s2">&quot;stock&quot;</span><span class="p">:</span> <span class="mi">15</span><span class="p">},</span>
+        <span class="s2">&quot;phone&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;SmartPhone X&quot;</span><span class="p">,</span> <span class="s2">&quot;price&quot;</span><span class="p">:</span> <span class="mi">699</span><span class="p">,</span> <span class="s2">&quot;sku&quot;</span><span class="p">:</span> <span class="s2">&quot;PHN-002&quot;</span><span class="p">,</span> <span class="s2">&quot;stock&quot;</span><span class="p">:</span> <span class="mi">42</span><span class="p">},</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">product</span> <span class="ow">in</span> <span class="n">products</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">query</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>                  <span class="c1"># Case-insensitive search</span>
+            <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">product</span><span class="p">)</span>            <span class="c1"># Serialize dict → JSON string for the LLM</span>
+    <span class="k">return</span> <span class="s2">&quot;No products found&quot;</span>
+
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_weather</span><span class="p">(</span><span class="n">city</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get the current weather for a city.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        city: City name (e.g., &#39;London&#39;, &#39;New York&#39;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># In production, call a real weather API (OpenWeatherMap, WeatherAPI, etc.)</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="n">city</span><span class="p">,</span> <span class="s2">&quot;temp_c&quot;</span><span class="p">:</span> <span class="mi">22</span><span class="p">,</span> <span class="s2">&quot;condition&quot;</span><span class="p">:</span> <span class="s2">&quot;Partly cloudy&quot;</span><span class="p">})</span>
+
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span>
+
+<span class="c1"># create_react_agent creates a ReAct (Reason + Act) agent:</span>
+<span class="c1"># - It sees the list of tools and their descriptions</span>
+<span class="c1"># - For each user message, it REASONS about which tool(s) to call</span>
+<span class="c1"># - It calls tools, observes results, then reasons again (repeats until done)</span>
+<span class="n">agent</span> <span class="o">=</span> <span class="n">create_react_agent</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="p">[</span><span class="n">calculate</span><span class="p">,</span> <span class="n">search_products</span><span class="p">,</span> <span class="n">get_weather</span><span class="p">])</span>
+
+<span class="c1"># The input format: {&quot;messages&quot;: [{&quot;role&quot;: &quot;...&quot;, &quot;content&quot;: &quot;...&quot;}]}</span>
+<span class="c1"># (Same as OpenAI chat format)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span>
+    <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;What&#39;s the price of a laptop times 1.08 (with tax)?&quot;</span><span class="p">}]</span>
+<span class="p">})</span>
+<span class="c1"># Internal ReAct loop:</span>
+<span class="c1"># 1) LLM thinks: &quot;I need the laptop price first&quot; → calls search_products(&quot;laptop&quot;)</span>
+<span class="c1"># 2) Tool returns: {&quot;price&quot;: 999, &quot;name&quot;: &quot;ProBook 15&quot;, ...}</span>
+<span class="c1"># 3) LLM thinks: &quot;Now I need to compute 999 * 1.08&quot; → calls calculate(&quot;999 * 1.08&quot;)</span>
+<span class="c1"># 4) Tool returns: &quot;1078.92&quot;</span>
+<span class="c1"># 5) LLM responds: &quot;The laptop with 8% tax costs $1,078.92&quot;</span>
+</code></pre></div>
+
+<h3>Custom tool with structured input</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseTool</span>
+
+<span class="c1"># Define the exact shape of arguments the tool accepts</span>
+<span class="c1"># This becomes the JSON schema the LLM uses to construct valid tool calls</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabaseQueryInput</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">table</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Table to query: users, orders, or products&quot;</span><span class="p">)</span>
+    <span class="c1"># description is shown to the LLM so it knows what format to use</span>
+    <span class="n">filters</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Filter criteria as key-value pairs&quot;</span><span class="p">)</span>
+    <span class="c1"># limit has a default — LLM doesn&#39;t have to provide it; tool uses 10 if omitted</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum rows to return&quot;</span><span class="p">)</span>
+
+<span class="c1"># BaseTool: use this when you need more control than @tool provides</span>
+<span class="c1"># (e.g., async support, instance state, dependency injection)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabaseQueryTool</span><span class="p">(</span><span class="n">BaseTool</span><span class="p">):</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;query_database&quot;</span>  <span class="c1"># How the LLM identifies this tool</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Query the business database for records. Use for data lookup tasks.&quot;</span>
+    <span class="c1"># args_schema: Pydantic model defining the tool&#39;s expected input structure</span>
+    <span class="c1"># LangChain uses this to validate arguments before calling _run</span>
+    <span class="n">args_schema</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">BaseModel</span><span class="p">]</span> <span class="o">=</span> <span class="n">DatabaseQueryInput</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">table</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">filters</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="c1"># _run is called when the agent decides to use this tool (synchronous version)</span>
+        <span class="c1"># Arguments are automatically validated against DatabaseQueryInput before arriving here</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Found 3 </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2"> matching </span><span class="si">{</span><span class="n">filters</span><span class="si">}</span><span class="s2">&quot;</span>  <span class="c1"># Replace with real DB query</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_arun</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">table</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">filters</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="c1"># _arun is the async version — called when using async agents (preferred)</span>
+        <span class="c1"># If you only implement _run, async agents will run it in a thread pool</span>
+        <span class="k">return</span> <span class="k">await</span> <span class="n">async_db_query</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">filters</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>3.4 Memory / Chat History</h2>
+<p><strong>Tutor's framing:</strong> Chat memory (buffer, summary, entity) keeps multi-turn conversations coherent without blowing the context window.</p>
+<p>LLMs are stateless — you must explicitly manage conversation history.</p>
+<h3>In-memory session store (development)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.chat_message_histories</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatMessageHistory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables.history</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnableWithMessageHistory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">MessagesPlaceholder</span>
+
+<span class="c1"># In-memory session store: maps session_id → ChatMessageHistory object</span>
+<span class="c1"># In production: replace with RedisChatMessageHistory or a DB-backed store</span>
+<span class="n">store</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ChatMessageHistory</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_session_history</span><span class="p">(</span><span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ChatMessageHistory</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return existing session or create a new one.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">session_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">store</span><span class="p">:</span>
+        <span class="c1"># Create a fresh empty history for this session</span>
+        <span class="n">store</span><span class="p">[</span><span class="n">session_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">ChatMessageHistory</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">store</span><span class="p">[</span><span class="n">session_id</span><span class="p">]</span>  <span class="c1"># Return the history object (existing or new)</span>
+
+<span class="c1"># MessagesPlaceholder inserts the full conversation history at that position in the prompt</span>
+<span class="c1"># This is what gives the LLM &quot;memory&quot; — it sees all previous turns</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;You are a helpful assistant. Today&#39;s date: </span><span class="si">{date}</span><span class="s2">.&quot;</span><span class="p">),</span>
+    <span class="n">MessagesPlaceholder</span><span class="p">(</span><span class="n">variable_name</span><span class="o">=</span><span class="s2">&quot;history&quot;</span><span class="p">),</span>   <span class="c1"># ← History is inserted here as a list of messages</span>
+    <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{question}</span><span class="s2">&quot;</span><span class="p">)</span>                          <span class="c1"># ← Current user message goes here</span>
+<span class="p">])</span>
+
+<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>
+
+<span class="c1"># RunnableWithMessageHistory wraps the chain to:</span>
+<span class="c1"># 1. Load history before each call (using get_session_history)</span>
+<span class="c1"># 2. Append the new message + response to history after each call</span>
+<span class="n">chain_with_memory</span> <span class="o">=</span> <span class="n">RunnableWithMessageHistory</span><span class="p">(</span>
+    <span class="n">chain</span><span class="p">,</span>
+    <span class="n">get_session_history</span><span class="p">,</span>          <span class="c1"># Function that returns the history for a given session_id</span>
+    <span class="n">input_messages_key</span><span class="o">=</span><span class="s2">&quot;question&quot;</span><span class="p">,</span> <span class="c1"># Which key in the input dict is the user&#39;s message</span>
+    <span class="n">history_messages_key</span><span class="o">=</span><span class="s2">&quot;history&quot;</span> <span class="c1"># Which variable in the prompt template gets the history</span>
+<span class="p">)</span>
+
+<span class="c1"># session_id ties all messages to one conversation</span>
+<span class="c1"># The same user_id always gets the same conversation history</span>
+<span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="s2">&quot;user-alice-123&quot;</span><span class="p">}}</span>
+
+<span class="c1"># First call: saves &quot;My name is Alice&quot; + response to the session</span>
+<span class="n">chain_with_memory</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;My name is Alice&quot;</span><span class="p">,</span> <span class="s2">&quot;date&quot;</span><span class="p">:</span> <span class="s2">&quot;Monday&quot;</span><span class="p">},</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+
+<span class="c1"># Second call: history now contains the first turn — LLM sees &quot;My name is Alice&quot; in context</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">chain_with_memory</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;What&#39;s my name?&quot;</span><span class="p">,</span> <span class="s2">&quot;date&quot;</span><span class="p">:</span> <span class="s2">&quot;Monday&quot;</span><span class="p">},</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+<span class="c1"># → &quot;Your name is Alice.&quot;  (LLM remembered because history was injected via MessagesPlaceholder)</span>
+</code></pre></div>
+
+<h3>Redis-backed memory (production)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.chat_message_histories</span><span class="w"> </span><span class="kn">import</span> <span class="n">RedisChatMessageHistory</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_redis_session_history</span><span class="p">(</span><span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RedisChatMessageHistory</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">RedisChatMessageHistory</span><span class="p">(</span>
+        <span class="n">session_id</span><span class="o">=</span><span class="n">session_id</span><span class="p">,</span>             <span class="c1"># Unique key per user/conversation in Redis</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">&quot;redis:// localhost:6379&quot;</span><span class="p">,</span>      <span class="c1"># Redis connection string</span>
+        <span class="n">ttl</span><span class="o">=</span><span class="mi">3600</span>   <span class="c1"># Time-to-live: session is automatically deleted from Redis after 1 hour of inactivity</span>
+        <span class="c1"># This prevents Redis from growing forever with old sessions</span>
+    <span class="p">)</span>
+
+<span class="c1"># Drop-in replacement for the in-memory version — only the history function changes</span>
+<span class="n">chain_with_redis</span> <span class="o">=</span> <span class="n">RunnableWithMessageHistory</span><span class="p">(</span>
+    <span class="n">chain</span><span class="p">,</span>
+    <span class="n">get_redis_session_history</span><span class="p">,</span>   <span class="c1"># Now reads/writes to Redis instead of a Python dict</span>
+    <span class="n">input_messages_key</span><span class="o">=</span><span class="s2">&quot;question&quot;</span><span class="p">,</span>
+    <span class="n">history_messages_key</span><span class="o">=</span><span class="s2">&quot;history&quot;</span>
+<span class="p">)</span>
+<span class="c1"># Benefits over in-memory:</span>
+<span class="c1"># - Survives server restarts (conversations persist)</span>
+<span class="c1"># - Works across multiple server instances (horizontal scaling)</span>
+<span class="c1"># - TTL prevents memory bloat</span>
+</code></pre></div>
+
+<h3>Conversation summarization (for long chats)</h3>
+<blockquote>
+<p><strong>Production 2026:</strong> Prefer <strong>LangGraph checkpointer</strong> (§3.6) for durable thread history. The pattern below is legacy LangChain memory — useful to read in older codebases.</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.chat_message_histories</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatMessageHistory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">trim_messages</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+
+<span class="c1"># Trim to token budget before each LLM call (modern alternative to summary memory)</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">)</span>
+<span class="n">history</span> <span class="o">=</span> <span class="n">ChatMessageHistory</span><span class="p">()</span>
+<span class="n">history</span><span class="o">.</span><span class="n">add_user_message</span><span class="p">(</span><span class="s2">&quot;What is RAG?&quot;</span><span class="p">)</span>
+<span class="n">history</span><span class="o">.</span><span class="n">add_ai_message</span><span class="p">(</span><span class="s2">&quot;RAG retrieves documents then generates an answer.&quot;</span><span class="p">)</span>
+
+<span class="n">trimmed</span> <span class="o">=</span> <span class="n">trim_messages</span><span class="p">(</span>
+    <span class="n">history</span><span class="o">.</span><span class="n">messages</span><span class="p">,</span>
+    <span class="n">max_tokens</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+    <span class="n">strategy</span><span class="o">=</span><span class="s2">&quot;last&quot;</span><span class="p">,</span>
+    <span class="n">token_counter</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># Pass `trimmed` into your chain instead of full history — prevents context overflow</span>
+</code></pre></div>
+
+<hr />
+<h2>3.5 Output Parsers</h2>
+<p><strong>Tutor's framing:</strong> Output parsers convert messy LLM text into typed Python objects — the bridge to Pydantic from Chapter 1.</p>
+<p>Parse LLM output into usable Python objects.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.output_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrOutputParser</span><span class="p">,</span> <span class="n">JsonOutputParser</span><span class="p">,</span> <span class="n">PydanticOutputParser</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">PromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+<span class="c1"># 1. StrOutputParser — extracts the text string from an LLM response</span>
+<span class="c1">#    Input: AIMessage(content=&quot;Hello world&quot;)  →  Output: &quot;Hello world&quot;</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>  <span class="c1"># Returns plain string</span>
+
+<span class="c1"># 2. JsonOutputParser — parses the LLM&#39;s response as JSON</span>
+<span class="c1">#    LLM must output valid JSON; parser converts it to a Python dict/list</span>
+<span class="n">json_chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">JsonOutputParser</span><span class="p">()</span>  <span class="c1"># Returns dict or list</span>
+
+<span class="c1"># 3. PydanticOutputParser — type-safe JSON parsing with validation</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SupportTicket</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Bug, Feature Request, or Question&quot;</span><span class="p">)</span>
+    <span class="n">priority</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Low, Medium, High, or Critical&quot;</span><span class="p">)</span>
+    <span class="n">summary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;One-sentence summary&quot;</span><span class="p">)</span>
+    <span class="n">suggested_action</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="c1"># Create parser from your Pydantic class</span>
+<span class="n">parser</span> <span class="o">=</span> <span class="n">PydanticOutputParser</span><span class="p">(</span><span class="n">pydantic_object</span><span class="o">=</span><span class="n">SupportTicket</span><span class="p">)</span>
+
+<span class="c1"># parser.get_format_instructions() returns text like:</span>
+<span class="c1"># &quot;Return a JSON object with fields: category (string), priority (string), ...&quot;</span>
+<span class="c1"># This is injected into the prompt so the LLM knows the exact output format expected</span>
+
+<span class="c1"># PromptTemplate (not ChatPromptTemplate): single-string template (no roles)</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="n">PromptTemplate</span><span class="p">(</span>
+    <span class="n">template</span><span class="o">=</span><span class="s2">&quot;Classify this support ticket:</span><span class="se">\n</span><span class="si">{ticket}</span><span class="se">\n\n</span><span class="si">{format_instructions}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="n">input_variables</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;ticket&quot;</span><span class="p">],</span>          <span class="c1"># Variables the caller provides</span>
+    <span class="c1"># partial_variables: pre-fill some variables at template CREATION time (not call time)</span>
+    <span class="c1"># format_instructions is always the same, so we bake it in here</span>
+    <span class="n">partial_variables</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;format_instructions&quot;</span><span class="p">:</span> <span class="n">parser</span><span class="o">.</span><span class="n">get_format_instructions</span><span class="p">()}</span>
+<span class="p">)</span>
+
+<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span> <span class="o">|</span> <span class="n">parser</span>
+<span class="c1"># chain.invoke returns a SupportTicket Pydantic object (validated and typed)</span>
+<span class="n">ticket</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;ticket&quot;</span><span class="p">:</span> <span class="s2">&quot;Login page keeps crashing on mobile, affecting 100+ users!&quot;</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ticket</span><span class="o">.</span><span class="n">priority</span><span class="p">)</span>  <span class="c1"># &quot;Critical&quot; — proper attribute access, not dict[&quot;priority&quot;]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ticket</span><span class="o">.</span><span class="n">category</span><span class="p">)</span>  <span class="c1"># &quot;Bug&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>3.6 LangGraph — Stateful Multi-Step Agents</h2>
+<p><strong>Tutor's framing:</strong> LangGraph models agents as graphs with state, cycles, and human-in-the-loop — the 2026 pattern for reliable autonomous workflows.</p>
+<p>LangGraph models agents as <strong>state machines</strong> (graphs with nodes and edges). Use it when you need loops, branching, or human approval.</p>
+<p><strong>Why LangGraph over plain LangChain?</strong>
+- <strong>Cycles (loops)</strong> — agent can retry or re-evaluate
+- <strong>Conditional branching</strong> — different paths based on state
+- <strong>Human-in-the-loop</strong> — pause for approval
+- <strong>Persistent state</strong> — survive across requests
+- <strong>Streaming</strong> — observe every step as it happens</p>
+<h3>Full working example: Research assistant</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">StateGraph</span><span class="p">,</span> <span class="n">START</span><span class="p">,</span> <span class="n">END</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span><span class="p">,</span> <span class="n">Annotated</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">add</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">HumanMessage</span><span class="p">,</span> <span class="n">AIMessage</span><span class="p">,</span> <span class="n">SystemMessage</span>
+
+<span class="c1"># ─── STEP 1: Define the STATE ─────────────────────────────────────────────────</span>
+<span class="c1"># TypedDict defines the shape of state that flows through the graph</span>
+<span class="c1"># Every node receives the current state dict and returns a PARTIAL update</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResearchState</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+    <span class="n">question</span><span class="p">:</span> <span class="nb">str</span>                                     <span class="c1"># The user&#39;s question (never changes)</span>
+    <span class="c1"># Annotated[list[str], add]: when a node returns research_notes, they&#39;re APPENDED</span>
+    <span class="c1"># to the existing list (not replaced). &#39;add&#39; is the merge function for this field.</span>
+    <span class="n">research_notes</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">add</span><span class="p">]</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span>                                       <span class="c1"># Final answer (set by answer_node)</span>
+    <span class="n">needs_more_research</span><span class="p">:</span> <span class="nb">bool</span>                         <span class="c1"># Flag to loop back for more research</span>
+
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># ─── STEP 2: Define NODES (functions that transform state) ────────────────────</span>
+<span class="c1"># Each node receives the FULL current state and returns a DICT of fields to update</span>
+<span class="c1"># (Not the full state — only the fields that changed)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">research_node</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">ResearchState</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Search for relevant information — returns partial state update.&quot;&quot;&quot;</span>
+    <span class="c1"># state[&quot;question&quot;] is read from the current state</span>
+    <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="sa">f</span><span class="s2">&quot;Research finding: </span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;question&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> → relevant facts here&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Additional context: supporting information&quot;</span>
+    <span class="p">]</span>
+    <span class="c1"># Only return the fields that changed — LangGraph merges this with existing state</span>
+    <span class="c1"># research_notes uses &#39;add&#39;, so these notes are APPENDED to any existing notes</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;research_notes&quot;</span><span class="p">:</span> <span class="n">notes</span><span class="p">,</span>
+        <span class="s2">&quot;needs_more_research&quot;</span><span class="p">:</span> <span class="kc">False</span>   <span class="c1"># Set flag to False → will go to analyze next</span>
+    <span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze_node</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">ResearchState</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Analyze the research notes — adds analysis to notes.&quot;&quot;&quot;</span>
+    <span class="n">notes_text</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;research_notes&quot;</span><span class="p">])</span>  <span class="c1"># Combine all notes into one string</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">([</span>
+        <span class="n">SystemMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="s2">&quot;Analyze the research notes and determine if they answer the question.&quot;</span><span class="p">),</span>
+        <span class="n">HumanMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Question: </span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;question&#39;</span><span class="p">]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">Notes:</span><span class="se">\n</span><span class="si">{</span><span class="n">notes_text</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="p">])</span>
+    <span class="c1"># Returns a new note — &#39;add&#39; will APPEND this to the existing research_notes list</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;research_notes&quot;</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Analysis: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">answer_node</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">ResearchState</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Generate the final answer using all accumulated research.&quot;&quot;&quot;</span>
+    <span class="n">notes_text</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;research_notes&quot;</span><span class="p">])</span>  <span class="c1"># All notes from previous nodes</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">([</span>
+        <span class="n">SystemMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="s2">&quot;Generate a comprehensive answer based on the research.&quot;</span><span class="p">),</span>
+        <span class="n">HumanMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Question: </span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;question&#39;</span><span class="p">]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">Research:</span><span class="se">\n</span><span class="si">{</span><span class="n">notes_text</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="p">])</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;answer&quot;</span><span class="p">:</span> <span class="n">response</span><span class="o">.</span><span class="n">content</span><span class="p">}</span>   <span class="c1"># Sets the final answer field in state</span>
+
+<span class="c1"># ─── STEP 3: Define ROUTER (conditional edge function) ────────────────────────</span>
+<span class="c1"># Router reads state and returns a STRING that names the next node</span>
+<span class="c1"># LangGraph uses this return value to decide which edge to follow</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">should_continue_research</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">ResearchState</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Conditional edge: return node name based on current state.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;needs_more_research&quot;</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;research&quot;</span>   <span class="c1"># Go BACK to research (creates a loop!)</span>
+    <span class="k">return</span> <span class="s2">&quot;analyze&quot;</span>         <span class="c1"># Move FORWARD to analysis</span>
+
+<span class="c1"># ─── STEP 4: Build the GRAPH ──────────────────────────────────────────────────</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">StateGraph</span><span class="p">(</span><span class="n">ResearchState</span><span class="p">)</span>   <span class="c1"># Graph holds the state type for type checking</span>
+
+<span class="c1"># Register each node function with a name</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">&quot;research&quot;</span><span class="p">,</span> <span class="n">research_node</span><span class="p">)</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">&quot;analyze&quot;</span><span class="p">,</span> <span class="n">analyze_node</span><span class="p">)</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">&quot;answer&quot;</span><span class="p">,</span> <span class="n">answer_node</span><span class="p">)</span>
+
+<span class="c1"># Add edges: START → research (always starts here)</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="s2">&quot;research&quot;</span><span class="p">)</span>
+
+<span class="c1"># Conditional edge: after &quot;research&quot;, call should_continue_research(state)</span>
+<span class="c1"># Then use its return value to pick the next node from the dict</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_conditional_edges</span><span class="p">(</span>
+    <span class="s2">&quot;research&quot;</span><span class="p">,</span>                     <span class="c1"># Source node</span>
+    <span class="n">should_continue_research</span><span class="p">,</span>       <span class="c1"># Function that decides the next step</span>
+    <span class="p">{</span><span class="s2">&quot;research&quot;</span><span class="p">:</span> <span class="s2">&quot;research&quot;</span><span class="p">,</span> <span class="s2">&quot;analyze&quot;</span><span class="p">:</span> <span class="s2">&quot;analyze&quot;</span><span class="p">}</span>  <span class="c1"># Maps return values → node names</span>
+    <span class="c1"># If function returns &quot;research&quot; → go to &quot;research&quot; node (loop!)</span>
+    <span class="c1"># If function returns &quot;analyze&quot; → go to &quot;analyze&quot; node (progress forward)</span>
+<span class="p">)</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">&quot;analyze&quot;</span><span class="p">,</span> <span class="s2">&quot;answer&quot;</span><span class="p">)</span>   <span class="c1"># Always go from analyze → answer</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">&quot;answer&quot;</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>         <span class="c1"># answer → END terminates the graph</span>
+
+<span class="c1"># compile() validates the graph structure and returns a runnable application</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
+
+<span class="c1"># Invoke: provide initial state — all TypedDict fields must be present</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span>
+    <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;What are the main benefits of RAG?&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;research_notes&quot;</span><span class="p">:</span> <span class="p">[],</span>   <span class="c1"># Starts empty — nodes will add to this</span>
+    <span class="s2">&quot;answer&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>           <span class="c1"># Starts empty — answer_node will fill this</span>
+    <span class="s2">&quot;needs_more_research&quot;</span><span class="p">:</span> <span class="kc">False</span>
+<span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;answer&quot;</span><span class="p">])</span>  <span class="c1"># The final accumulated answer from answer_node</span>
+</code></pre></div>
+
+<h3>Visualize the graph</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Print ASCII representation</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">get_graph</span><span class="p">()</span><span class="o">.</span><span class="n">draw_ascii</span><span class="p">())</span>
+<span class="c1"># ┌───────────────────────┐</span>
+<span class="c1"># │          __start__          │</span>
+<span class="c1"># └──────────────┬────────────┘</span>
+<span class="c1">#                │</span>
+<span class="c1">#           ┌────▼─────┐</span>
+<span class="c1">#           │  research │◄─┐</span>
+<span class="c1">#           └────┬──────┘  │</span>
+<span class="c1">#                │ (needs_more) ──┘</span>
+<span class="c1">#                │ (analyze)</span>
+<span class="c1">#           ┌────▼──────┐</span>
+<span class="c1">#           │  analyze  │</span>
+<span class="c1">#           └────┬──────┘</span>
+<span class="c1">#                │</span>
+<span class="c1">#           ┌────▼──────┐</span>
+<span class="c1">#           │   answer  │</span>
+<span class="c1">#           └────┬──────┘</span>
+<span class="c1">#                │</span>
+<span class="c1">#         ┌──────▼───────┐</span>
+<span class="c1">#         │   __end__    │</span>
+<span class="c1">#         └──────────────┘</span>
+</code></pre></div>
+
+<h3>Human-in-the-Loop</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.checkpoint.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">MemorySaver</span>
+
+<span class="c1"># MemorySaver: stores checkpoints in RAM (dev/testing only — lost on restart)</span>
+<span class="c1"># For production use: PostgresSaver, RedisSaver — stores state persistently</span>
+<span class="n">checkpointer</span> <span class="o">=</span> <span class="n">MemorySaver</span><span class="p">()</span>
+
+<span class="c1"># interrupt_before=[&quot;answer&quot;] means: STOP execution right BEFORE the &quot;answer&quot; node runs</span>
+<span class="c1"># This lets a human review the research notes before the answer is generated</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="n">checkpointer</span><span class="o">=</span><span class="n">checkpointer</span><span class="p">,</span>     <span class="c1"># Required for human-in-the-loop (saves state between calls)</span>
+    <span class="n">interrupt_before</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;answer&quot;</span><span class="p">]</span>    <span class="c1"># Which nodes to pause before</span>
+<span class="p">)</span>
+
+<span class="c1"># thread_id uniquely identifies this &quot;conversation thread&quot;</span>
+<span class="c1"># Same thread_id = same conversation — checkpointer restores state from this ID</span>
+<span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;thread_id&quot;</span><span class="p">:</span> <span class="s2">&quot;session-42&quot;</span><span class="p">}}</span>
+
+<span class="c1"># First run: executes START → research → analyze → STOPS before &quot;answer&quot;</span>
+<span class="n">state</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;Delete all inactive users from the database&quot;</span><span class="p">,</span>
+     <span class="s2">&quot;research_notes&quot;</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">&quot;answer&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="s2">&quot;needs_more_research&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+    <span class="n">config</span><span class="o">=</span><span class="n">config</span>  <span class="c1"># thread_id tells checkpointer where to save the paused state</span>
+<span class="p">)</span>
+<span class="c1"># state is the CURRENT state (research and analysis done, answer NOT yet generated)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Research done. Awaiting human approval...&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Findings:&quot;</span><span class="p">,</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;research_notes&quot;</span><span class="p">])</span>   <span class="c1"># Human reviews what was found</span>
+
+<span class="c1"># Human decision point: do we want to proceed?</span>
+<span class="n">user_approves</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="k">if</span> <span class="n">user_approves</span><span class="p">:</span>
+    <span class="c1"># Passing None as input means &quot;resume from where we left off&quot;</span>
+    <span class="c1"># LangGraph loads the saved state from the checkpointer using thread_id</span>
+    <span class="c1"># Then continues from the interrupt point (executes &quot;answer&quot; node → END)</span>
+    <span class="n">final_state</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Final answer:&quot;</span><span class="p">,</span> <span class="n">final_state</span><span class="p">[</span><span class="s2">&quot;answer&quot;</span><span class="p">])</span>
+</code></pre></div>
+
+<h3>Streaming intermediate steps</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># app.stream() yields one dict per node execution as they complete</span>
+<span class="c1"># Each yielded dict has ONE key (the node name) and its output as the value</span>
+<span class="c1"># This lets you watch the agent work in real time (great for UIs and debugging)</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">app</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="n">initial_state</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">):</span>
+    <span class="c1"># step is a dict like: {&quot;research&quot;: {&quot;research_notes&quot;: [...]}}</span>
+    <span class="k">for</span> <span class="n">node_name</span><span class="p">,</span> <span class="n">node_output</span> <span class="ow">in</span> <span class="n">step</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== </span><span class="si">{</span><span class="n">node_name</span><span class="si">}</span><span class="s2"> ===&quot;</span><span class="p">)</span>   <span class="c1"># Which node just ran</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">node_output</span><span class="p">)</span>                 <span class="c1"># What state changes it made</span>
+<span class="c1"># Output order shows exactly which nodes ran and in what sequence:</span>
+<span class="c1"># === research ===</span>
+<span class="c1"># {&#39;research_notes&#39;: [&#39;Research finding: ...&#39;]}</span>
+<span class="c1"># === analyze ===</span>
+<span class="c1"># {&#39;research_notes&#39;: [&#39;Analysis: ...&#39;]}</span>
+<span class="c1"># === answer ===</span>
+<span class="c1"># {&#39;answer&#39;: &#39;The answer is...&#39;}</span>
+</code></pre></div>
+
+<h3>Multi-agent system with LangGraph</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Supervisor pattern: a central &quot;manager&quot; agent decides which specialist to call</span>
+<span class="c1"># This is a LOOP — specialists always report back to the supervisor until it says &quot;FINISH&quot;</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">supervisor_node</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reads the conversation and decides which specialist to dispatch next.&quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">([</span>
+        <span class="n">SystemMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="s2">&quot;&quot;&quot;You are a supervisor. Route to the appropriate specialist:</span>
+<span class="s2">        - &quot;researcher&quot;: for factual questions needing search</span>
+<span class="s2">        - &quot;coder&quot;: for programming tasks</span>
+<span class="s2">        - &quot;analyst&quot;: for data analysis tasks</span>
+<span class="s2">        - &quot;FINISH&quot;: when the task is complete</span>
+<span class="s2">        &quot;&quot;&quot;</span><span class="p">),</span>
+        <span class="c1"># state[&quot;messages&quot;][-1] is the LAST message — most recent context</span>
+        <span class="n">HumanMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+    <span class="p">])</span>
+    <span class="c1"># Store the routing decision in state — conditional edge reads this</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;next&quot;</span><span class="p">:</span> <span class="n">response</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">strip</span><span class="p">()}</span>  <span class="c1"># e.g., &quot;researcher&quot; or &quot;FINISH&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">researcher_node</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Specialist: executes the research task and appends result to messages.&quot;&quot;&quot;</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">research_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>   <span class="c1"># Run the researcher sub-agent</span>
+    <span class="c1"># APPEND to messages (don&#39;t replace) — preserves conversation history</span>
+    <span class="c1"># name=&quot;researcher&quot; tags the message so supervisor knows who answered</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">AIMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;output&quot;</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;researcher&quot;</span><span class="p">)]}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">coder_node</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Specialist: executes coding tasks and appends result to messages.&quot;&quot;&quot;</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">code_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">AIMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;output&quot;</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;coder&quot;</span><span class="p">)]}</span>
+
+<span class="n">supervisor_graph</span> <span class="o">=</span> <span class="n">StateGraph</span><span class="p">(</span><span class="n">MultiAgentState</span><span class="p">)</span>
+<span class="n">supervisor_graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">&quot;supervisor&quot;</span><span class="p">,</span> <span class="n">supervisor_node</span><span class="p">)</span>
+<span class="n">supervisor_graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">&quot;researcher&quot;</span><span class="p">,</span> <span class="n">researcher_node</span><span class="p">)</span>
+<span class="n">supervisor_graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">&quot;coder&quot;</span><span class="p">,</span> <span class="n">coder_node</span><span class="p">)</span>
+
+<span class="n">supervisor_graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="s2">&quot;supervisor&quot;</span><span class="p">)</span>  <span class="c1"># Always start at supervisor</span>
+
+<span class="c1"># Lambda reads state[&quot;next&quot;] (set by supervisor_node) and routes accordingly</span>
+<span class="n">supervisor_graph</span><span class="o">.</span><span class="n">add_conditional_edges</span><span class="p">(</span>
+    <span class="s2">&quot;supervisor&quot;</span><span class="p">,</span>
+    <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="s2">&quot;next&quot;</span><span class="p">],</span>   <span class="c1"># Route based on supervisor&#39;s decision stored in state</span>
+    <span class="p">{</span><span class="s2">&quot;researcher&quot;</span><span class="p">:</span> <span class="s2">&quot;researcher&quot;</span><span class="p">,</span> <span class="s2">&quot;coder&quot;</span><span class="p">:</span> <span class="s2">&quot;coder&quot;</span><span class="p">,</span> <span class="s2">&quot;FINISH&quot;</span><span class="p">:</span> <span class="n">END</span><span class="p">}</span>
+    <span class="c1"># &quot;FINISH&quot; → END terminates the graph; otherwise loops to specialist</span>
+<span class="p">)</span>
+<span class="c1"># After each specialist runs, control RETURNS to supervisor (creates the routing loop)</span>
+<span class="n">supervisor_graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">&quot;researcher&quot;</span><span class="p">,</span> <span class="s2">&quot;supervisor&quot;</span><span class="p">)</span>
+<span class="n">supervisor_graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">&quot;coder&quot;</span><span class="p">,</span> <span class="s2">&quot;supervisor&quot;</span><span class="p">)</span>
+<span class="c1"># Loop continues until supervisor returns &quot;FINISH&quot;</span>
+</code></pre></div>
+
+<h3>LangGraph Visual Flow:</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">START</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">supervisor</span><span class="o">]</span><span class="w"> </span><span class="err">──</span><span class="ss">&quot;researcher&quot;</span><span class="err">──→</span><span class="w"> </span><span class="o">[</span><span class="n">researcher</span><span class="o">]</span><span class="w"> </span><span class="err">──→</span><span class="w"> </span><span class="o">[</span><span class="n">supervisor</span><span class="o">]</span>
+<span class="w">              </span><span class="err">│</span><span class="w">                                               </span><span class="err">│</span>
+<span class="w">              </span><span class="err">├──</span><span class="ss">&quot;coder&quot;</span><span class="err">───────────→</span><span class="w"> </span><span class="o">[</span><span class="n">coder</span><span class="o">]</span><span class="w"> </span><span class="err">──────────→</span><span class="w"> </span><span class="o">[</span><span class="n">supervisor</span><span class="o">]</span>
+<span class="w">              </span><span class="err">│</span><span class="w">                                               </span><span class="err">│</span>
+<span class="w">              </span><span class="err">└──</span><span class="ss">&quot;FINISH&quot;</span><span class="err">─────────────────────────────→</span><span class="w"> </span><span class="k">END</span>
+</code></pre></div>
+
+<hr />
+<h2>3.7 Callbacks &amp; Observability</h2>
+<p><strong>Tutor's framing:</strong> Callbacks and tracers hook into every step — essential for debugging and the observability you'll ship in Chapter 17.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.callbacks</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCallbackHandler</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1"># BaseCallbackHandler lets you hook into LangChain&#39;s execution lifecycle</span>
+<span class="c1"># Override event methods to get notified when chains, LLMs, tools start/end/error</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenCostCallback</span><span class="p">(</span><span class="n">BaseCallbackHandler</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Track token usage and cost for every LLM call in a chain.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Accumulators — start at 0 and grow with each LLM call</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">total_prompt_tokens</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">total_completion_tokens</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_llm_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Called automatically AFTER every LLM call completes.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">llm_output</span><span class="p">:</span>
+            <span class="c1"># llm_output contains token usage data from the API response</span>
+            <span class="n">usage</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">llm_output</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;token_usage&quot;</span><span class="p">,</span> <span class="p">{})</span>
+            <span class="c1"># .get() with default 0 prevents KeyError if the field is missing</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">total_prompt_tokens</span> <span class="o">+=</span> <span class="n">usage</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;prompt_tokens&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">total_completion_tokens</span> <span class="o">+=</span> <span class="n">usage</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;completion_tokens&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">estimated_cost</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute estimated API cost based on current token counts.&quot;&quot;&quot;</span>
+        <span class="c1"># GPT-4o pricing: $5/1M input tokens, $15/1M output tokens (as of 2024)</span>
+        <span class="c1"># Divide by 1M (1,000,000) = multiply by 0.000001</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">total_prompt_tokens</span> <span class="o">*</span> <span class="mf">0.000005</span> <span class="o">+</span>    <span class="c1"># $5 / 1M = $0.000005 each</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">total_completion_tokens</span> <span class="o">*</span> <span class="mf">0.000015</span><span class="p">)</span>  <span class="c1"># $15 / 1M = $0.000015 each</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_chain_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Called if any step in the chain raises an exception.&quot;&quot;&quot;</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Chain error: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Create an instance — it accumulates data across the entire chain.invoke() call</span>
+<span class="n">callback</span> <span class="o">=</span> <span class="n">TokenCostCallback</span><span class="p">()</span>
+
+<span class="c1"># Pass callback via config — LangChain passes it to every component in the chain</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;analyst&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;Summarize Q3&quot;</span><span class="p">},</span>
+    <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;callbacks&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">callback</span><span class="p">]}</span>  <span class="c1"># Can pass multiple callbacks</span>
+<span class="p">)</span>
+<span class="c1"># After invoke(): callback has counted tokens from ALL LLM calls in the chain</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cost: $</span><span class="si">{</span><span class="n">callback</span><span class="o">.</span><span class="n">estimated_cost</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What is LCEL and what problems does it solve?</strong></p>
+<blockquote>
+<p>LCEL (LangChain Expression Language) is a declarative way to compose chains using the pipe operator (<code>|</code>). It solves: (1) consistent async/sync interfaces so you don't write two versions of the same chain, (2) built-in streaming for all components, (3) parallel execution with <code>RunnableParallel</code>, (4) easy swapping of components (change LLM provider without rewriting the chain).</p>
+</blockquote>
+<p><strong>Q: When would you choose LangGraph over a simple LangChain chain?</strong></p>
+<blockquote>
+<p>Use LangGraph when you need: (1) loops — the agent might need to retry or gather more info, (2) conditional branching based on state, (3) human-in-the-loop approval workflows, (4) persistent state across multiple API calls, (5) multi-agent systems where agents communicate. Simple Q&amp;A or RAG chains don't need LangGraph.</p>
+</blockquote>
+<p><strong>Q: How does LangGraph handle errors and retries?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">StateGraph</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">flaky_node</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Node that might fail.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">some_condition</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;External service failed&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;result&quot;</span><span class="p">:</span> <span class="s2">&quot;success&quot;</span><span class="p">}</span>
+
+<span class="c1"># Add retry logic in the node itself, or use error edges</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_conditional_edges</span><span class="p">(</span>
+    <span class="s2">&quot;flaky_node&quot;</span><span class="p">,</span>
+    <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="s2">&quot;retry&quot;</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;error&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;next_step&quot;</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Q: How do you persist LangGraph state across server restarts?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.checkpoint.postgres</span><span class="w"> </span><span class="kn">import</span> <span class="n">PostgresSaver</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psycopg</span>
+
+<span class="c1"># Production-grade persistence</span>
+<span class="n">conn</span> <span class="o">=</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">&quot;postgresql:// user:pass@host/db&quot;</span><span class="p">)</span>
+<span class="n">checkpointer</span> <span class="o">=</span> <span class="n">PostgresSaver</span><span class="p">(</span><span class="n">conn</span><span class="p">)</span>
+<span class="n">checkpointer</span><span class="o">.</span><span class="n">setup</span><span class="p">()</span>  <span class="c1"># Creates the checkpoint tables</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">checkpointer</span><span class="o">=</span><span class="n">checkpointer</span><span class="p">)</span>
+<span class="c1"># State is stored in PostgreSQL — survives restarts, scales horizontally</span>
+</code></pre></div>
+
+<p><strong>Q: How would you implement a tool that the agent can call to query your database?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_engine</span><span class="p">,</span> <span class="n">text</span>
+
+<span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s2">&quot;postgresql:// ...&quot;</span><span class="p">)</span>
+
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">query_orders</span><span class="p">(</span><span class="n">customer_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;all&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Query orders for a customer. </span>
+<span class="sd">    Status can be: &#39;pending&#39;, &#39;shipped&#39;, &#39;delivered&#39;, or &#39;all&#39;.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">with</span> <span class="n">engine</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;all&quot;</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="s2">&quot;SELECT * FROM orders WHERE customer_id = :cid LIMIT 10&quot;</span><span class="p">),</span>
+                <span class="p">{</span><span class="s2">&quot;cid&quot;</span><span class="p">:</span> <span class="n">customer_id</span><span class="p">}</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="s2">&quot;SELECT * FROM orders WHERE customer_id = :cid AND status = :s LIMIT 10&quot;</span><span class="p">),</span>
+                <span class="p">{</span><span class="s2">&quot;cid&quot;</span><span class="p">:</span> <span class="n">customer_id</span><span class="p">,</span> <span class="s2">&quot;s&quot;</span><span class="p">:</span> <span class="n">status</span><span class="p">}</span>
+            <span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">_mapping</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">result</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">if</span> <span class="n">rows</span> <span class="k">else</span> <span class="s2">&quot;No orders found&quot;</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: LangChain vs LangGraph — when do you pick Graph?</strong></p>
+<blockquote>
+<p>Use <strong>LangGraph</strong> when you need cycles (agent loops), checkpointing, human-in-the-loop interrupts, or explicit state machines. Use <strong>LCEL chains</strong> for linear RAG (retrieve → format → generate). Graph adds complexity — justify it with persistence or branching requirements.</p>
+</blockquote>
+<p><strong>Q: How do you prevent infinite agent loops?</strong></p>
+<blockquote>
+<p>Max iteration count, token budget, duplicate-action detection, structured stopping conditions in graph edges, and timeout on tool calls. Log each loop iteration in traces for debugging.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>3.8 Production patterns (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> LangGraph moved beyond <code>create_react_agent</code> — production agents need persistence, MCP tools, and structured outputs.</p>
+<h3>MCP tools in LangChain</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># langchain-mcp-adapters: connect MCP servers as LangChain tools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mcp_adapters.client</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiServerMCPClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_react_agent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">MultiServerMCPClient</span><span class="p">({</span>
+    <span class="s2">&quot;github&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;url&quot;</span><span class="p">:</span> <span class="s2">&quot;http://localhost:8080/sse&quot;</span><span class="p">,</span> <span class="s2">&quot;transport&quot;</span><span class="p">:</span> <span class="s2">&quot;sse&quot;</span><span class="p">},</span>
+<span class="p">})</span>
+<span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">get_tools</span><span class="p">()</span>
+<span class="n">agent</span> <span class="o">=</span> <span class="n">create_react_agent</span><span class="p">(</span><span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">),</span> <span class="n">tools</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Structured outputs (prefer over manual parsing)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Answer</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">sources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+<span class="n">completion</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">beta</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Summarize the refund policy.&quot;</span><span class="p">}],</span>
+    <span class="n">response_format</span><span class="o">=</span><span class="n">Answer</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">parsed</span> <span class="o">=</span> <span class="n">completion</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">parsed</span>
+</code></pre></div>
+
+<h3>LangGraph checkpointing (required for production agents)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.checkpoint.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">MemorySaver</span>
+
+<span class="n">checkpointer</span> <span class="o">=</span> <span class="n">MemorySaver</span><span class="p">()</span>  <span class="c1"># Production: SqliteSaver or PostgresSaver</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">checkpointer</span><span class="o">=</span><span class="n">checkpointer</span><span class="p">)</span>
+<span class="c1"># Enables: resume after crash, human-in-the-loop interrupt, thread history</span>
+<span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;thread_id&quot;</span><span class="p">:</span> <span class="s2">&quot;user-123&quot;</span><span class="p">}}</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[(</span><span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;Continue my research&quot;</span><span class="p">)]},</span> <span class="n">config</span><span class="p">)</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>Note:</strong> <code>create_react_agent</code> remains valid for learning; add checkpointing and MCP adapters before shipping.</p>
+</blockquote>
+<p><strong>Next:</strong> <a href="04_model_context_protocol.html">Chapter 4 — Model Context Protocol (MCP) →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="02_javascript_frontend.html">← Ch 2</a>
+      <a class="nav-btn nav-next" href="04_model_context_protocol.html">Ch 4 →</a>
+      <span class="nav-current">Chapter 3</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

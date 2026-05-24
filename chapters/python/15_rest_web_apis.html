@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 15: REST Web APIs (FastAPI)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="14_infrastructure_as_code.html">← Ch 14</a>
+      <a class="nav-btn nav-next" href="16_cicd_pipelines.html">Ch 16 →</a>
+      <span class="nav-current">Chapter 15</span>
+    </div>
+  </nav>
+<h1>Chapter 15: REST Web APIs (FastAPI)</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> Your LLM app exposes an API — FastAPI is the Python standard. Streaming, auth, versioning, and webhooks are how production AI integrates with the rest of the company.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§15.1</td>
+<td>REST Principles (Quick Refresher)</td>
+<td>REST principles refresher — resources, verbs, status codes — applied to AI endpoints.</td>
+</tr>
+<tr>
+<td>§15.2</td>
+<td>Building a GenAI REST API (FastAPI)</td>
+<td>FastAPI GenAI API: request models, dependency injection, and async handlers for LLM calls.</td>
+</tr>
+<tr>
+<td>§15.3</td>
+<td>Streaming Endpoints (SSE)</td>
+<td>SSE streaming endpoints — the standard pattern connecting your Python backend to React frontends.</td>
+</tr>
+<tr>
+<td>§15.4</td>
+<td>API Authentication &amp; Security</td>
+<td>Authentication (JWT, API keys), rate limiting, and input validation — secure every public AI endpoint.</td>
+</tr>
+<tr>
+<td>§15.5</td>
+<td>API Versioning &amp; Documentation</td>
+<td>API versioning and OpenAPI docs — version your prompts and models through the API contract.</td>
+</tr>
+<tr>
+<td>§15.6</td>
+<td>API Integration Patterns for GenAI</td>
+<td>Webhooks, batch endpoints, and async job patterns for long-running AI tasks.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapters 1 and 3. FastAPI + async LLM calls are the backend every frontend chapter expects.</p>
+<p><strong>In production today:</strong> Every GenAI product is an API product. SSE streaming endpoints, API keys, rate limiting, and OpenAPI docs are table stakes for AI engineer interviews and production deployments.</p>
+<p><strong>Checkpoint:</strong> Build a FastAPI endpoint with JWT auth, SSE streaming, and OpenAPI documentation.</p>
+<hr />
+<h2>15.1 REST Principles (Quick Refresher)</h2>
+<p><strong>Tutor's framing:</strong> REST principles refresher — resources, verbs, status codes — applied to AI endpoints.</p>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stateless</strong></td>
+<td>Each request contains all needed info</td>
+<td>Auth token in every request header</td>
+</tr>
+<tr>
+<td><strong>Resource-based</strong></td>
+<td>URLs represent nouns, not verbs</td>
+<td><code>/api/documents/42</code> not <code>/getDocument?id=42</code></td>
+</tr>
+<tr>
+<td><strong>HTTP methods</strong></td>
+<td>GET=read, POST=create, PUT=replace, PATCH=update, DELETE=remove</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Status codes</strong></td>
+<td>200 OK, 201 Created, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 422 Validation Error, 429 Rate Limited, 500 Server Error</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Uniform interface</strong></td>
+<td>Consistent structure across all endpoints</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>HTTP Method Semantics</h3>
+<div class="codehilite"><pre><span></span><code>GET    /api/documents          → List all documents
+GET    /api/documents/{id}     → Get one document
+POST   /api/documents          → Create a new document
+PUT    /api/documents/{id}     → Replace entire document
+PATCH  /api/documents/{id}     → Update specific fields
+DELETE /api/documents/{id}     → Delete a document
+
+GET is idempotent + safe (no side effects)
+PUT/DELETE/PATCH are idempotent (repeat = same result)
+POST is neither (creates a new resource each time)
+</code></pre></div>
+
+<hr />
+<h2>15.2 Building a GenAI REST API (FastAPI)</h2>
+<p><strong>Tutor's framing:</strong> FastAPI GenAI API: request models, dependency injection, and async handlers for LLM calls.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span><span class="p">,</span> <span class="n">BackgroundTasks</span><span class="p">,</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">status</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.middleware.cors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CORSMiddleware</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">field_validator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>
+
+<span class="c1"># FastAPI app with OpenAPI metadata (shown in /docs and /redoc)</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">&quot;GenAI Service&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;RAG-powered chat and document analysis API&quot;</span><span class="p">,</span>
+    <span class="n">version</span><span class="o">=</span><span class="s2">&quot;1.0.0&quot;</span><span class="p">,</span>
+    <span class="n">docs_url</span><span class="o">=</span><span class="s2">&quot;/docs&quot;</span><span class="p">,</span>      <span class="c1"># Interactive Swagger UI: browse and test endpoints in browser</span>
+    <span class="n">redoc_url</span><span class="o">=</span><span class="s2">&quot;/redoc&quot;</span>     <span class="c1"># Alternative API documentation (read-only, nicer format)</span>
+<span class="p">)</span>
+
+<span class="c1"># CORS (Cross-Origin Resource Sharing) middleware:</span>
+<span class="c1"># Browsers block JS requests to a different domain by default</span>
+<span class="c1"># This middleware adds the right headers to allow your frontend to call this API</span>
+<span class="n">app</span><span class="o">.</span><span class="n">add_middleware</span><span class="p">(</span>
+    <span class="n">CORSMiddleware</span><span class="p">,</span>
+    <span class="n">allow_origins</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;http://localhost:3000&quot;</span><span class="p">,</span> <span class="s2">&quot;https://myapp.com&quot;</span><span class="p">],</span>  <span class="c1"># Allowed domains</span>
+    <span class="n">allow_credentials</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># Allow cookies and auth headers</span>
+    <span class="n">allow_methods</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;*&quot;</span><span class="p">],</span>     <span class="c1"># Allow all HTTP methods (GET, POST, DELETE, etc.)</span>
+    <span class="n">allow_headers</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;*&quot;</span><span class="p">],</span>     <span class="c1"># Allow all headers (Content-Type, Authorization, etc.)</span>
+<span class="p">)</span>
+
+<span class="c1"># ── Request/Response Pydantic Models ──────────────────────────────────────────</span>
+<span class="c1"># FastAPI automatically validates incoming request bodies against these models</span>
+<span class="c1"># And serializes response dicts/objects according to the response_model</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ChatRequest</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="c1"># ... = &quot;required&quot; (no default); Field sets constraints and documentation</span>
+    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;User message&quot;</span><span class="p">)</span>
+    <span class="n">conversation_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Existing conversation ID (optional)&quot;</span><span class="p">)</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;LLM model to use&quot;</span><span class="p">)</span>
+    <span class="n">temperature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>   <span class="c1"># ge=0, le=2 enforce API limits</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s1">&#39;message&#39;</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">message_not_whitespace</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="c1"># Custom validation: reject messages that are just spaces</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Message cannot be only whitespace&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>   <span class="c1"># Auto-strip whitespace from valid messages</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Source</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">document</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">page</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>      <span class="c1"># Optional: some sources don&#39;t have page numbers</span>
+    <span class="n">relevance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># Similarity score must be 0-1</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ChatResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">sources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Source</span><span class="p">]</span>
+    <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">tokens_used</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DocumentUploadResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">document_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">chunks_created</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;indexed&quot;</span>   <span class="c1"># Default value</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ErrorResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">detail</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">error_code</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="c1"># ── Endpoints ─────────────────────────────────────────────────────────────────</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+    <span class="s2">&quot;/api/v1/chat&quot;</span><span class="p">,</span>
+    <span class="n">response_model</span><span class="o">=</span><span class="n">ChatResponse</span><span class="p">,</span>        <span class="c1"># FastAPI validates and serializes the return value</span>
+    <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_200_OK</span><span class="p">,</span>     <span class="c1"># 200 for successful operation</span>
+    <span class="n">summary</span><span class="o">=</span><span class="s2">&quot;Chat with RAG&quot;</span><span class="p">,</span>            <span class="c1"># Shown in API docs</span>
+    <span class="n">responses</span><span class="o">=</span><span class="p">{</span>
+        <span class="c1"># Document possible error responses for the API docs</span>
+        <span class="mi">400</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">ErrorResponse</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Invalid request&quot;</span><span class="p">},</span>
+        <span class="mi">429</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">ErrorResponse</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Rate limit exceeded&quot;</span><span class="p">},</span>
+        <span class="mi">500</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">ErrorResponse</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Server error&quot;</span><span class="p">},</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;RAG-powered chat endpoint. Retrieves relevant context and generates an answer.</span>
+<span class="sd">    The docstring becomes the endpoint&#39;s description in the auto-generated API docs.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># 1. Semantic search: embed the question and find relevant document chunks</span>
+        <span class="n">docs</span> <span class="o">=</span> <span class="k">await</span> <span class="n">vector_store</span><span class="o">.</span><span class="n">similarity_search</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+        <span class="c1"># 2. Generate answer grounded in the retrieved context</span>
+        <span class="n">answer</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span>
+            <span class="n">prompt</span><span class="o">=</span><span class="n">build_rag_prompt</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">docs</span><span class="p">),</span>
+            <span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
+            <span class="n">temperature</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">temperature</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Build response — FastAPI serializes this according to ChatResponse schema</span>
+        <span class="k">return</span> <span class="n">ChatResponse</span><span class="p">(</span>
+            <span class="n">answer</span><span class="o">=</span><span class="n">answer</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+            <span class="n">sources</span><span class="o">=</span><span class="p">[</span>
+                <span class="n">Source</span><span class="p">(</span>
+                    <span class="n">document</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;filename&quot;</span><span class="p">],</span>
+                    <span class="n">page</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;page&quot;</span><span class="p">),</span>  <span class="c1"># .get() → None if key doesn&#39;t exist</span>
+                    <span class="n">relevance</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">score</span>
+                <span class="p">)</span>
+                <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span>   <span class="c1"># List comprehension to build sources list</span>
+            <span class="p">],</span>
+            <span class="c1"># Use provided conversation_id OR generate a new UUID if this is a new conversation</span>
+            <span class="n">conversation_id</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">conversation_id</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()),</span>
+            <span class="n">tokens_used</span><span class="o">=</span><span class="n">answer</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">total_tokens</span><span class="p">,</span>
+            <span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="c1"># HTTPException: FastAPI converts this to the right HTTP error response</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Generation failed: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/api/v1/documents/</span><span class="si">{doc_id}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_document</span><span class="p">(</span><span class="n">doc_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="c1"># {doc_id} in the path is a path parameter — extracted from the URL</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">doc_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">doc</span><span class="p">:</span>
+        <span class="c1"># 404 Not Found: standard HTTP code for &quot;resource doesn&#39;t exist&quot;</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+            <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span>
+            <span class="n">detail</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Document </span><span class="si">{</span><span class="n">doc_id</span><span class="si">}</span><span class="s2"> not found&quot;</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">doc</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">&quot;/api/v1/documents/</span><span class="si">{doc_id}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_204_NO_CONTENT</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">delete_document</span><span class="p">(</span><span class="n">doc_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">success</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">doc_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">success</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Document not found&quot;</span><span class="p">)</span>
+    <span class="c1"># 204 No Content: DELETE succeeded, nothing to return in the body</span>
+    <span class="c1"># FastAPI automatically returns an empty response when status_code=204</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/documents&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">DocumentUploadResponse</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">upload_document</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">background_tasks</span><span class="p">:</span> <span class="n">BackgroundTasks</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Upload and index a document asynchronously.</span>
+<span class="sd">    Returns immediately with job ID — indexing runs in the background.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">doc_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())</span>  <span class="c1"># Generate unique ID for this document</span>
+    <span class="c1"># background_tasks.add_task: schedule work to run AFTER the response is sent</span>
+    <span class="c1"># This prevents the client from waiting for potentially slow indexing (30+ seconds)</span>
+    <span class="n">background_tasks</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">index_document</span><span class="p">,</span> <span class="n">doc_id</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+    <span class="c1"># Return immediately — client gets the ID and can check status later</span>
+    <span class="k">return</span> <span class="n">DocumentUploadResponse</span><span class="p">(</span><span class="n">document_id</span><span class="o">=</span><span class="n">doc_id</span><span class="p">,</span> <span class="n">chunks_created</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">&quot;processing&quot;</span><span class="p">)</span>
+
+<span class="c1"># ── Health Check ──────────────────────────────────────────────────────────────</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/health&quot;</span><span class="p">,</span> <span class="n">include_in_schema</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># include_in_schema=False: hidden from API docs</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">health</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Kubernetes/load balancer health check.</span>
+<span class="sd">    Returns 200 if the server is running. Called every few seconds by orchestrators.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;healthy&quot;</span><span class="p">,</span> <span class="s2">&quot;version&quot;</span><span class="p">:</span> <span class="s2">&quot;1.0.0&quot;</span><span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>15.3 Streaming Endpoints (SSE)</h2>
+<p><strong>Tutor's framing:</strong> SSE streaming endpoints — the standard pattern connecting your Python backend to React frontends.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="c1"># Server-Sent Events (SSE) — server pushes tokens to browser as they arrive</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/chat/stream&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat_stream</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Streaming chat endpoint — returns tokens as they&#39;re generated.&quot;&quot;&quot;</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">event_generator</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># Stream LLM tokens</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">llm</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">chunk</span><span class="p">:</span>
+                    <span class="c1"># SSE format: &quot;data: {json}\n\n&quot;</span>
+                    <span class="k">yield</span> <span class="sa">f</span><span class="s2">&quot;data: </span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">&#39;token&#39;</span><span class="p">:</span><span class="w"> </span><span class="n">chunk</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;type&#39;</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;token&#39;</span><span class="p">})</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+                    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Yield control to event loop</span>
+
+            <span class="c1"># Send completion event</span>
+            <span class="k">yield</span> <span class="sa">f</span><span class="s2">&quot;data: </span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">&#39;type&#39;</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;done&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;conversation_id&#39;</span><span class="p">:</span><span class="w"> </span><span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())})</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="sa">f</span><span class="s2">&quot;data: </span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">&#39;type&#39;</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;error&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;detail&#39;</span><span class="p">:</span><span class="w"> </span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)})</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+
+    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span>
+        <span class="n">event_generator</span><span class="p">(),</span>
+        <span class="n">media_type</span><span class="o">=</span><span class="s2">&quot;text/event-stream&quot;</span><span class="p">,</span>
+        <span class="n">headers</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">&quot;Cache-Control&quot;</span><span class="p">:</span> <span class="s2">&quot;no-cache&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;X-Accel-Buffering&quot;</span><span class="p">:</span> <span class="s2">&quot;no&quot;</span><span class="p">,</span>  <span class="c1"># Disable Nginx buffering</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+
+<span class="c1"># Client-side consumption (JavaScript):</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">const response = await fetch(&#39;/api/v1/chat/stream&#39;, {</span>
+<span class="sd">    method: &#39;POST&#39;,</span>
+<span class="sd">    body: JSON.stringify({ message: &#39;Hello&#39; }),</span>
+<span class="sd">    headers: { &#39;Content-Type&#39;: &#39;application/json&#39; }</span>
+<span class="sd">});</span>
+
+<span class="sd">const reader = response.body.getReader();</span>
+<span class="sd">const decoder = new TextDecoder();</span>
+
+<span class="sd">while (true) {</span>
+<span class="sd">    const { done, value } = await reader.read();</span>
+<span class="sd">    if (done) break;</span>
+
+<span class="sd">    const lines = decoder.decode(value).split(&#39;\n&#39;);</span>
+<span class="sd">    for (const line of lines) {</span>
+<span class="sd">        if (line.startsWith(&#39;data: &#39;)) {</span>
+<span class="sd">            const data = JSON.parse(line.slice(6));</span>
+<span class="sd">            if (data.type === &#39;token&#39;) appendToUI(data.token);</span>
+<span class="sd">            if (data.type === &#39;done&#39;) setComplete();</span>
+<span class="sd">        }</span>
+<span class="sd">    }</span>
+<span class="sd">}</span>
+<span class="sd">&quot;&quot;&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>15.4 API Authentication &amp; Security</h2>
+<p><strong>Tutor's framing:</strong> Authentication (JWT, API keys), rate limiting, and input validation — secure every public AI endpoint.</p>
+<h3>JWT Bearer Token Authentication</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">Security</span><span class="p">,</span> <span class="n">HTTPException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.security</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPBearer</span><span class="p">,</span> <span class="n">HTTPAuthorizationCredentials</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jwt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+
+<span class="n">SECRET_KEY</span> <span class="o">=</span> <span class="s2">&quot;your-secret-key-from-env&quot;</span>  <span class="c1"># In production: os.getenv(&quot;JWT_SECRET&quot;)</span>
+<span class="n">ALGORITHM</span> <span class="o">=</span> <span class="s2">&quot;HS256&quot;</span>   <span class="c1"># HMAC-SHA256: the standard JWT signing algorithm</span>
+
+<span class="c1"># HTTPBearer: FastAPI security scheme that extracts the Bearer token from the Authorization header</span>
+<span class="c1"># Expects: &quot;Authorization: Bearer &lt;token&gt;&quot; in the request header</span>
+<span class="n">security</span> <span class="o">=</span> <span class="n">HTTPBearer</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_token</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">role</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="n">expires_hours</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">24</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a signed JWT access token.&quot;&quot;&quot;</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;sub&quot;</span><span class="p">:</span> <span class="n">user_id</span><span class="p">,</span>     <span class="c1"># Subject: who the token is for (standard JWT claim)</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="n">role</span><span class="p">,</span>       <span class="c1"># Custom claim: user&#39;s permission level</span>
+        <span class="s2">&quot;exp&quot;</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">utcnow</span><span class="p">()</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">expires_hours</span><span class="p">),</span>  <span class="c1"># Expiry time</span>
+        <span class="s2">&quot;iat&quot;</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">utcnow</span><span class="p">()</span>   <span class="c1"># Issued At: when the token was created</span>
+    <span class="p">}</span>
+    <span class="c1"># jwt.encode: signs the payload with our secret key using HS256</span>
+    <span class="c1"># Returns a string like &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....&quot;</span>
+    <span class="k">return</span> <span class="n">jwt</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">SECRET_KEY</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="n">ALGORITHM</span><span class="p">)</span>
+
+<span class="c1"># FastAPI Dependency: a function that&#39;s called before the endpoint handler</span>
+<span class="c1"># If it raises HTTPException, the endpoint never runs</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_current_user</span><span class="p">(</span>
+    <span class="c1"># Security(security): instructs FastAPI to extract the Bearer token from the header</span>
+    <span class="n">credentials</span><span class="p">:</span> <span class="n">HTTPAuthorizationCredentials</span> <span class="o">=</span> <span class="n">Security</span><span class="p">(</span><span class="n">security</span><span class="p">)</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Dependency: verify JWT token and return the decoded payload.&quot;&quot;&quot;</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">credentials</span><span class="o">.</span><span class="n">credentials</span>   <span class="c1"># The raw token string (without &quot;Bearer &quot;)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># jwt.decode: verifies the signature AND checks the exp claim</span>
+        <span class="c1"># If expired or signature invalid, raises an exception</span>
+        <span class="n">payload</span> <span class="o">=</span> <span class="n">jwt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">SECRET_KEY</span><span class="p">,</span> <span class="n">algorithms</span><span class="o">=</span><span class="p">[</span><span class="n">ALGORITHM</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">payload</span>   <span class="c1"># Returns the dict: {&quot;sub&quot;: &quot;user123&quot;, &quot;role&quot;: &quot;user&quot;, ...}</span>
+    <span class="k">except</span> <span class="n">jwt</span><span class="o">.</span><span class="n">ExpiredSignatureError</span><span class="p">:</span>
+        <span class="c1"># WWW-Authenticate header tells the client it needs to re-authenticate</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+            <span class="n">status_code</span><span class="o">=</span><span class="mi">401</span><span class="p">,</span>
+            <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Token expired&quot;</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;WWW-Authenticate&quot;</span><span class="p">:</span> <span class="s2">&quot;Bearer&quot;</span><span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">jwt</span><span class="o">.</span><span class="n">InvalidTokenError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+            <span class="n">status_code</span><span class="o">=</span><span class="mi">401</span><span class="p">,</span>
+            <span class="n">detail</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Invalid token: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;WWW-Authenticate&quot;</span><span class="p">:</span> <span class="s2">&quot;Bearer&quot;</span><span class="p">}</span>
+        <span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require_role</span><span class="p">(</span><span class="n">required_role</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Factory function: returns a FastAPI dependency that checks for a specific role.</span>
+<span class="sd">    Usage: Depends(require_role(&quot;admin&quot;)) — creates a dependency on-the-fly.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">role_checker</span><span class="p">(</span><span class="n">user</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_current_user</span><span class="p">)):</span>
+        <span class="c1"># Depends(get_current_user): first verify the JWT token, then check the role</span>
+        <span class="k">if</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;role&quot;</span><span class="p">)</span> <span class="o">!=</span> <span class="n">required_role</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Insufficient permissions&quot;</span><span class="p">)</span>
+            <span class="c1"># 403 Forbidden: authenticated, but not authorized for this action</span>
+        <span class="k">return</span> <span class="n">user</span>
+    <span class="k">return</span> <span class="n">role_checker</span>  <span class="c1"># Return the inner function as a FastAPI dependency</span>
+
+<span class="c1"># Depends(get_current_user): FastAPI calls get_current_user before calling this endpoint</span>
+<span class="c1"># If the token is invalid, get_current_user raises HTTPException → endpoint never runs</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/chat&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">,</span> <span class="n">user</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_current_user</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Request from user: </span><span class="si">{</span><span class="n">user</span><span class="p">[</span><span class="s1">&#39;sub&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>   <span class="c1"># user[&#39;sub&#39;] = user ID from token</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">&quot;/api/v1/documents/</span><span class="si">{doc_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">delete_doc</span><span class="p">(</span><span class="n">doc_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">admin</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">require_role</span><span class="p">(</span><span class="s2">&quot;admin&quot;</span><span class="p">))):</span>
+    <span class="c1"># This endpoint is only callable by users with role=&quot;admin&quot; in their JWT token</span>
+    <span class="o">...</span>
+</code></pre></div>
+
+<h3>Rate Limiting</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">slowapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Limiter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slowapi.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_remote_address</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slowapi.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">RateLimitExceeded</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">JSONResponse</span>
+
+<span class="c1"># Limiter: tracks request counts per client</span>
+<span class="c1"># key_func=get_remote_address: rate limit PER IP ADDRESS (use user ID for per-user limits)</span>
+<span class="n">limiter</span> <span class="o">=</span> <span class="n">Limiter</span><span class="p">(</span><span class="n">key_func</span><span class="o">=</span><span class="n">get_remote_address</span><span class="p">)</span>
+<span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">limiter</span> <span class="o">=</span> <span class="n">limiter</span>   <span class="c1"># Attach to app so slowapi middleware can find it</span>
+
+<span class="c1"># exception_handler: called when a specific exception type is raised anywhere in the app</span>
+<span class="c1"># This replaces the default 429 response with our custom JSON format</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">exception_handler</span><span class="p">(</span><span class="n">RateLimitExceeded</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">rate_limit_handler</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="n">RateLimitExceeded</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">JSONResponse</span><span class="p">(</span>
+        <span class="n">status_code</span><span class="o">=</span><span class="mi">429</span><span class="p">,</span>    <span class="c1"># 429 Too Many Requests</span>
+        <span class="n">content</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">&quot;detail&quot;</span><span class="p">:</span> <span class="s2">&quot;Too many requests&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;retry_after&quot;</span><span class="p">:</span> <span class="n">exc</span><span class="o">.</span><span class="n">retry_after</span>   <span class="c1"># How many seconds to wait before retrying</span>
+        <span class="p">},</span>
+        <span class="c1"># Retry-After header: standard HTTP header telling clients when to retry</span>
+        <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Retry-After&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">retry_after</span><span class="p">)}</span>
+    <span class="p">)</span>
+
+<span class="c1"># @limiter.limit() decorator: apply a rate limit to this specific endpoint</span>
+<span class="c1"># &quot;30/minute&quot;: 30 requests per minute per IP address</span>
+<span class="c1"># Formats: &quot;30/minute&quot;, &quot;1000/hour&quot;, &quot;10/second&quot;, &quot;5/day&quot;</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/chat&quot;</span><span class="p">)</span>
+<span class="nd">@limiter</span><span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="s2">&quot;30/minute&quot;</span><span class="p">)</span>   <span class="c1"># Strict: chat is expensive (LLM + retrieval)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+    <span class="c1"># Note: rate-limited endpoints need &#39;request: Request&#39; as a parameter</span>
+    <span class="c1"># slowapi uses it to extract the client&#39;s IP for rate tracking</span>
+    <span class="o">...</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/embeddings&quot;</span><span class="p">)</span>
+<span class="nd">@limiter</span><span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="s2">&quot;100/minute&quot;</span><span class="p">)</span>  <span class="c1"># More lenient: embeddings are cheaper than full chat</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="o">...</span>
+</code></pre></div>
+
+<h3>API Key Authentication (simpler than JWT for service-to-service)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.security</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIKeyHeader</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">secrets</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+
+<span class="n">api_key_header</span> <span class="o">=</span> <span class="n">APIKeyHeader</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;X-API-Key&quot;</span><span class="p">,</span> <span class="n">auto_error</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="c1"># In production: store hashed keys in database</span>
+<span class="n">API_KEYS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="s2">&quot;user-key-abc123&quot;</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">():</span> <span class="p">{</span><span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="s2">&quot;user1&quot;</span><span class="p">,</span> <span class="s2">&quot;tier&quot;</span><span class="p">:</span> <span class="s2">&quot;basic&quot;</span><span class="p">},</span>
+    <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="s2">&quot;admin-key-xyz789&quot;</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">():</span> <span class="p">{</span><span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="s2">&quot;admin&quot;</span><span class="p">,</span> <span class="s2">&quot;tier&quot;</span><span class="p">:</span> <span class="s2">&quot;premium&quot;</span><span class="p">},</span>
+<span class="p">}</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">verify_api_key</span><span class="p">(</span><span class="n">api_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Security</span><span class="p">(</span><span class="n">api_key_header</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">api_key</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;API key required&quot;</span><span class="p">)</span>
+
+    <span class="n">key_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">api_key</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">key_hash</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">API_KEYS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Invalid API key&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">API_KEYS</span><span class="p">[</span><span class="n">key_hash</span><span class="p">]</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/chat&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">,</span> <span class="n">client</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">verify_api_key</span><span class="p">)):</span>
+    <span class="o">...</span>
+</code></pre></div>
+
+<hr />
+<h2>15.5 API Versioning &amp; Documentation</h2>
+<p><strong>Tutor's framing:</strong> API versioning and OpenAPI docs — version your prompts and models through the API contract.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span>
+
+<span class="c1"># APIRouter: like a mini FastAPI app — groups related endpoints with a shared prefix</span>
+<span class="c1"># All routes added to v1_router get &quot;/api/v1&quot; prepended automatically</span>
+<span class="c1"># tags=[&quot;v1&quot;]: groups these endpoints under a &quot;v1&quot; section in /docs</span>
+
+<span class="n">v1_router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;/api/v1&quot;</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;v1&quot;</span><span class="p">])</span>
+<span class="n">v2_router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;/api/v2&quot;</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;v2&quot;</span><span class="p">])</span>
+
+<span class="nd">@v1_router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/chat&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat_v1</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequestV1</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Original: returns plain answer (DEPRECATED - use v2)&quot;&quot;&quot;</span>
+    <span class="c1"># Old clients can continue using /api/v1/chat indefinitely</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;answer&quot;</span><span class="p">:</span> <span class="n">generate_answer</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">)}</span>
+
+<span class="nd">@v2_router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/chat&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat_v2</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequestV2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;V2: enriched response with confidence scores, citations, conversation tracking&quot;&quot;&quot;</span>
+    <span class="c1"># New clients use /api/v2/chat with the richer response format</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;answer&quot;</span><span class="p">:</span> <span class="s2">&quot;...&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;confidence&quot;</span><span class="p">:</span> <span class="mf">0.92</span><span class="p">,</span>        <span class="c1"># New field: how confident the model is</span>
+        <span class="s2">&quot;sources&quot;</span><span class="p">:</span> <span class="p">[</span><span class="o">...</span><span class="p">],</span>           <span class="c1"># New field: citation links</span>
+        <span class="s2">&quot;conversation_id&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()),</span>  <span class="c1"># New field: for conversation threading</span>
+        <span class="s2">&quot;tokens_used&quot;</span><span class="p">:</span> <span class="mi">234</span>          <span class="c1"># New field: for cost tracking</span>
+    <span class="p">}</span>
+
+<span class="c1"># Register both routers with the app</span>
+<span class="c1"># Requests to /api/v1/chat → chat_v1</span>
+<span class="c1"># Requests to /api/v2/chat → chat_v2</span>
+<span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">v1_router</span><span class="p">)</span>
+<span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">v2_router</span><span class="p">)</span>
+
+<span class="c1"># FastAPI auto-generates complete API documentation from your code:</span>
+<span class="c1"># /docs → Swagger UI: interactive docs where you can call endpoints directly in the browser</span>
+<span class="c1"># /redoc → ReDoc: cleaner read-only documentation, good for sharing with clients</span>
+<span class="c1"># /openapi.json → Machine-readable JSON schema (useful for code generation)</span>
+<span class="c1"># ALL of this is FREE — just run the server, no extra configuration needed</span>
+
+<span class="c1"># Alternative versioning strategies:</span>
+<span class="c1"># Strategy 2: Accept header (less common, more RESTful purists)</span>
+<span class="c1"># Accept: application/vnd.api+json;version=2.0  ← client specifies version in header</span>
+
+<span class="c1"># Strategy 3: Query parameter (easiest for testing, less elegant)</span>
+<span class="c1"># GET /api/chat?version=2  ← version in URL query string</span>
+</code></pre></div>
+
+<h3>API Documentation with OpenAPI</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">&quot;GenAI Platform API&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">## GenAI Platform API</span>
+
+<span class="s2">AI-powered document analysis and chat service.</span>
+
+<span class="s2">### Authentication</span>
+<span class="s2">All endpoints require Bearer token authentication:</span>
+</code></pre></div>
+
+<p>Authorization: Bearer <your-jwt-token></p>
+<div class="codehilite"><pre><span></span><code><span class="err">###</span><span class="w"> </span><span class="n">Rate</span><span class="w"> </span><span class="n">Limits</span>
+<span class="o">-</span><span class="w"> </span><span class="nl">Chat</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="n">req</span><span class="o">/</span><span class="nf">min</span>
+<span class="o">-</span><span class="w"> </span><span class="nl">Embeddings</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="n">req</span><span class="o">/</span><span class="nf">min</span>
+
+<span class="err">###</span><span class="w"> </span><span class="n">Versioning</span>
+<span class="k">Current</span><span class="w"> </span><span class="nl">version</span><span class="p">:</span><span class="w"> </span><span class="n">v1</span><span class="w"> </span><span class="p">(</span><span class="n">v2</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">beta</span><span class="p">)</span>
+<span class="ss">&quot;&quot;&quot;,</span>
+<span class="ss">    version=&quot;</span><span class="mf">1.0.0</span><span class="ss">&quot;,</span>
+<span class="ss">    contact={</span>
+<span class="ss">        &quot;</span><span class="n">name</span><span class="ss">&quot;: &quot;</span><span class="n">Platform</span><span class="w"> </span><span class="n">Team</span><span class="ss">&quot;,</span>
+<span class="ss">        &quot;</span><span class="n">email</span><span class="ss">&quot;: &quot;</span><span class="n">platform</span><span class="nv">@company</span><span class="p">.</span><span class="n">com</span><span class="ss">&quot;</span>
+<span class="ss">    },</span>
+<span class="ss">    license_info={</span>
+<span class="ss">        &quot;</span><span class="n">name</span><span class="ss">&quot;: &quot;</span><span class="n">MIT</span><span class="ss">&quot;,</span>
+<span class="ss">    }</span>
+<span class="ss">)</span>
+
+<span class="ss">class ChatRequest(BaseModel):</span>
+<span class="ss">    message: str = Field(</span>
+<span class="ss">        ...,</span>
+<span class="ss">        example=&quot;</span><span class="n">What</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">refund</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">premium</span><span class="w"> </span><span class="n">members</span><span class="vm">?</span><span class="ss">&quot;,</span>
+<span class="ss">        description=&quot;</span><span class="n">The</span><span class="w"> </span><span class="k">user</span><span class="err">&#39;</span><span class="n">s</span><span class="w"> </span><span class="n">message</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">question</span><span class="ss">&quot;</span>
+<span class="ss">    )</span>
+<span class="ss">    model: str = Field(</span>
+<span class="ss">        default=&quot;</span><span class="n">gpt</span><span class="o">-</span><span class="mi">4</span><span class="n">o</span><span class="ss">&quot;,</span>
+<span class="ss">        example=&quot;</span><span class="n">gpt</span><span class="o">-</span><span class="mi">4</span><span class="n">o</span><span class="ss">&quot;,</span>
+<span class="ss">        description=&quot;</span><span class="n">LLM</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="k">to</span><span class="w"> </span><span class="k">use</span><span class="ss">&quot;</span>
+<span class="ss">    )</span>
+
+<span class="ss">    class Config:</span>
+<span class="ss">        json_schema_extra = {</span>
+<span class="ss">            &quot;</span><span class="n">example</span><span class="ss">&quot;: {</span>
+<span class="ss">                &quot;</span><span class="n">message</span><span class="ss">&quot;: &quot;</span><span class="n">What</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">refund</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">premium</span><span class="w"> </span><span class="n">members</span><span class="vm">?</span><span class="ss">&quot;,</span>
+<span class="ss">                &quot;</span><span class="n">model</span><span class="ss">&quot;: &quot;</span><span class="n">gpt</span><span class="o">-</span><span class="mi">4</span><span class="n">o</span><span class="ss">&quot;,</span>
+<span class="ss">                &quot;</span><span class="n">temperature</span><span class="err">&quot;:</span><span class="w"> </span><span class="mf">0.7</span>
+<span class="w">            </span><span class="err">}</span>
+<span class="w">        </span><span class="err">}</span>
+</code></pre></div>
+
+<hr />
+<h2>15.6 API Integration Patterns for GenAI</h2>
+<p><strong>Tutor's framing:</strong> Webhooks, batch endpoints, and async job patterns for long-running AI tasks.</p>
+<h3>Pattern 1: Webhook (async long-running jobs)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">BackgroundTasks</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/analyze&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">analyze_document</span><span class="p">(</span>
+    <span class="n">request</span><span class="p">:</span> <span class="n">AnalyzeRequest</span><span class="p">,</span>
+    <span class="n">background_tasks</span><span class="p">:</span> <span class="n">BackgroundTasks</span>   <span class="c1"># FastAPI injects this automatically</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Long-running analysis → responds immediately with job ID, processes async.</span>
+
+<span class="sd">    WHY: AI document analysis can take 30+ seconds. Keeping the HTTP connection</span>
+<span class="sd">    open that long is fragile (timeouts, load balancer limits). Instead:</span>
+<span class="sd">    1. Accept the request immediately</span>
+<span class="sd">    2. Start background processing</span>
+<span class="sd">    3. Return job ID (client can poll or receive webhook)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">job_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())</span>   <span class="c1"># Unique identifier for this analysis job</span>
+
+    <span class="c1"># Store initial status in DB/cache so clients can poll it</span>
+    <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;job:</span><span class="si">{</span><span class="n">job_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;pending&quot;</span><span class="p">})</span>
+
+    <span class="c1"># Schedule the actual work to run AFTER the response is sent</span>
+    <span class="c1"># background_tasks.add_task: registers a function to run post-response</span>
+    <span class="c1"># This is non-blocking: the current request handler returns immediately</span>
+    <span class="n">background_tasks</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span>
+        <span class="n">run_analysis_and_callback</span><span class="p">,</span>   <span class="c1"># Function to call</span>
+        <span class="n">job_id</span><span class="o">=</span><span class="n">job_id</span><span class="p">,</span>               <span class="c1"># Arguments passed to the function</span>
+        <span class="n">document_url</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">document_url</span><span class="p">,</span>
+        <span class="n">callback_url</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">callback_url</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Return immediately — client doesn&#39;t wait for analysis to complete</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;job_id&quot;</span><span class="p">:</span> <span class="n">job_id</span><span class="p">,</span>
+        <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;processing&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;estimated_seconds&quot;</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span>
+        <span class="s2">&quot;poll_url&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;/api/v1/jobs/</span><span class="si">{</span><span class="n">job_id</span><span class="si">}</span><span class="s2">&quot;</span>   <span class="c1"># Where to check status</span>
+    <span class="p">}</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/api/v1/jobs/</span><span class="si">{job_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_job_status</span><span class="p">(</span><span class="n">job_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Polling endpoint: client calls this periodically to check if job is done.&quot;&quot;&quot;</span>
+    <span class="n">job</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;job:</span><span class="si">{</span><span class="n">job_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">job</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Job not found&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">job</span>   <span class="c1"># Returns {&quot;status&quot;: &quot;processing&quot;} or {&quot;status&quot;: &quot;complete&quot;, &quot;result&quot;: ...}</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_analysis_and_callback</span><span class="p">(</span><span class="n">job_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">document_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">callback_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Background task: process the document and notify the caller when done.&quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># This can take 10-60 seconds — completely fine in a background task</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">expensive_ai_analysis</span><span class="p">(</span><span class="n">document_url</span><span class="p">)</span>
+
+        <span class="c1"># Update job status to &quot;complete&quot; with the result</span>
+        <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;job:</span><span class="si">{</span><span class="n">job_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;complete&quot;</span><span class="p">,</span> <span class="s2">&quot;result&quot;</span><span class="p">:</span> <span class="n">result</span><span class="p">})</span>
+
+        <span class="c1"># Optional webhook callback: proactively notify the caller instead of making them poll</span>
+        <span class="k">if</span> <span class="n">callback_url</span><span class="p">:</span>
+            <span class="c1"># httpx.AsyncClient: async HTTP client (like requests but async)</span>
+            <span class="c1"># &#39;async with&#39;: ensures the client is properly closed after the request</span>
+            <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">()</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+                <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+                    <span class="n">callback_url</span><span class="p">,</span>
+                    <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;job_id&quot;</span><span class="p">:</span> <span class="n">job_id</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;complete&quot;</span><span class="p">,</span> <span class="s2">&quot;result&quot;</span><span class="p">:</span> <span class="n">result</span><span class="p">},</span>
+                    <span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span>   <span class="c1"># Don&#39;t wait more than 10s for the webhook receiver</span>
+                <span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="c1"># Store failure — don&#39;t silently swallow errors</span>
+        <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;job:</span><span class="si">{</span><span class="n">job_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;failed&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)})</span>
+</code></pre></div>
+
+<h3>Pattern 2: Retry with exponential backoff</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tenacity</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">retry</span><span class="p">,</span>              <span class="c1"># The decorator</span>
+    <span class="n">stop_after_attempt</span><span class="p">,</span> <span class="c1"># When to give up</span>
+    <span class="n">wait_exponential</span><span class="p">,</span>   <span class="c1"># How long to wait between retries</span>
+    <span class="n">retry_if_exception_type</span><span class="p">,</span>  <span class="c1"># Which exceptions trigger a retry</span>
+    <span class="n">before_sleep_log</span>    <span class="c1"># Log before each retry sleep</span>
+<span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># @retry is from the tenacity library — production-grade retry logic</span>
+<span class="c1"># Compose behaviors by combining multiple tenacity primitives:</span>
+<span class="nd">@retry</span><span class="p">(</span>
+    <span class="n">stop</span><span class="o">=</span><span class="n">stop_after_attempt</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>              <span class="c1"># Give up after 4 attempts (1 initial + 3 retries)</span>
+    <span class="n">wait</span><span class="o">=</span><span class="n">wait_exponential</span><span class="p">(</span><span class="n">multiplier</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="mi">30</span><span class="p">),</span>  <span class="c1"># Wait 1s, 2s, 4s, 8s... (capped at 30s)</span>
+    <span class="c1"># Only retry on these specific exception types (don&#39;t retry on authentication errors, etc.)</span>
+    <span class="n">retry</span><span class="o">=</span><span class="n">retry_if_exception_type</span><span class="p">((</span><span class="n">httpx</span><span class="o">.</span><span class="n">ConnectError</span><span class="p">,</span> <span class="n">httpx</span><span class="o">.</span><span class="n">TimeoutException</span><span class="p">)),</span>
+    <span class="c1"># before_sleep: log a WARNING before each retry sleep (so you know it&#39;s retrying)</span>
+    <span class="n">before_sleep</span><span class="o">=</span><span class="n">before_sleep_log</span><span class="p">(</span><span class="n">logger</span><span class="p">,</span> <span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">call_external_api</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Call external LLM API with automatic retry on transient network errors.</span>
+
+<span class="sd">    Retries on: connection errors, timeouts</span>
+<span class="sd">    Does NOT retry on: 400 Bad Request, 401 Unauthorized, 403 Forbidden (fix the code instead)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># httpx.AsyncClient: async HTTP client — must be used inside async functions</span>
+    <span class="c1"># timeout=30.0: global request timeout — raises TimeoutException after 30 seconds</span>
+    <span class="c1"># &#39;async with&#39;: ensures the client is closed and connections released after the block</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+            <span class="s2">&quot;https://api.openai.com/v1/chat/completions&quot;</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Authorization&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Bearer </span><span class="si">{</span><span class="n">API_KEY</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">},</span>
+            <span class="n">json</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}]</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="c1"># raise_for_status(): checks the HTTP status code</span>
+        <span class="c1"># If 4xx or 5xx → raises httpx.HTTPStatusError (does NOT trigger retry — only network errors do)</span>
+        <span class="c1"># If 2xx → returns normally</span>
+        <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;choices&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;message&quot;</span><span class="p">][</span><span class="s2">&quot;content&quot;</span><span class="p">]</span>
+</code></pre></div>
+
+<h3>Pattern 3: Circuit breaker</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">circuitbreaker</span>
+
+<span class="nd">@circuitbreaker</span><span class="o">.</span><span class="n">circuit</span><span class="p">(</span>
+    <span class="n">failure_threshold</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>    <span class="c1"># Open circuit after 5 consecutive failures</span>
+    <span class="n">recovery_timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>    <span class="c1"># Wait 60s before trying again</span>
+    <span class="n">expected_exception</span><span class="o">=</span><span class="n">httpx</span><span class="o">.</span><span class="n">HTTPError</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">call_llm_service</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Circuit breaker prevents cascading failures.</span>
+
+<span class="sd">    States:</span>
+<span class="sd">    - CLOSED: normal operation</span>
+<span class="sd">    - OPEN: all calls fail immediately (after threshold failures)</span>
+<span class="sd">    - HALF-OPEN: one test request (if it succeeds, close; if fails, re-open)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">httpx</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;http://llm-service:8000/generate&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;prompt&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">})</span>
+    <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;text&quot;</span><span class="p">]</span>
+</code></pre></div>
+
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What's the difference between PUT and PATCH?</strong></p>
+<blockquote>
+<p><code>PUT</code> replaces the <strong>entire</strong> resource with the new payload. If a field is missing from the PUT body, it gets deleted/reset. <code>PATCH</code> applies a <strong>partial update</strong> — only the fields in the payload are changed. Example: a user object with 10 fields. If you PATCH with <code>{"email": "new@email.com"}</code>, only the email changes. If you PUT with only <code>{"email": "new@email.com"}</code>, all other 9 fields get reset to null.</p>
+</blockquote>
+<p><strong>Q: What HTTP status codes should a REST API return and when?</strong></p>
+<blockquote>
+<p>200 OK (successful GET/PATCH/PUT), 201 Created (successful POST), 204 No Content (successful DELETE), 400 Bad Request (malformed syntax, invalid data — client's fault), 401 Unauthorized (not authenticated), 403 Forbidden (authenticated but not authorized), 404 Not Found, 409 Conflict (duplicate resource), 422 Unprocessable Entity (validation error — FastAPI default for Pydantic failures), 429 Too Many Requests (rate limit), 500 Internal Server Error, 502 Bad Gateway (upstream service failed), 503 Service Unavailable.</p>
+</blockquote>
+<p><strong>Q: How would you design an API endpoint for a long-running LLM task (e.g., analyzing a 100-page document)?</strong></p>
+<blockquote>
+<p>Use the async job pattern: (1) POST <code>/analyze</code> → immediately returns <code>{"job_id": "abc123", "status": "processing"}</code>. (2) Store job state in Redis/DB. (3) Process in background (Celery, background task, queue). (4) GET <code>/jobs/abc123</code> → client polls for status. (5) Once complete, status changes to "done" with the result. (6) Optional: support webhook callbacks (the server notifies the client instead of polling). This is better than a long HTTP request (which times out, loses connection, blocks server threads).</p>
+</blockquote>
+<p><strong>Q: How does your FastAPI app handle exceptions globally?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">JSONResponse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestValidationError</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">exception_handler</span><span class="p">(</span><span class="n">RequestValidationError</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">validation_exception_handler</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="n">RequestValidationError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return standardized error format for Pydantic validation failures.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">JSONResponse</span><span class="p">(</span>
+        <span class="n">status_code</span><span class="o">=</span><span class="mi">422</span><span class="p">,</span>
+        <span class="n">content</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">&quot;detail&quot;</span><span class="p">:</span> <span class="s2">&quot;Validation error&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;errors&quot;</span><span class="p">:</span> <span class="n">exc</span><span class="o">.</span><span class="n">errors</span><span class="p">(),</span>
+            <span class="s2">&quot;body&quot;</span><span class="p">:</span> <span class="n">exc</span><span class="o">.</span><span class="n">body</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">exception_handler</span><span class="p">(</span><span class="ne">Exception</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">general_exception_handler</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Catch-all: log and return 500 without leaking internal details.&quot;&quot;&quot;</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unhandled exception: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">JSONResponse</span><span class="p">(</span>
+        <span class="n">status_code</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+        <span class="n">content</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;detail&quot;</span><span class="p">:</span> <span class="s2">&quot;Internal server error&quot;</span><span class="p">,</span> <span class="s2">&quot;request_id&quot;</span><span class="p">:</span> <span class="n">request</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">request_id</span><span class="p">}</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: SSE vs WebSocket for streaming chat completions?</strong></p>
+<blockquote>
+<p><strong>SSE</strong> for one-way token streams — simpler, proxy-friendly, auto-reconnect. <strong>WebSocket</strong> when client sends cancel mid-stream or bidirectional tool status. Most RAG APIs use SSE from FastAPI <code>StreamingResponse</code>.</p>
+</blockquote>
+<p><strong>Q: How do you hide LLM API keys from the browser?</strong></p>
+<blockquote>
+<p>Browser calls your <code>/api/chat</code>; server holds provider key. Never expose keys in React env vars prefixed <code>NEXT_PUBLIC_</code> or bundled JS.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>15.7 Advanced API patterns (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Production GenAI APIs mirror OpenAI's surface — even when backed by vLLM.</p>
+<p><strong>OpenAI-compatible proxy:</strong> vLLM and TGI expose <code>/v1/chat/completions</code> — your gateway can route <code>gpt-4o</code> label to self-hosted model transparently.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Client points at your gateway; gateway routes by model name</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">&quot;https://ai-gateway.corp/v1&quot;</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Per-tenant rate limiting:</strong> Use Redis sliding window keyed by <code>tenant_id</code> + <code>model</code> — prevents one customer from exhausting GPU budget.</p>
+<p><strong>Webhook signatures:</strong> Verify <code>X-Signature</code> HMAC on inbound webhooks (Stripe-style) when external systems trigger async AI jobs.</p>
+<p><strong>Next:</strong> <a href="16_cicd_pipelines.html">Chapter 16 — CI/CD Pipelines →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="14_infrastructure_as_code.html">← Ch 14</a>
+      <a class="nav-btn nav-next" href="16_cicd_pipelines.html">Ch 16 →</a>
+      <span class="nav-current">Chapter 15</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

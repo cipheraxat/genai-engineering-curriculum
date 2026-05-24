@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 9: Vector Databases &amp; Efficient Retrieval</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="08_prompt_engineering.html">← Ch 8</a>
+      <a class="nav-btn nav-next" href="10_semantic_search.html">Ch 10 →</a>
+      <span class="nav-current">Chapter 9</span>
+    </div>
+  </nav>
+<h1>Chapter 9: Vector Databases &amp; Efficient Retrieval</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> Vector databases are the memory of RAG. Choosing the right store (pgvector vs Pinecone vs Qdrant) and index type (HNSW vs IVF) affects latency, cost, and recall.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§9.1</td>
+<td>How Vector Search Works</td>
+<td>Vector search finds nearest neighbors in embedding space — cosine similarity and approximate nearest neighbor algorithms make it fast at scale.</td>
+</tr>
+<tr>
+<td>§9.2</td>
+<td>Database Comparison</td>
+<td>ChromaDB, Pinecone, pgvector, Qdrant, Weaviate — each has different ops models.</td>
+</tr>
+<tr>
+<td>§9.3</td>
+<td>Working Examples</td>
+<td>Hands-on examples with real SDKs — copy these patterns into your RAG indexing pipeline.</td>
+</tr>
+<tr>
+<td>§9.4</td>
+<td>Indexing Algorithms</td>
+<td>HNSW, IVF, and Product Quantization trade memory, speed, and recall — tune indexes, don't use defaults blindly.</td>
+</tr>
+<tr>
+<td>§9.5</td>
+<td>Filtering &amp; Metadata</td>
+<td>Metadata filtering (tenant_id, department, date) prevents cross-contamination — mandatory for multi-tenant RAG.</td>
+</tr>
+<tr>
+<td>§9.6</td>
+<td>Production Considerations</td>
+<td>Backup, replication, re-indexing strategy, and monitoring — vector DBs are production infrastructure, not notebooks.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapter 5 (embeddings). This chapter picks the store; Chapter 5 explains what you're storing.</p>
+<p><strong>In production today:</strong> Every serious RAG deployment needs a vector store with metadata filtering, hybrid search support, and production-grade scaling. pgvector is popular for Postgres shops; managed services win for fast time-to-market.</p>
+<p><strong>Checkpoint:</strong> Insert embeddings with metadata filters, run similarity search, and explain HNSW vs IVF trade-offs.</p>
+<hr />
+<h2>9.1 How Vector Search Works</h2>
+<p><strong>Tutor's framing:</strong> Vector search finds nearest neighbors in embedding space — cosine similarity and approximate nearest neighbor algorithms make it fast at scale.</p>
+<p>Traditional DB: <code>WHERE name = 'Alice'</code> — exact match, returns rows where condition is true.</p>
+<p>Vector DB: <code>Find 5 most similar vectors to [0.1, 0.2, ...]</code> — approximate nearest neighbor (ANN) search.</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">Traditional</span><span class="w"> </span><span class="nv">SQL</span><span class="w"> </span><span class="nv">lookup</span>:
+<span class="nv">index</span><span class="w"> </span>→<span class="w"> </span><span class="nv">exact</span><span class="w"> </span><span class="nv">key</span><span class="w"> </span>→<span class="w"> </span><span class="nv">row</span><span class="w">  </span><span class="ss">(</span><span class="nv">O</span><span class="ss">(</span><span class="nv">log</span><span class="w"> </span><span class="nv">n</span><span class="ss">))</span>
+
+<span class="nv">Vector</span><span class="w"> </span><span class="nv">similarity</span><span class="w"> </span><span class="nv">search</span>:
+<span class="nv">query</span><span class="w"> </span><span class="nv">vector</span><span class="w"> </span>→<span class="w"> </span><span class="nv">compute</span><span class="w"> </span><span class="nv">distance</span><span class="w"> </span><span class="nv">to</span><span class="w"> </span><span class="nv">all</span><span class="w"> </span><span class="nv">stored</span><span class="w"> </span><span class="nv">vectors</span><span class="w"> </span>→<span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nv">top</span><span class="o">-</span><span class="nv">k</span><span class="w"> </span><span class="nv">closest</span>
+<span class="ss">(</span><span class="nv">naive</span>:<span class="w"> </span><span class="nv">O</span><span class="ss">(</span><span class="nv">n</span><span class="w"> </span>×<span class="w"> </span><span class="nv">d</span><span class="ss">)</span><span class="w"> </span><span class="nv">where</span><span class="w"> </span><span class="nv">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dimensions</span><span class="ss">)</span>
+
+<span class="nv">With</span><span class="w"> </span><span class="nv">ANN</span><span class="w"> </span><span class="nv">index</span><span class="w"> </span><span class="ss">(</span><span class="nv">HNSW</span><span class="ss">)</span>:
+<span class="nv">query</span><span class="w"> </span><span class="nv">vector</span><span class="w"> </span>→<span class="w"> </span><span class="nv">search</span><span class="w"> </span><span class="nv">graph</span><span class="w"> </span><span class="nv">hierarchy</span><span class="w"> </span>→<span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nv">approximate</span><span class="w"> </span><span class="nv">top</span><span class="o">-</span><span class="nv">k</span>
+<span class="ss">(</span><span class="nv">O</span><span class="ss">(</span><span class="nv">log</span><span class="w"> </span><span class="nv">n</span><span class="ss">)</span><span class="w"> </span><span class="nv">search</span>,<span class="w"> </span><span class="o">~</span><span class="mi">98</span><span class="o">%</span><span class="w"> </span><span class="nv">accuracy</span><span class="ss">)</span>
+</code></pre></div>
+
+<h3>Distance metrics</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cosine_similarity</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure the ANGLE between two vectors (ignores magnitude).</span>
+<span class="sd">    Range: -1 to 1. 1 = identical direction, 0 = 90° apart, -1 = opposite.</span>
+<span class="sd">    Best for: text embeddings — &quot;dog&quot; and &quot;dogs&quot; are similar regardless of doc length.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># np.dot(a, b) = a·b = scalar dot product</span>
+    <span class="c1"># np.linalg.norm(v) = ||v|| = magnitude (length) of vector</span>
+    <span class="c1"># Dividing by magnitudes normalizes out vector length — only direction matters</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">euclidean_distance</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure actual DISTANCE between two points in space.</span>
+<span class="sd">    Range: 0 to ∞. 0 = same point, larger = farther apart.</span>
+<span class="sd">    Best for: image features, geospatial — when magnitude of values matters.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># a - b = element-wise difference vector</span>
+    <span class="c1"># np.linalg.norm() of the difference = its length = Euclidean distance</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dot_product</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Raw dot product — considers both angle AND magnitude.</span>
+<span class="sd">    Best for: normalized vectors (then it equals cosine similarity but faster).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>   <span class="c1"># sum(a[i] * b[i]) for all dimensions</span>
+
+<span class="c1"># For text-embedding-3-small/large: OpenAI normalizes vectors to unit length</span>
+<span class="c1"># So cosine_similarity == dot_product for these embeddings (but dot is faster computationally)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">])</span>
+<span class="c1"># Normalize: divide by magnitude to get unit vector (length = 1.0)</span>
+<span class="c1"># np.linalg.norm(a) = sqrt(0.1² + 0.2² + 0.9²) ≈ 0.9274</span>
+<span class="n">a_norm</span> <span class="o">=</span> <span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="n">b_norm</span> <span class="o">=</span> <span class="n">b</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cosine: </span><span class="si">{</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Dot (normalized): </span><span class="si">{</span><span class="n">dot_product</span><span class="p">(</span><span class="n">a_norm</span><span class="p">,</span><span class="w"> </span><span class="n">b_norm</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># Equivalent for unit vectors</span>
+</code></pre></div>
+
+<hr />
+<h2>9.2 Database Comparison</h2>
+<p><strong>Tutor's framing:</strong> ChromaDB, Pinecone, pgvector, Qdrant, Weaviate — each has different ops models. Pick based on team skills and scale.</p>
+<table>
+<thead>
+<tr>
+<th>Database</th>
+<th>Type</th>
+<th>Hosted?</th>
+<th>Best For</th>
+<th>Weaknesses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pinecone</strong></td>
+<td>Managed</td>
+<td>Yes</td>
+<td>Production, zero-ops</td>
+<td>Vendor lock-in, cost</td>
+</tr>
+<tr>
+<td><strong>Weaviate</strong></td>
+<td>Hybrid</td>
+<td>Both</td>
+<td>Hybrid search (vector + keyword)</td>
+<td>Complex setup</td>
+</tr>
+<tr>
+<td><strong>ChromaDB</strong></td>
+<td>Embedded</td>
+<td>No</td>
+<td>Prototyping, local dev</td>
+<td>Not production-ready</td>
+</tr>
+<tr>
+<td><strong>Qdrant</strong></td>
+<td>Self-hosted</td>
+<td>Both</td>
+<td>High performance, rich filtering</td>
+<td>Requires infra management</td>
+</tr>
+<tr>
+<td><strong>pgvector</strong></td>
+<td>Postgres ext</td>
+<td>Both</td>
+<td>Already using PostgreSQL</td>
+<td>Slower than dedicated DBs</td>
+</tr>
+<tr>
+<td><strong>FAISS</strong></td>
+<td>Library</td>
+<td>No</td>
+<td>Research, offline benchmarking</td>
+<td>No persistence, no filtering</td>
+</tr>
+<tr>
+<td><strong>Milvus</strong></td>
+<td>Distributed</td>
+<td>Both</td>
+<td>Massive scale (billions of vectors)</td>
+<td>Complex deployment</td>
+</tr>
+</tbody>
+</table>
+<h3>Decision guide</h3>
+<div class="codehilite"><pre><span></span><code>&lt; 1M vectors, prototyping → ChromaDB (no setup)
+Already on PostgreSQL → pgvector (no new infrastructure)
+Production, want managed → Pinecone or Qdrant Cloud
+Need hybrid search → Weaviate
+&gt; 100M vectors → Milvus or Qdrant
+On-premise, strict data control → Qdrant self-hosted
+</code></pre></div>
+
+<hr />
+<h2>9.3 Working Examples</h2>
+<p><strong>Tutor's framing:</strong> Hands-on examples with real SDKs — copy these patterns into your RAG indexing pipeline.</p>
+<h3>ChromaDB — Simplest (Great for Dev/Prototyping)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">chromadb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chromadb.utils.embedding_functions</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAIEmbeddingFunction</span>
+
+<span class="c1"># PersistentClient stores data on disk — survives restarts</span>
+<span class="c1"># chromadb.Client() would use in-memory only (lost when process ends)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">chromadb</span><span class="o">.</span><span class="n">PersistentClient</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">&quot;./chroma_db&quot;</span><span class="p">)</span>  <span class="c1"># Data saved to ./chroma_db/ folder</span>
+
+<span class="c1"># Configure which embedding model to use — ChromaDB calls this automatically on add/query</span>
+<span class="n">embedding_function</span> <span class="o">=</span> <span class="n">OpenAIEmbeddingFunction</span><span class="p">(</span>
+    <span class="n">api_key</span><span class="o">=</span><span class="s2">&quot;your-openai-key&quot;</span><span class="p">,</span>
+    <span class="n">model_name</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span>   <span class="c1"># 1536-dim, cost-effective</span>
+<span class="p">)</span>
+
+<span class="c1"># get_or_create_collection: return existing collection if it exists, create if it doesn&#39;t</span>
+<span class="c1"># Idempotent — safe to call on startup without checking if collection exists</span>
+<span class="n">collection</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_or_create_collection</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;company_docs&quot;</span><span class="p">,</span>
+    <span class="n">embedding_function</span><span class="o">=</span><span class="n">embedding_function</span><span class="p">,</span>
+    <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;hnsw:space&quot;</span><span class="p">:</span> <span class="s2">&quot;cosine&quot;</span><span class="p">}</span>   <span class="c1"># cosine = measure angle similarity (best for text)</span>
+    <span class="c1"># Other options: &quot;l2&quot; (Euclidean), &quot;ip&quot; (inner product)</span>
+<span class="p">)</span>
+
+<span class="c1"># ChromaDB auto-embeds documents using the embedding_function — no manual embedding needed</span>
+<span class="n">collection</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+    <span class="n">documents</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">&quot;Our refund policy allows returns within 30 days&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Premium members get 60-day return windows&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Digital products are non-refundable&quot;</span>
+    <span class="p">],</span>
+    <span class="n">metadatas</span><span class="o">=</span><span class="p">[</span>
+        <span class="c1"># Arbitrary metadata — can be used for filtering at query time</span>
+        <span class="p">{</span><span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="s2">&quot;page&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;returns&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="s2">&quot;page&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;returns&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="s2">&quot;page&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;digital&quot;</span><span class="p">},</span>
+    <span class="p">],</span>
+    <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;doc_001&quot;</span><span class="p">,</span> <span class="s2">&quot;doc_002&quot;</span><span class="p">,</span> <span class="s2">&quot;doc_003&quot;</span><span class="p">]</span>   <span class="c1"># Must be unique strings — used for updates/deletes</span>
+<span class="p">)</span>
+
+<span class="c1"># Query: auto-embeds the query text and finds nearest neighbors</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">collection</span><span class="o">.</span><span class="n">query</span><span class="p">(</span>
+    <span class="n">query_texts</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;How long do I have to return something?&quot;</span><span class="p">],</span>   <span class="c1"># Auto-embedded</span>
+    <span class="n">n_results</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>                                                <span class="c1"># Return top-2 most similar</span>
+    <span class="n">where</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;returns&quot;</span><span class="p">},</span>   <span class="c1"># Pre-filter BEFORE vector search (much faster!)</span>
+    <span class="c1"># include: which fields to return — reduces response payload</span>
+    <span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;documents&quot;</span><span class="p">,</span> <span class="s2">&quot;metadatas&quot;</span><span class="p">,</span> <span class="s2">&quot;distances&quot;</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">&quot;documents&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>   <span class="c1"># Outer list=query batch, inner list=results per query</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">&quot;distances&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>   <span class="c1"># [0.15, 0.22] — lower cosine distance = more similar</span>
+
+<span class="c1"># Update: replace document content and/or metadata for existing IDs</span>
+<span class="n">collection</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+    <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;doc_001&quot;</span><span class="p">],</span>
+    <span class="n">documents</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Our refund policy allows returns within 30 days with original receipt&quot;</span><span class="p">],</span>
+    <span class="n">metadatas</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="s2">&quot;page&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;returns&quot;</span><span class="p">,</span> <span class="s2">&quot;updated&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}]</span>
+<span class="p">)</span>
+
+<span class="c1"># Delete by ID — does NOT automatically remove the associated vector</span>
+<span class="n">collection</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;doc_003&quot;</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Total documents: </span><span class="si">{</span><span class="n">collection</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>   <span class="c1"># 2 (deleted doc_003)</span>
+</code></pre></div>
+
+<h3>Pinecone — Production Managed Vector DB</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pinecone</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pinecone</span><span class="p">,</span> <span class="n">ServerlessSpec</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">pc</span> <span class="o">=</span> <span class="n">Pinecone</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="s2">&quot;YOUR_PINECONE_KEY&quot;</span><span class="p">)</span>
+
+<span class="c1"># Create index only if it doesn&#39;t exist (idempotent setup)</span>
+<span class="c1"># Creating an index that exists raises an error — hence the check</span>
+<span class="k">if</span> <span class="s2">&quot;company-docs&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pc</span><span class="o">.</span><span class="n">list_indexes</span><span class="p">()</span><span class="o">.</span><span class="n">names</span><span class="p">():</span>
+    <span class="n">pc</span><span class="o">.</span><span class="n">create_index</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;company-docs&quot;</span><span class="p">,</span>
+        <span class="n">dimension</span><span class="o">=</span><span class="mi">1536</span><span class="p">,</span>          <span class="c1"># MUST match your embedding model&#39;s output dimensions</span>
+                                  <span class="c1"># text-embedding-3-small = 1536, large = 3072</span>
+        <span class="n">metric</span><span class="o">=</span><span class="s2">&quot;cosine&quot;</span><span class="p">,</span>          <span class="c1"># Distance metric for similarity (cosine = best for text)</span>
+        <span class="n">spec</span><span class="o">=</span><span class="n">ServerlessSpec</span><span class="p">(</span>      <span class="c1"># Serverless: auto-scales, no capacity planning needed</span>
+            <span class="n">cloud</span><span class="o">=</span><span class="s2">&quot;aws&quot;</span><span class="p">,</span>
+            <span class="n">region</span><span class="o">=</span><span class="s2">&quot;us-east-1&quot;</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="c1"># Connect to the (now-existing) index</span>
+<span class="n">index</span> <span class="o">=</span> <span class="n">pc</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="s2">&quot;company-docs&quot;</span><span class="p">)</span>
+
+<span class="c1"># &quot;upsert&quot; = INSERT or UPDATE (if ID already exists, replace the vector)</span>
+<span class="c1"># Pinecone vectors need: id (unique string), values (float list), metadata (any dict)</span>
+<span class="n">vectors_to_upsert</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;doc_001&quot;</span><span class="p">,</span>                      <span class="c1"># Unique ID — used for updates/deletes</span>
+        <span class="s2">&quot;values&quot;</span><span class="p">:</span> <span class="n">get_embedding</span><span class="p">(</span><span class="s2">&quot;Our refund policy allows returns within 30 days&quot;</span><span class="p">),</span>
+        <span class="c1"># metadata is stored alongside the vector — returned in query results</span>
+        <span class="c1"># metadata values must be strings, numbers, booleans, or lists thereof</span>
+        <span class="s2">&quot;metadata&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;Our refund policy allows returns within 30 days&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;page&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;returns&quot;</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;doc_002&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;values&quot;</span><span class="p">:</span> <span class="n">get_embedding</span><span class="p">(</span><span class="s2">&quot;Premium members get 60-day return windows&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;metadata&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;Premium members get 60-day return windows&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;page&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;premium&quot;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">]</span>
+
+<span class="c1"># Pinecone recommends batches ≤ 100 vectors for optimal performance</span>
+<span class="c1"># For large datasets: chunk your list and upsert in batches</span>
+<span class="n">batch_size</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">vectors_to_upsert</span><span class="p">),</span> <span class="n">batch_size</span><span class="p">):</span>
+    <span class="c1"># range(0, total, 100) → 0, 100, 200, ...</span>
+    <span class="c1"># vectors_to_upsert[i:i+batch_size] → slice of 100 vectors</span>
+    <span class="n">index</span><span class="o">.</span><span class="n">upsert</span><span class="p">(</span><span class="n">vectors</span><span class="o">=</span><span class="n">vectors_to_upsert</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="n">batch_size</span><span class="p">])</span>
+
+<span class="c1"># Semantic query with metadata pre-filtering</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">query</span><span class="p">(</span>
+    <span class="n">vector</span><span class="o">=</span><span class="n">get_embedding</span><span class="p">(</span><span class="s2">&quot;return policy for premium users&quot;</span><span class="p">),</span>  <span class="c1"># Query vector</span>
+    <span class="n">top_k</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>              <span class="c1"># Return 5 most similar vectors</span>
+    <span class="nb">filter</span><span class="o">=</span><span class="p">{</span>
+        <span class="c1"># Pinecone filter operators: $eq, $ne, $in, $nin, $gt, $gte, $lt, $lte</span>
+        <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;$in&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;returns&quot;</span><span class="p">,</span> <span class="s2">&quot;premium&quot;</span><span class="p">]},</span>   <span class="c1"># category must be one of these values</span>
+        <span class="s2">&quot;page&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;$gte&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>                              <span class="c1"># page number &gt;= 1</span>
+    <span class="p">},</span>
+    <span class="n">include_metadata</span><span class="o">=</span><span class="kc">True</span>  <span class="c1"># Include metadata in results (default: False, saves bandwidth)</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">results</span><span class="p">[</span><span class="s2">&quot;matches&quot;</span><span class="p">]:</span>
+    <span class="c1"># match[&quot;score&quot;]: cosine similarity (0-1, higher = more similar)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Score: </span><span class="si">{</span><span class="n">match</span><span class="p">[</span><span class="s1">&#39;score&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">match</span><span class="p">[</span><span class="s1">&#39;metadata&#39;</span><span class="p">][</span><span class="s1">&#39;text&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Check index stats (total vectors, namespaces, etc.)</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">describe_index_stats</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Total vectors: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">&#39;total_vector_count&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>pgvector — PostgreSQL Extension</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">-- Enable the extension</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">vector</span><span class="p">;</span>
+
+<span class="c1">-- Create table with embedding column</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">id</span><span class="w"> </span><span class="nb">SERIAL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">content</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">embedding</span><span class="w"> </span><span class="n">vector</span><span class="p">(</span><span class="mi">1536</span><span class="p">),</span><span class="w">          </span><span class="c1">-- 1536-dim OpenAI embedding</span>
+<span class="w">    </span><span class="k">source</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">255</span><span class="p">),</span>
+<span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="n">NOW</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">metadata</span><span class="w"> </span><span class="n">JSONB</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="s1">&#39;{}&#39;</span>
+<span class="p">);</span>
+
+<span class="c1">-- Insert a document with its embedding</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="p">(</span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">embedding</span><span class="p">,</span><span class="w"> </span><span class="k">source</span><span class="p">,</span><span class="w"> </span><span class="n">metadata</span><span class="p">)</span><span class="w"> </span>
+<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s1">&#39;Our refund policy allows returns within 30 days&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="s1">&#39;[0.1, 0.2, ...]&#39;</span><span class="p">,</span><span class="w">  </span><span class="c1">-- actual embedding array</span>
+<span class="w">    </span><span class="s1">&#39;policy.pdf&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="s1">&#39;{&quot;page&quot;: 1, &quot;category&quot;: &quot;returns&quot;}&#39;</span><span class="p">::</span><span class="n">jsonb</span>
+<span class="p">);</span>
+
+<span class="c1">-- Cosine similarity search (faster than L2 for text)</span>
+<span class="k">SELECT</span><span class="w"> </span>
+<span class="w">    </span><span class="n">id</span><span class="p">,</span>
+<span class="w">    </span><span class="n">content</span><span class="p">,</span>
+<span class="w">    </span><span class="k">source</span><span class="p">,</span>
+<span class="w">    </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="s1">&#39;[0.1, 0.2, ...]&#39;</span><span class="p">::</span><span class="n">vector</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">similarity</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">documents</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="s1">&#39;[0.1, 0.2, ...]&#39;</span><span class="p">::</span><span class="n">vector</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">7</span><span class="w">  </span><span class="c1">-- Minimum similarity threshold</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="s1">&#39;[0.1, 0.2, ...]&#39;</span><span class="w">  </span><span class="c1">-- &lt;=&gt; operator = cosine distance</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+
+<span class="c1">-- L2 distance (Euclidean)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;-&gt;</span><span class="w"> </span><span class="s1">&#39;[0.1, 0.2, ...]&#39;</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">l2_distance</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">l2_distance</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+
+<span class="c1">-- Inner product (for dot product similarity on normalized vectors)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;#&gt;</span><span class="w"> </span><span class="s1">&#39;[0.1, 0.2, ...]&#39;</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">dot_product</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;#&gt;</span><span class="w"> </span><span class="s1">&#39;[0.1, 0.2, ...]&#39;</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+
+<span class="c1">-- HNSW index for fast ANN search (must choose metric at index creation time)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">hnsw</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="n">vector_cosine_ops</span><span class="p">)</span>
+<span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="n">ef_construction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">64</span><span class="p">);</span>
+<span class="c1">-- m: number of connections per node (higher = better recall, more memory)</span>
+<span class="c1">-- ef_construction: search depth during build (higher = better index quality, slower build)</span>
+
+<span class="c1">-- Hybrid search: combine vector similarity with keyword search</span>
+<span class="k">SELECT</span><span class="w"> </span>
+<span class="w">    </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">,</span>
+<span class="w">    </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="n">query_embedding</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">vector_score</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ts_rank</span><span class="p">(</span><span class="n">to_tsvector</span><span class="p">(</span><span class="s1">&#39;english&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">),</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">text_score</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="mi">0</span><span class="p">.</span><span class="mi">6</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="n">query_embedding</span><span class="p">))</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ts_rank</span><span class="p">(</span><span class="n">to_tsvector</span><span class="p">(</span><span class="s1">&#39;english&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">),</span><span class="w"> </span><span class="n">query</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">combined_score</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">documents</span><span class="p">,</span><span class="w"> </span><span class="n">to_tsquery</span><span class="p">(</span><span class="s1">&#39;english&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;refund &amp; policy&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">query</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">to_tsvector</span><span class="p">(</span><span class="s1">&#39;english&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">)</span><span class="w"> </span><span class="o">@@</span><span class="w"> </span><span class="n">query</span>
+<span class="w">   </span><span class="k">OR</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">embedding</span><span class="w"> </span><span class="o">&lt;=&gt;</span><span class="w"> </span><span class="n">query_embedding</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">7</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">combined_score</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+</code></pre></div>
+
+<h3>pgvector in Python</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncpg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="n">openai_client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">embed_and_store</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">conn</span><span class="p">:</span> <span class="n">asyncpg</span><span class="o">.</span><span class="n">Connection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Embed text using OpenAI and store the vector in PostgreSQL.&quot;&quot;&quot;</span>
+    <span class="c1"># Get the embedding vector (list of 1536 floats)</span>
+    <span class="n">embedding</span> <span class="o">=</span> <span class="n">openai_client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="p">[</span><span class="n">text</span><span class="p">]</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">embedding</span>
+
+    <span class="c1"># pgvector requires the vector as a string in format &quot;[f1,f2,f3,...]&quot;</span>
+    <span class="c1"># (PostgreSQL&#39;s vector type doesn&#39;t accept Python lists directly)</span>
+    <span class="n">vector_str</span> <span class="o">=</span> <span class="s2">&quot;[&quot;</span> <span class="o">+</span> <span class="s2">&quot;,&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">embedding</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;]&quot;</span>
+
+    <span class="c1"># $2::vector casts the string to pgvector&#39;s &#39;vector&#39; type</span>
+    <span class="c1"># RETURNING id: get the auto-generated primary key of the inserted row</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">fetchrow</span><span class="p">(</span>
+        <span class="s2">&quot;INSERT INTO documents (content, embedding, source) VALUES ($1, $2::vector, $3) RETURNING id&quot;</span><span class="p">,</span>
+        <span class="n">text</span><span class="p">,</span> <span class="n">vector_str</span><span class="p">,</span> <span class="n">source</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">]</span>   <span class="c1"># Return the new document&#39;s ID</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">semantic_search</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">conn</span><span class="p">:</span> <span class="n">asyncpg</span><span class="o">.</span><span class="n">Connection</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find the k most semantically similar documents to the query.&quot;&quot;&quot;</span>
+    <span class="n">query_emb</span> <span class="o">=</span> <span class="n">openai_client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="p">[</span><span class="n">query</span><span class="p">]</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">embedding</span>
+
+    <span class="n">vector_str</span> <span class="o">=</span> <span class="s2">&quot;[&quot;</span> <span class="o">+</span> <span class="s2">&quot;,&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">query_emb</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;]&quot;</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        SELECT id, content, source,</span>
+<span class="s2">               -- &lt;=&gt; operator: cosine DISTANCE (0=identical, 2=opposite)</span>
+<span class="s2">               -- 1 - distance = cosine SIMILARITY (1=identical, -1=opposite)</span>
+<span class="s2">               1 - (embedding &lt;=&gt; $1::vector) AS similarity</span>
+<span class="s2">        FROM documents</span>
+<span class="s2">        -- ORDER BY the raw distance (ascending = most similar first)</span>
+<span class="s2">        -- The HNSW index uses this for fast ANN search</span>
+<span class="s2">        ORDER BY embedding &lt;=&gt; $1::vector</span>
+<span class="s2">        LIMIT $2   -- $2 is parameterized to prevent SQL injection</span>
+<span class="s2">    &quot;&quot;&quot;</span><span class="p">,</span> <span class="n">vector_str</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+
+    <span class="c1"># asyncpg rows are Record objects — dict(row) converts to regular Python dict</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+</code></pre></div>
+
+<hr />
+<h2>9.4 Indexing Algorithms</h2>
+<p><strong>Tutor's framing:</strong> HNSW, IVF, and Product Quantization trade memory, speed, and recall — tune indexes, don't use defaults blindly.</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Search Speed</th>
+<th>Recall</th>
+<th>Memory</th>
+<th>Best For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flat (Brute Force)</strong></td>
+<td>O(n) — slow</td>
+<td>100% (exact)</td>
+<td>Low</td>
+<td>Small datasets &lt; 10K, testing</td>
+</tr>
+<tr>
+<td><strong>IVF (Inverted File)</strong></td>
+<td>Fast</td>
+<td>~95%</td>
+<td>Medium</td>
+<td>Large datasets with query time budget</td>
+</tr>
+<tr>
+<td><strong>HNSW (Hierarchical NSW)</strong></td>
+<td>Very Fast</td>
+<td>~98-99%</td>
+<td>High</td>
+<td>Production default — best recall/speed tradeoff</td>
+</tr>
+<tr>
+<td><strong>PQ (Product Quantization)</strong></td>
+<td>Fastest</td>
+<td>~85-90%</td>
+<td>Very Low</td>
+<td>Billions of vectors, memory-constrained</td>
+</tr>
+<tr>
+<td><strong>ScaNN (Google)</strong></td>
+<td>Very Fast</td>
+<td>~97%</td>
+<td>Medium</td>
+<td>Google-scale deployments</td>
+</tr>
+</tbody>
+</table>
+<h3>Understanding HNSW</h3>
+<div class="codehilite"><pre><span></span><code>HNSW (Hierarchical Navigable Small World) builds a multi-layered graph:
+
+Layer 2 (sparse): A ──── E ──── I
+                  │              │
+Layer 1 (medium): A ── C ── E ── G ── I
+                  │    │    │    │    │  
+Layer 0 (dense):  A-B-C-D-E-F-G-H-I-J  (all nodes connected to neighbors)
+
+Search: Start at top layer (few nodes, long jumps) → navigate down layers → 
+        final answer from dense bottom layer.
+
+Like finding a city: continent → country → state → city → street → house
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># FAISS (Facebook AI Similarity Search) — industry-standard ANN library</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">faiss</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">dimension</span> <span class="o">=</span> <span class="mi">1536</span>  <span class="c1"># Must match embedding model&#39;s output size</span>
+
+<span class="c1"># ── HNSW Index ──────────────────────────────────────────────────────────────</span>
+<span class="c1"># IndexHNSWFlat: HNSW graph, exact (not quantized) vectors</span>
+<span class="c1"># Second arg M=32: each node connects to 32 neighbors in the graph</span>
+<span class="c1"># Higher M = better recall + more memory usage + slower build</span>
+<span class="n">index</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">IndexHNSWFlat</span><span class="p">(</span><span class="n">dimension</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
+
+<span class="c1"># efConstruction: how deep to search during index BUILD (affects index quality)</span>
+<span class="c1"># Higher = better recall at query time, but slower to build the index</span>
+<span class="n">index</span><span class="o">.</span><span class="n">hnsw</span><span class="o">.</span><span class="n">efConstruction</span> <span class="o">=</span> <span class="mi">200</span>
+
+<span class="c1"># efSearch: how deep to search during QUERY time (affects query quality)</span>
+<span class="c1"># Higher = better recall, slower queries — tune this for your latency budget</span>
+<span class="n">index</span><span class="o">.</span><span class="n">hnsw</span><span class="o">.</span><span class="n">efSearch</span> <span class="o">=</span> <span class="mi">64</span>
+
+<span class="c1"># FAISS requires numpy float32 arrays — Python lists or float64 won&#39;t work</span>
+<span class="n">embeddings</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">your_embeddings</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="c1"># index.add() adds ALL vectors at once — ID = sequential integer starting at 0</span>
+<span class="n">index</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
+
+<span class="c1"># Search: input must be 2D (batch of queries) even for a single query</span>
+<span class="n">query_vec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">your_query_embedding</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>  <span class="c1"># Shape: (1, 1536)</span>
+<span class="c1"># Returns: distances and indices — both shape (n_queries, k)</span>
+<span class="n">distances</span><span class="p">,</span> <span class="n">indices</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query_vec</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="c1"># distances[0] = distances for first (only) query; indices[0] = positions in the original array</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Top-5 results: indices=</span><span class="si">{</span><span class="n">indices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, distances=</span><span class="si">{</span><span class="n">distances</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Persist the index to disk (includes all vectors and the graph structure)</span>
+<span class="n">faiss</span><span class="o">.</span><span class="n">write_index</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="s2">&quot;my_index.faiss&quot;</span><span class="p">)</span>
+<span class="n">loaded_index</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">read_index</span><span class="p">(</span><span class="s2">&quot;my_index.faiss&quot;</span><span class="p">)</span>  <span class="c1"># Load later without re-indexing</span>
+
+<span class="c1"># ── IVF (Inverted File) Index for Large Datasets (100K+ vectors) ─────────────</span>
+<span class="n">nlist</span> <span class="o">=</span> <span class="mi">100</span>          <span class="c1"># Number of Voronoi cells to partition the space into</span>
+<span class="n">quantizer</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">IndexHNSWFlat</span><span class="p">(</span><span class="n">dimension</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>   <span class="c1"># HNSW is used as the coarse quantizer</span>
+<span class="c1"># faiss.METRIC_INNER_PRODUCT: use dot product similarity (for normalized vectors = cosine)</span>
+<span class="n">index</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">IndexIVFFlat</span><span class="p">(</span><span class="n">quantizer</span><span class="p">,</span> <span class="n">dimension</span><span class="p">,</span> <span class="n">nlist</span><span class="p">,</span> <span class="n">faiss</span><span class="o">.</span><span class="n">METRIC_INNER_PRODUCT</span><span class="p">)</span>
+<span class="c1"># IVF REQUIRES training: it learns where to place the Voronoi cell centroids</span>
+<span class="c1"># Train on a representative sample of your data (ideally 10-100× nlist vectors)</span>
+<span class="n">index</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
+<span class="n">index</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
+<span class="c1"># nprobe: how many Voronoi cells to search at query time</span>
+<span class="c1"># nprobe=1: fastest, lowest recall. nprobe=nlist: exact, slowest. 10 is a good balance.</span>
+<span class="n">index</span><span class="o">.</span><span class="n">nprobe</span> <span class="o">=</span> <span class="mi">10</span>
+</code></pre></div>
+
+<hr />
+<h2>9.5 Filtering &amp; Metadata</h2>
+<p><strong>Tutor's framing:</strong> Metadata filtering (tenant_id, department, date) prevents cross-contamination — mandatory for multi-tenant RAG.</p>
+<p>A key advantage of vector DBs over FAISS is <strong>pre-filtering</strong> by metadata before ANN search.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Qdrant — excels at rich metadata filtering COMBINED with vector search</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qdrant_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">QdrantClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qdrant_client.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Distance</span><span class="p">,</span> <span class="n">VectorParams</span><span class="p">,</span> <span class="n">PointStruct</span><span class="p">,</span>
+    <span class="n">Filter</span><span class="p">,</span> <span class="n">FieldCondition</span><span class="p">,</span> <span class="n">MatchValue</span><span class="p">,</span> <span class="n">Range</span>
+<span class="p">)</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">QdrantClient</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s2">&quot;http://localhost:6333&quot;</span><span class="p">)</span>
+
+<span class="c1"># Create the collection — define vector size and similarity metric</span>
+<span class="c1"># size=1536 MUST match your embedding model&#39;s output dimensions</span>
+<span class="c1"># Distance.COSINE: measure similarity by angle (best for text)</span>
+<span class="n">client</span><span class="o">.</span><span class="n">create_collection</span><span class="p">(</span>
+    <span class="n">collection_name</span><span class="o">=</span><span class="s2">&quot;company_docs&quot;</span><span class="p">,</span>
+    <span class="n">vectors_config</span><span class="o">=</span><span class="n">VectorParams</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1536</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="n">Distance</span><span class="o">.</span><span class="n">COSINE</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># PointStruct = one item: id + vector + payload (metadata)</span>
+<span class="c1"># payload can contain any nested data (unlike Pinecone which has restrictions)</span>
+<span class="n">client</span><span class="o">.</span><span class="n">upsert</span><span class="p">(</span>
+    <span class="n">collection_name</span><span class="o">=</span><span class="s2">&quot;company_docs&quot;</span><span class="p">,</span>
+    <span class="n">points</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">PointStruct</span><span class="p">(</span>
+            <span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>                                 <span class="c1"># Unique integer or UUID</span>
+            <span class="n">vector</span><span class="o">=</span><span class="n">get_embedding</span><span class="p">(</span><span class="s2">&quot;Premium refund policy&quot;</span><span class="p">),</span>
+            <span class="n">payload</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;Premium members get 60-day returns&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;department&quot;</span><span class="p">:</span> <span class="s2">&quot;sales&quot;</span><span class="p">,</span>            <span class="c1"># Used for department-based filtering</span>
+                <span class="s2">&quot;access_level&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>                <span class="c1"># Used for access control filtering</span>
+                <span class="s2">&quot;created_year&quot;</span><span class="p">:</span> <span class="mi">2024</span><span class="p">,</span>
+                <span class="s2">&quot;tags&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;premium&quot;</span><span class="p">,</span> <span class="s2">&quot;returns&quot;</span><span class="p">]</span>    <span class="c1"># Array field — can match any element</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+
+<span class="c1"># Qdrant&#39;s filter system is more expressive than Pinecone&#39;s:</span>
+<span class="c1"># must=[...]: ALL conditions must be true (like SQL AND)</span>
+<span class="c1"># should=[...]: AT LEAST ONE condition must be true (like SQL OR)</span>
+<span class="c1"># must_not=[...]: NONE of these conditions can be true (like SQL NOT)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+    <span class="n">collection_name</span><span class="o">=</span><span class="s2">&quot;company_docs&quot;</span><span class="p">,</span>
+    <span class="n">query_vector</span><span class="o">=</span><span class="n">get_embedding</span><span class="p">(</span><span class="s2">&quot;return policy&quot;</span><span class="p">),</span>   <span class="c1"># Embed the query text</span>
+    <span class="n">limit</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>                                        <span class="c1"># Return top-5 results</span>
+    <span class="n">query_filter</span><span class="o">=</span><span class="n">Filter</span><span class="p">(</span>
+        <span class="n">must</span><span class="o">=</span><span class="p">[</span>
+            <span class="c1"># FieldCondition with MatchValue: exact equality match</span>
+            <span class="n">FieldCondition</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;department&quot;</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">MatchValue</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s2">&quot;sales&quot;</span><span class="p">)),</span>
+            <span class="c1"># FieldCondition with Range: numeric range filter (like SQL BETWEEN)</span>
+            <span class="n">FieldCondition</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;access_level&quot;</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="n">Range</span><span class="p">(</span><span class="n">gte</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">lte</span><span class="o">=</span><span class="mi">3</span><span class="p">)),</span>
+        <span class="p">],</span>
+        <span class="n">should</span><span class="o">=</span><span class="p">[</span>
+            <span class="c1"># Tags is an array — MatchValue checks if &quot;premium&quot; is ANY element in the array</span>
+            <span class="n">FieldCondition</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;tags&quot;</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">MatchValue</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s2">&quot;premium&quot;</span><span class="p">)),</span>
+        <span class="p">]</span>
+    <span class="p">),</span>
+    <span class="n">with_payload</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>        <span class="c1"># Include payload (metadata) in results</span>
+    <span class="n">score_threshold</span><span class="o">=</span><span class="mf">0.7</span>       <span class="c1"># Filter out results below 0.7 cosine similarity</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+    <span class="c1"># result.score = cosine similarity (0-1 after normalization)</span>
+    <span class="c1"># result.payload = the dict we stored as payload</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Score: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">score</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">payload</span><span class="p">[</span><span class="s1">&#39;text&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>9.6 Production Considerations</h2>
+<p><strong>Tutor's framing:</strong> Backup, replication, re-indexing strategy, and monitoring — vector DBs are production infrastructure, not notebooks.</p>
+<h3>Batching for efficiency</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">bulk_embed_and_upsert</span><span class="p">(</span>
+    <span class="n">texts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">metadata</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span>
+    <span class="n">collection</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Efficiently embed and store large volumes of documents.</span>
+
+<span class="sd">    Why batch? Calling embeddings.create() for each doc individually = N API calls.</span>
+<span class="sd">    Calling with batch_size=100 = N/100 API calls. Same cost, 100x fewer round trips.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">total_stored</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="c1"># Process in chunks: range(0, total, 100) gives start indices: 0, 100, 200, ...</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">),</span> <span class="n">batch_size</span><span class="p">):</span>
+        <span class="c1"># Slice current batch from the full lists</span>
+        <span class="n">batch_texts</span> <span class="o">=</span> <span class="n">texts</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">batch_size</span><span class="p">]</span>
+        <span class="n">batch_metadata</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">batch_size</span><span class="p">]</span>
+
+        <span class="c1"># ONE API call for up to 100 texts — OpenAI accepts up to 2048 inputs per call</span>
+        <span class="c1"># This is the key optimization: batch requests save time and money</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">openai_client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span>
+            <span class="nb">input</span><span class="o">=</span><span class="n">batch_texts</span>    <span class="c1"># List of strings — all embedded in one request</span>
+        <span class="p">)</span>
+        <span class="c1"># response.data is ordered same as input — data[0].embedding corresponds to batch_texts[0]</span>
+        <span class="n">embeddings</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">embedding</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">data</span><span class="p">]</span>
+
+        <span class="c1"># Store all batch vectors at once (also more efficient than one at a time)</span>
+        <span class="n">collection</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+            <span class="n">documents</span><span class="o">=</span><span class="n">batch_texts</span><span class="p">,</span>
+            <span class="n">embeddings</span><span class="o">=</span><span class="n">embeddings</span><span class="p">,</span>      <span class="c1"># Pre-computed embeddings (skip re-embedding)</span>
+            <span class="n">metadatas</span><span class="o">=</span><span class="n">batch_metadata</span><span class="p">,</span>
+            <span class="c1"># Generate unique IDs: doc_0, doc_1, ..., doc_99 for first batch</span>
+            <span class="c1"># doc_100, doc_101, ... for second batch, etc.</span>
+            <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;doc_</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="n">j</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">batch_texts</span><span class="p">))]</span>
+        <span class="p">)</span>
+
+        <span class="n">total_stored</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">batch_texts</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Stored </span><span class="si">{</span><span class="n">total_stored</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">)</span><span class="si">}</span><span class="s2"> documents&quot;</span><span class="p">)</span>   <span class="c1"># Progress tracking</span>
+
+    <span class="k">return</span> <span class="n">total_stored</span>
+</code></pre></div>
+
+<h3>Deduplication before indexing</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">deduplicate_documents</span><span class="p">(</span><span class="n">documents</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove duplicate content before embedding (saves cost).&quot;&quot;&quot;</span>
+    <span class="n">seen_hashes</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">unique_docs</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">documents</span><span class="p">:</span>
+        <span class="c1"># Create hash of content for fast comparison</span>
+        <span class="n">content_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">doc</span><span class="p">[</span><span class="s2">&quot;content&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">content_hash</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen_hashes</span><span class="p">:</span>
+            <span class="n">seen_hashes</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">content_hash</span><span class="p">)</span>
+            <span class="n">doc</span><span class="p">[</span><span class="s2">&quot;content_hash&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">content_hash</span>
+            <span class="n">unique_docs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
+
+    <span class="n">duplicates</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">documents</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_docs</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Removed </span><span class="si">{</span><span class="n">duplicates</span><span class="si">}</span><span class="s2"> duplicates (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">unique_docs</span><span class="p">)</span><span class="si">}</span><span class="s2"> unique)&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">unique_docs</span>
+</code></pre></div>
+
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What is the difference between HNSW and IVF indexing?</strong></p>
+<blockquote>
+<p><strong>HNSW</strong> (Hierarchical Navigable Small World) builds a multi-layer graph where each node connects to its nearest neighbors. Search starts from the top (sparse, long-range connections) and refines down through dense layers — like navigating from continent to city. Recall ~98%, no training needed, high memory use. <strong>IVF</strong> (Inverted File) clusters vectors into Voronoi cells, and searches only the nearest N cells. Lower memory, requires training on data. <strong>HNSW is the default choice</strong> for most production use cases. Use IVF when memory is a constraint.</p>
+</blockquote>
+<p><strong>Q: When would you choose pgvector over Pinecone?</strong></p>
+<blockquote>
+<p>Use pgvector when: (1) you already have PostgreSQL infrastructure and want to avoid adding another service, (2) you need ACID transactions that span both vector and regular data (e.g., update a product record AND its embedding atomically), (3) your scale is under 1M vectors (pgvector performs well at this scale), (4) you need complex SQL joins between vector results and regular tables. Use Pinecone when: you need zero-ops management, are operating at billions of vectors, or need the highest QPS with simple queries.</p>
+</blockquote>
+<p><strong>Q: How do you handle updating embeddings when your embedding model changes?</strong></p>
+<blockquote>
+<p>Re-embedding entire datasets is expensive. Strategy: (1) Version your embeddings — store which model was used in metadata. (2) Use a compatibility layer: run both models in parallel for new documents. (3) Lazy migration: when a document is accessed, re-embed it with the new model and update. (4) Background job: slowly migrate existing embeddings during off-peak hours. (5) For major model changes (different dimensions): create a new collection/index, migrate data, then switch traffic using feature flags.</p>
+</blockquote>
+<p><strong>Q: What is cosine similarity vs. L2 distance and when do you use each?</strong></p>
+<blockquote>
+<p><strong>Cosine similarity</strong> measures the angle between vectors (ignores magnitude). Best for text embeddings where length of content shouldn't affect similarity — "dog" and "dogs" should be very similar regardless of how many times the word appears. <strong>L2 (Euclidean) distance</strong> measures actual spatial distance (considers magnitude). Better for image embeddings, geospatial data, or when the scale/intensity of values matters. For text with OpenAI embeddings, always use cosine similarity.</p>
+</blockquote>
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: How do you prevent cross-tenant leakage in a shared vector index?</strong></p>
+<blockquote>
+<p>Mandatory <code>tenant_id</code> filter in every vector query at the DB layer — never app-only filtering. Integration tests that query as tenant A must never return tenant B docs. Consider separate indexes for regulated tenants.</p>
+</blockquote>
+<p><strong>Q: HNSW vs IVF — when do you pick each?</strong></p>
+<blockquote>
+<p><strong>HNSW:</strong> higher recall, more RAM, default for &lt;10M vectors. <strong>IVF:</strong> lower memory, faster build, tunable <code>nprobe</code> — better for very large corpora when slight recall loss is acceptable.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>9.7 Enterprise vector store patterns (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> At scale, isolation and migration matter as much as index type.</p>
+<p><strong>Hybrid at scale:</strong> OpenSearch and Elasticsearch now offer dense + BM25 hybrid in one cluster — popular when teams already run ELK.</p>
+<p><strong>Multi-tenant isolation:</strong> (1) separate index per tenant, (2) shared index + mandatory <code>tenant_id</code> metadata filter on every query, (3) separate collections in Qdrant/Pinecone namespaces. Option 2 is most common — never rely on app-layer filtering alone.</p>
+<p><strong>Embedding dimension migration:</strong> Create new collection with new dims → dual-write → backfill → compare recall → switch alias → delete old. Plan downtime-free migration; never in-place change vector dims.</p>
+<p><strong>Next:</strong> <a href="10_semantic_search.html">Chapter 10 — Semantic Search &amp; Document Retrieval →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="08_prompt_engineering.html">← Ch 8</a>
+      <a class="nav-btn nav-next" href="10_semantic_search.html">Ch 10 →</a>
+      <span class="nav-current">Chapter 9</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Support Hours (ACME Corp)
+
+Standard support is available Monday–Friday, 9:00–18:00 IST.
+Priority support (Enterprise tier) includes 24/7 chat with a 15-minute first-response SLA.
+Status page: https://status.acme.example

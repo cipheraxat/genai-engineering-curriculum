@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 21: Enterprise GenAI Use Cases (Java Edition)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="20_adk_autogen_openai.html">← Ch 20</a>
+      <a class="nav-btn nav-next" href="22_responsible_ai.html">Ch 22 →</a>
+      <span class="nav-current">Chapter 21</span>
+    </div>
+  </nav>
+<h1>Chapter 21: Enterprise GenAI Use Cases (Java Edition)</h1>
+<blockquote>
+<p>Patterns for deploying GenAI in production enterprise environments — not toy demos, but real architectures.</p>
+</blockquote>
+<hr />
+<h2>21.1 Common Enterprise Patterns</h2>
+<table>
+<thead>
+<tr>
+<th>Use Case</th>
+<th>Description</th>
+<th>Key Tech</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Knowledge Base Q&amp;A</strong></td>
+<td>Answer employee questions from internal docs</td>
+<td>RAG + Vector DB (LangChain4j)</td>
+</tr>
+<tr>
+<td><strong>Document Processing</strong></td>
+<td>Extract data from invoices, contracts, reports</td>
+<td>Vision LLM + Structured Output (records)</td>
+</tr>
+<tr>
+<td><strong>Code Assistant</strong></td>
+<td>Help developers write/review/debug code</td>
+<td>Fine-tuned Code LLM</td>
+</tr>
+<tr>
+<td><strong>Customer Support</strong></td>
+<td>Auto-resolve tier-1 tickets</td>
+<td>Agent + RAG + CRM integration</td>
+</tr>
+<tr>
+<td><strong>Content Generation</strong></td>
+<td>Marketing copy, emails, reports</td>
+<td>LLM + Brand guidelines prompt</td>
+</tr>
+<tr>
+<td><strong>Data Analysis</strong></td>
+<td>Natural language queries on business data</td>
+<td>Text-to-SQL + Visualization</td>
+</tr>
+<tr>
+<td><strong>Workflow Automation</strong></td>
+<td>Multi-step business processes</td>
+<td>Multi-agent + Tool use</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>21.2 Enterprise Architecture Pattern</h2>
+<div class="codehilite"><pre><span></span><code><span class="err">┌─────────────────────────────────────────────────────────┐</span>
+<span class="err">│</span><span class="w">                    </span><span class="nx">AI</span><span class="w"> </span><span class="nx">Gateway</span><span class="w"> </span><span class="nx">Layer</span><span class="w">                       </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="p">(</span><span class="nx">Rate</span><span class="w"> </span><span class="nx">limiting</span><span class="p">,</span><span class="w"> </span><span class="nx">auth</span><span class="p">,</span><span class="w"> </span><span class="nx">logging</span><span class="p">,</span><span class="w"> </span><span class="nx">cost</span><span class="w"> </span><span class="nx">tracking</span><span class="p">,</span><span class="w"> </span><span class="nx">routing</span><span class="p">)</span><span class="w">  </span><span class="err">│</span>
+<span class="err">├────────────┬────────────┬────────────┬──────────────────┤</span>
+<span class="err">│</span><span class="w"> </span><span class="nx">OpenAI</span><span class="w"> </span><span class="nx">API</span><span class="w"> </span><span class="err">│</span><span class="w"> </span><span class="nx">Azure</span><span class="w"> </span><span class="nx">AI</span><span class="w">   </span><span class="err">│</span><span class="w"> </span><span class="k">Self</span><span class="o">-</span><span class="nx">hosted</span><span class="err">│</span><span class="w">  </span><span class="nx">Fallback</span><span class="w"> </span><span class="nx">Chain</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w"> </span><span class="p">(</span><span class="nx">GPT</span><span class="o">-</span><span class="mi">4</span><span class="nx">o</span><span class="p">)</span><span class="w">   </span><span class="err">│</span><span class="w"> </span><span class="p">(</span><span class="nx">GPT</span><span class="o">-</span><span class="mi">4</span><span class="nx">o</span><span class="p">)</span><span class="w">   </span><span class="err">│</span><span class="w"> </span><span class="p">(</span><span class="nx">Llama</span><span class="p">)</span><span class="w">   </span><span class="err">│</span><span class="w">  </span><span class="nx">Primary</span><span class="err">→</span><span class="nx">Backup</span><span class="w">  </span><span class="err">│</span>
+<span class="err">├────────────┴────────────┴────────────┴──────────────────┤</span>
+<span class="err">│</span><span class="w">                  </span><span class="nx">Application</span><span class="w"> </span><span class="nx">Layer</span><span class="w"> </span><span class="p">(</span><span class="nx">Spring</span><span class="w"> </span><span class="nx">Boot</span><span class="p">)</span><span class="w">          </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">┌──────────┐</span><span class="w">  </span><span class="err">┌───────────┐</span><span class="w">  </span><span class="err">┌──────────────────────┐</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="nx">RAG</span><span class="w"> </span><span class="nx">Svc</span><span class="w">  </span><span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="nx">Agent</span><span class="w"> </span><span class="nx">Svc</span><span class="w"> </span><span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="nx">Document</span><span class="w"> </span><span class="nx">Processing</span><span class="w">  </span><span class="err">│</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└──────────┘</span><span class="w">  </span><span class="err">└───────────┘</span><span class="w">  </span><span class="err">└──────────────────────┘</span><span class="w">  </span><span class="err">│</span>
+<span class="err">├─────────────────────────────────────────────────────────┤</span>
+<span class="err">│</span><span class="w">                    </span><span class="nx">Data</span><span class="w"> </span><span class="nx">Layer</span><span class="w">                             </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">┌──────────┐</span><span class="w">  </span><span class="err">┌───────────┐</span><span class="w">  </span><span class="err">┌───────────┐</span><span class="w">            </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="nx">Vector</span><span class="w"> </span><span class="nx">DB</span><span class="w"> </span><span class="err">│</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="nx">Cache</span><span class="p">(</span><span class="nx">Redis</span><span class="p">)</span><span class="err">│</span><span class="w"> </span><span class="err">│</span><span class="nx">PostgreSQL</span><span class="w"> </span><span class="err">│</span><span class="w">            </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└──────────┘</span><span class="w">  </span><span class="err">└───────────┘</span><span class="w">  </span><span class="err">└───────────┘</span><span class="w">            </span><span class="err">│</span>
+<span class="err">└─────────────────────────────────────────────────────────┘</span>
+</code></pre></div>
+
+<hr />
+<h2>21.3 AI Gateway Implementation</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Enterprise Use Cases: Apply GenAI to business problems</span>
+<span class="c1">// AI Gateway: Centralized controller for all LLM requests in organization</span>
+<span class="c1">// PURPOSE: Single point of control for routing, caching, cost tracking, fallback</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.bind.annotation.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// REST controller annotations</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.http.HttpStatus</span><span class="p">;</span><span class="w">  </span><span class="c1">// HTTP status codes</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.server.ResponseStatusException</span><span class="p">;</span><span class="w">  </span><span class="c1">// Spring exceptions</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.data.redis.core.StringRedisTemplate</span><span class="p">;</span><span class="w">  </span><span class="c1">// Redis client</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.databind.ObjectMapper</span><span class="p">;</span><span class="w">  </span><span class="c1">// JSON serialization</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.chat.ChatLanguageModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// LLM interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiChatModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// OpenAI implementation</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.nio.charset.StandardCharsets</span><span class="p">;</span><span class="w">  </span><span class="c1">// UTF-8 charset</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.security.MessageDigest</span><span class="p">;</span><span class="w">  </span><span class="c1">// SHA-256 hashing</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.time.Duration</span><span class="p">;</span><span class="w">  </span><span class="c1">// Time duration</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.time.LocalDateTime</span><span class="p">;</span><span class="w">  </span><span class="c1">// Current date/time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HexFormat</span><span class="p">;</span><span class="w">  </span><span class="c1">// Hex string formatting</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span><span class="w">  </span><span class="c1">// List interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span><span class="w">  </span><span class="c1">// Map interface</span>
+
+<span class="c1">// REST controller: expose gateway via HTTP endpoint</span>
+<span class="c1">// All AI requests route through /api/gateway/generate (single entry point)</span>
+<span class="nd">@RestController</span>
+<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">&quot;/api/gateway&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Base path: /api/gateway</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">AIGatewayController</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">AIGateway</span><span class="w"> </span><span class="n">gateway</span><span class="p">;</span><span class="w">  </span><span class="c1">// Injected gateway service</span>
+
+<span class="w">    </span><span class="c1">// Constructor: Spring injects AIGateway dependency</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">AIGatewayController</span><span class="p">(</span><span class="n">AIGateway</span><span class="w"> </span><span class="n">gateway</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">gateway</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gateway</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// POST /api/gateway/generate: Submit request to gateway</span>
+<span class="w">    </span><span class="c1">// @RequestBody: deserialize JSON into GenerateRequest</span>
+<span class="w">    </span><span class="c1">// @return: GenerateResponse (content + token count)</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/generate&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">GenerateResponse</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">GenerateRequest</span><span class="w"> </span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Delegate to gateway service</span>
+<span class="w">        </span><span class="c1">// gateway.generate() handles: rate limiting, caching, provider selection, budget checking</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">gateway</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">messages</span><span class="p">(),</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">model</span><span class="p">(),</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">userId</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Immutable request record: messages (chat history) + model choice + user identifier</span>
+<span class="c1">// FIELDS:</span>
+<span class="c1">// - messages: list of chat messages (role=&quot;user&quot;/&quot;assistant&quot;, content=text)</span>
+<span class="c1">// - model: which LLM to use (&quot;gpt-4o&quot;, &quot;claude-opus&quot;, etc.)</span>
+<span class="c1">// - userId: user making request (for rate limiting and cost allocation)</span>
+<span class="kd">record</span> <span class="nc">GenerateRequest</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">messages</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">userId</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Immutable response record: LLM output + token count</span>
+<span class="c1">// FIELDS:</span>
+<span class="c1">// - content: generated text response</span>
+<span class="c1">// - totalTokens: token count (for billing)</span>
+<span class="kd">record</span> <span class="nc">GenerateResponse</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">totalTokens</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="cm">/**</span>
+<span class="cm"> * Centralized LLM access with cost control and fallback.</span>
+<span class="cm"> * FEATURES:</span>
+<span class="cm"> * 1. Rate limiting (per user)</span>
+<span class="cm"> * 2. Request caching (Redis, 1-hour TTL)</span>
+<span class="cm"> * 3. Monthly budget enforcement</span>
+<span class="cm"> * 4. Fallback chain (primary → backup provider)</span>
+<span class="cm"> * 5. Usage logging (audit trail + cost tracking)</span>
+<span class="cm"> */</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">AIGateway</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">providers</span><span class="p">;</span><span class="w">  </span><span class="c1">// Provider map: &quot;primary&quot; → OpenAI, &quot;fallback&quot; → Azure</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">StringRedisTemplate</span><span class="w"> </span><span class="n">redis</span><span class="p">;</span><span class="w">  </span><span class="c1">// Redis for caching, rate limits, spend tracking</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">;</span><span class="w">  </span><span class="c1">// JSON (de)serialization</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">monthlyBudget</span><span class="p">;</span><span class="w">  </span><span class="c1">// Monthly spend cap (USD)</span>
+
+<span class="w">    </span><span class="c1">// Constructor: initialize gateway with Redis and mapper</span>
+<span class="w">    </span><span class="c1">// @param redis: Redis client for distributed caching and state</span>
+<span class="w">    </span><span class="c1">// @param objectMapper: Jackson ObjectMapper for JSON</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">AIGateway</span><span class="p">(</span><span class="n">StringRedisTemplate</span><span class="w"> </span><span class="n">redis</span><span class="p">,</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">redis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">redis</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">objectMapper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">monthlyBudget</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10_000.0</span><span class="p">;</span><span class="w"> </span><span class="c1">// USD (configurable per organization)</span>
+
+<span class="w">        </span><span class="c1">// Initialize provider map: primary and fallback LLM endpoints</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">providers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;primary&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span><span class="w">  </span><span class="c1">// Primary: OpenAI GPT-4o</span>
+<span class="w">                </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Load from env (never hardcode)</span>
+<span class="w">                </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// GPT-4 Omni model</span>
+<span class="w">                </span><span class="p">.</span><span class="na">build</span><span class="p">(),</span>
+<span class="w">            </span><span class="s">&quot;fallback&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span><span class="w">  </span><span class="c1">// Fallback: Azure OpenAI GPT-4o</span>
+<span class="w">                </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;AZURE_OPENAI_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Azure API key</span>
+<span class="w">                </span><span class="p">.</span><span class="na">baseUrl</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;AZURE_OPENAI_ENDPOINT&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Azure endpoint URL</span>
+<span class="w">                </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Same model for consistency</span>
+<span class="w">                </span><span class="p">.</span><span class="na">build</span><span class="p">()</span>
+<span class="w">        </span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Main gateway method: orchestrate request with guards and fallback</span>
+<span class="w">    </span><span class="c1">// SEQUENCE: Rate limit check → Cache check → Budget check → Provider chain → Cache response → Log usage</span>
+<span class="w">    </span><span class="c1">// @param messages: chat conversation history</span>
+<span class="w">    </span><span class="c1">// @param model: requested model identifier</span>
+<span class="w">    </span><span class="c1">// @param userId: user making request</span>
+<span class="w">    </span><span class="c1">// @return: GenerateResponse (content + tokens)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">GenerateResponse</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">messages</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">userId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 1. Check rate limit: 20 requests per minute per user</span>
+<span class="w">        </span><span class="c1">// Prevents abusive clients from overwhelming backend</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">checkRateLimit</span><span class="p">(</span><span class="n">userId</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">TOO_MANY_REQUESTS</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Rate limit exceeded&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// 2. Check cache: look for identical request (same messages + model)</span>
+<span class="w">        </span><span class="c1">// BENEFIT: Avoids redundant LLM calls for duplicate queries</span>
+<span class="w">        </span><span class="c1">// Cache key: SHA-256 hash of (model + messages JSON)</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">cacheKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hashRequest</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span><span class="w"> </span><span class="n">model</span><span class="p">);</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">cached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">redis</span><span class="p">.</span><span class="na">opsForValue</span><span class="p">().</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;llm_cache:&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cacheKey</span><span class="p">);</span><span class="w">  </span><span class="c1">// Redis key: &quot;llm_cache:HASH&quot;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cached</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Cache hit: deserialize cached response and return</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">readValue</span><span class="p">(</span><span class="n">cached</span><span class="p">,</span><span class="w"> </span><span class="n">GenerateResponse</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">ignored</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span><span class="w">  </span><span class="c1">// Cache corruption; fall through to fresh call</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// 3. Check budget: enforce monthly spend cap</span>
+<span class="w">        </span><span class="c1">// If monthly spending exceeds limit, reject request (prevent runaway costs)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getMonthlySpend</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">monthlyBudget</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">PAYMENT_REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Monthly budget exceeded&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// 4. Try primary, fallback on failure</span>
+<span class="w">        </span><span class="c1">// STRATEGY: Primary provider handles 95% of requests; fallback handles failures</span>
+<span class="w">        </span><span class="c1">// If primary fails (API down, rate limited), automatically retry with fallback</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">providerName</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;primary&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;fallback&quot;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Get provider from map (OpenAIClient or Azure client)</span>
+<span class="w">                </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">provider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">providers</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">providerName</span><span class="p">);</span>
+
+<span class="w">                </span><span class="c1">// Reconstruct prompt from message list</span>
+<span class="w">                </span><span class="c1">// Each message: &quot;role: content&quot; (simplistic; production uses message objects)</span>
+<span class="w">                </span><span class="n">String</span><span class="w"> </span><span class="n">prompt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">messages</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;role&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;content&quot;</span><span class="p">))</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">reduce</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;\n&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+
+<span class="w">                </span><span class="c1">// Call LLM (this makes HTTP request to provider, waits for response)</span>
+<span class="w">                </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">provider</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">);</span>
+
+<span class="w">                </span><span class="c1">// Construct response: content + approximate token count</span>
+<span class="w">                </span><span class="c1">// Token approximation: ~4 chars per token (rough heuristic; use tokenizer for accuracy)</span>
+<span class="w">                </span><span class="kd">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GenerateResponse</span><span class="p">(</span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+
+<span class="w">                </span><span class="c1">// 5. Cache response: store in Redis with 1-hour TTL</span>
+<span class="w">                </span><span class="c1">// TTL: 1 hour (configurable; balance between freshness and cache hit rate)</span>
+<span class="w">                </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="n">redis</span><span class="p">.</span><span class="na">opsForValue</span><span class="p">().</span><span class="na">set</span><span class="p">(</span>
+<span class="w">                        </span><span class="s">&quot;llm_cache:&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cacheKey</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">result</span><span class="p">),</span><span class="w">  </span><span class="c1">// Serialize GenerateResponse to JSON</span>
+<span class="w">                        </span><span class="n">Duration</span><span class="p">.</span><span class="na">ofHours</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w">  </span><span class="c1">// Cache for 1 hour</span>
+<span class="w">                    </span><span class="p">);</span>
+<span class="w">                </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">ignored</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span><span class="w">  </span><span class="c1">// Cache write failure (non-critical)</span>
+
+<span class="w">                </span><span class="c1">// 6. Log usage: track tokens and cost for billing</span>
+<span class="w">                </span><span class="n">logUsage</span><span class="p">(</span><span class="n">userId</span><span class="p">,</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">totalTokens</span><span class="p">());</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span><span class="w">  </span><span class="c1">// Success; return to caller</span>
+
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Provider failed; check if we have fallback</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="s">&quot;fallback&quot;</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">providerName</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="c1">// Both primary and fallback failed; give up</span>
+<span class="w">                    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">SERVICE_UNAVAILABLE</span><span class="p">,</span>
+<span class="w">                        </span><span class="s">&quot;All providers failed: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">                </span><span class="c1">// Continue to next provider (fallback)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">SERVICE_UNAVAILABLE</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;No providers available&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Check rate limit: 20 requests per minute per user</span>
+<span class="w">    </span><span class="c1">// Uses Redis with per-minute windows (key changes every minute)</span>
+<span class="w">    </span><span class="c1">// @param userId: user identifier</span>
+<span class="w">    </span><span class="c1">// @return: true if under limit, false if exceeded</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">checkRateLimit</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">userId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Redis key: &quot;ratelimit:userId:CURRENT_MINUTE&quot; (resets every minute)</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;ratelimit:&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">userId</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;:&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">LocalDateTime</span><span class="p">.</span><span class="na">now</span><span class="p">().</span><span class="na">getMinute</span><span class="p">();</span>
+<span class="w">        </span><span class="n">Long</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">redis</span><span class="p">.</span><span class="na">opsForValue</span><span class="p">().</span><span class="na">increment</span><span class="p">(</span><span class="n">key</span><span class="p">);</span><span class="w">  </span><span class="c1">// Atomic increment</span>
+<span class="w">        </span><span class="n">redis</span><span class="p">.</span><span class="na">expire</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span><span class="p">.</span><span class="na">ofSeconds</span><span class="p">(</span><span class="mi">60</span><span class="p">));</span><span class="w">  </span><span class="c1">// Auto-delete after 60 seconds (1 minute)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span><span class="w">  </span><span class="c1">// Allow up to 20 requests per minute</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Hash request: compute SHA-256 of (model + messages) for caching</span>
+<span class="w">    </span><span class="c1">// BENEFIT: Identical requests have identical hashes; cache hit detection</span>
+<span class="w">    </span><span class="c1">// @param messages: chat messages</span>
+<span class="w">    </span><span class="c1">// @param model: model name</span>
+<span class="w">    </span><span class="c1">// @return: hex-encoded SHA-256 hash</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">hashRequest</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">messages</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">model</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">MessageDigest</span><span class="w"> </span><span class="n">md</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MessageDigest</span><span class="p">.</span><span class="na">getInstance</span><span class="p">(</span><span class="s">&quot;SHA-256&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// Content = model name + JSON of messages (deterministic)</span>
+<span class="w">            </span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;:&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">messages</span><span class="p">);</span>
+<span class="w">            </span><span class="kt">byte</span><span class="o">[]</span><span class="w"> </span><span class="n">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">md</span><span class="p">.</span><span class="na">digest</span><span class="p">(</span><span class="n">content</span><span class="p">.</span><span class="na">getBytes</span><span class="p">(</span><span class="n">StandardCharsets</span><span class="p">.</span><span class="na">UTF_8</span><span class="p">));</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">HexFormat</span><span class="p">.</span><span class="na">of</span><span class="p">().</span><span class="na">formatHex</span><span class="p">(</span><span class="n">hash</span><span class="p">);</span><span class="w">  </span><span class="c1">// Convert bytes to hex string</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">String</span><span class="p">.</span><span class="na">valueOf</span><span class="p">(</span><span class="n">messages</span><span class="p">.</span><span class="na">hashCode</span><span class="p">());</span><span class="w">  </span><span class="c1">// Fallback (less reliable)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Get current monthly spend in USD</span>
+<span class="w">    </span><span class="c1">// Reads from Redis &quot;monthly_spend&quot; counter</span>
+<span class="w">    </span><span class="c1">// @return: total spend this month (USD)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">getMonthlySpend</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Read from Redis or database</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">spend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">redis</span><span class="p">.</span><span class="na">opsForValue</span><span class="p">().</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;monthly_spend&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">spend</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">Double</span><span class="p">.</span><span class="na">parseDouble</span><span class="p">(</span><span class="n">spend</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Log usage: record tokens used for billing</span>
+<span class="w">    </span><span class="c1">// @param userId: user identifier</span>
+<span class="w">    </span><span class="c1">// @param model: model used</span>
+<span class="w">    </span><span class="c1">// @param tokens: tokens consumed</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">logUsage</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">userId</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">tokens</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Increment Redis counter &quot;monthly_spend&quot;</span>
+<span class="w">        </span><span class="c1">// Cost calculation: tokens * ~$0.00001 per token (approximation; varies by model)</span>
+<span class="w">        </span><span class="n">redis</span><span class="p">.</span><span class="na">opsForValue</span><span class="p">().</span><span class="na">increment</span><span class="p">(</span><span class="s">&quot;monthly_spend&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">tokens</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.00001</span><span class="p">);</span><span class="w"> </span><span class="c1">// approximate cost per token (GPT-4o ~$0.015/1K input tokens)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>21.4 Problem Solving with Ambiguous Requirements</h2>
+<p>Enterprise GenAI projects often start with vague asks. Here's a structured approach:</p>
+<h3>Step 1: Clarify → POC → Iterate</h3>
+<div class="codehilite"><pre><span></span><code><span class="nv">Vague</span><span class="w"> </span><span class="nv">request</span>:<span class="w"> </span><span class="s2">&quot;We want AI to help our sales team&quot;</span>
+<span class="w">                        </span>↓
+<span class="nv">Discovery</span><span class="w"> </span><span class="nv">questions</span>:
+<span class="w">  </span>•<span class="w"> </span><span class="nv">What</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="nv">salespeople</span><span class="w"> </span><span class="nv">spend</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">most</span><span class="w"> </span><span class="nv">time</span><span class="w"> </span><span class="nv">on</span>?
+<span class="w">  </span>•<span class="w"> </span><span class="nv">What</span><span class="w"> </span><span class="nv">data</span><span class="o">/</span><span class="nv">systems</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="nv">they</span><span class="w"> </span><span class="nv">use</span>?
+<span class="w">  </span>•<span class="w"> </span><span class="nv">What</span><span class="w"> </span><span class="nv">does</span><span class="w"> </span><span class="s2">&quot;help&quot;</span><span class="w"> </span><span class="nv">look</span><span class="w"> </span><span class="nv">like</span><span class="w"> </span>—<span class="w"> </span><span class="nv">faster</span>?<span class="w"> </span><span class="nv">more</span><span class="w"> </span><span class="nv">accurate</span>?<span class="w"> </span><span class="nv">less</span><span class="w"> </span><span class="nv">manual</span>?
+<span class="w">                        </span>↓
+<span class="nv">Concrete</span><span class="w"> </span><span class="nv">scope</span>:<span class="w"> </span><span class="err">&quot;Auto-generate personalized follow-up emails </span>
+<span class="w">                 </span><span class="nv">using</span><span class="w"> </span><span class="nv">CRM</span><span class="w"> </span><span class="nv">data</span><span class="w"> </span><span class="nv">and</span><span class="w"> </span><span class="nv">past</span><span class="w"> </span><span class="nv">conversation</span><span class="w"> </span><span class="nv">context</span><span class="err">&quot;</span>
+<span class="err">                        ↓</span>
+<span class="err">POC (2 weeks):</span>
+<span class="err">  • Hardcoded prompt + CRM API → generate 100 sample emails</span>
+<span class="err">  • Sales team rates quality (1-5 scale)</span>
+<span class="err">  • Measure: time saved per email, acceptance rate</span>
+<span class="err">                        ↓</span>
+<span class="err">Pilot (4 weeks):</span>
+<span class="err">  • RAG over CRM notes + product catalog</span>
+<span class="err">  • A/B test: AI-generated vs. manual emails</span>
+<span class="err">  • Track: response rate, deal conversion</span>
+</code></pre></div>
+
+<h3>Step 2: POC/Pilot Code Pattern</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Enterprise Use Cases: Apply GenAI to business problems</span>
+<span class="c1">// POC (Proof of Concept) evaluation framework for new GenAI use cases</span>
+<span class="c1">// PURPOSE: Systematically test whether GenAI can solve a business problem before full investment</span>
+<span class="c1">// METRICS: Latency, cost, quality → determines GO/NO-GO decision</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.chat.ChatLanguageModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// LLM interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.time.Duration</span><span class="p">;</span><span class="w">  </span><span class="c1">// Time duration</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.time.Instant</span><span class="p">;</span><span class="w">  </span><span class="c1">// Point in time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// List, ArrayList, etc.</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GenAIPOC</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// Record: single test case (input + expected output)</span>
+<span class="w">    </span><span class="c1">// FIELDS:</span>
+<span class="w">    </span><span class="c1">// - input: user query or scenario</span>
+<span class="w">    </span><span class="c1">// - expected: ground truth or acceptable output</span>
+<span class="w">    </span><span class="kd">record</span> <span class="nc">TestCase</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">expected</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">    </span><span class="c1">// Record: single POC result (everything we learned from running one test)</span>
+<span class="w">    </span><span class="c1">// FIELDS:</span>
+<span class="w">    </span><span class="c1">// - input: test input</span>
+<span class="w">    </span><span class="c1">// - output: LLM&#39;s response</span>
+<span class="w">    </span><span class="c1">// - expected: ground truth</span>
+<span class="w">    </span><span class="c1">// - latencyMs: milliseconds to generate response</span>
+<span class="w">    </span><span class="c1">// - tokens: token count (for cost)</span>
+<span class="w">    </span><span class="c1">// - cost: USD cost of this request</span>
+<span class="w">    </span><span class="kd">record</span> <span class="nc">POCResult</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">expected</span><span class="p">,</span>
+<span class="w">                     </span><span class="kt">double</span><span class="w"> </span><span class="n">latencyMs</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">tokens</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">cost</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">    </span><span class="c1">// Record: aggregated POC summary (go/no-go recommendation)</span>
+<span class="w">    </span><span class="c1">// FIELDS:</span>
+<span class="w">    </span><span class="c1">// - totalCases: number of test cases run</span>
+<span class="w">    </span><span class="c1">// - avgLatencyMs: average latency across all tests (milliseconds)</span>
+<span class="w">    </span><span class="c1">// - totalCost: total USD spent on all tests</span>
+<span class="w">    </span><span class="c1">// - projectedMonthlyCost: estimated monthly cost at production scale</span>
+<span class="w">    </span><span class="c1">// - recommendation: &quot;PROCEED&quot; or &quot;ITERATE&quot;</span>
+<span class="w">    </span><span class="kd">record</span> <span class="nc">POCSummary</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">totalCases</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">avgLatencyMs</span><span class="p">,</span>
+<span class="w">                      </span><span class="kt">double</span><span class="w"> </span><span class="n">totalCost</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">projectedMonthlyCost</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">String</span><span class="w"> </span><span class="n">recommendation</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">useCase</span><span class="p">;</span><span class="w">  </span><span class="c1">// Name of GenAI use case (e.g., &quot;Email Generation&quot;, &quot;Q&amp;A Chatbot&quot;)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">model</span><span class="p">;</span><span class="w">  </span><span class="c1">// Model being tested (e.g., GPT-4o)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">POCResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">  </span><span class="c1">// Collected results</span>
+
+<span class="w">    </span><span class="c1">// Constructor: initialize POC framework</span>
+<span class="w">    </span><span class="c1">// @param useCase: name/description of use case</span>
+<span class="w">    </span><span class="c1">// @param model: ChatLanguageModel to test (OpenAI, Claude, etc.)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">GenAIPOC</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">useCase</span><span class="p">,</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">model</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">useCase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">useCase</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Run POC: test model against all test cases, collect performance data</span>
+<span class="w">    </span><span class="c1">// PROCESS: For each test case: measure latency, tokens, cost → aggregate → recommend</span>
+<span class="w">    </span><span class="c1">// @param testCases: list of {input, expected} pairs</span>
+<span class="w">    </span><span class="c1">// @return: POCSummary with metrics and recommendation</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">POCSummary</span><span class="w"> </span><span class="nf">runExperiment</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">TestCase</span><span class="o">&gt;</span><span class="w"> </span><span class="n">testCases</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Execute each test case</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">TestCase</span><span class="w"> </span><span class="n">tc</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">testCases</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Measure latency: start → LLM call → end</span>
+<span class="w">            </span><span class="n">Instant</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">now</span><span class="p">();</span>
+<span class="w">            </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">tc</span><span class="p">.</span><span class="na">input</span><span class="p">());</span><span class="w">  </span><span class="c1">// Call LLM</span>
+<span class="w">            </span><span class="kt">double</span><span class="w"> </span><span class="n">latencyMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Duration</span><span class="p">.</span><span class="na">between</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">now</span><span class="p">()).</span><span class="na">toMillis</span><span class="p">();</span><span class="w">  </span><span class="c1">// Milliseconds</span>
+
+<span class="w">            </span><span class="c1">// Estimate token count: (input_chars + output_chars) / 4</span>
+<span class="w">            </span><span class="c1">// ~4 characters per token (rough approximation; accurate tokenizers needed for precision)</span>
+<span class="w">            </span><span class="kt">int</span><span class="w"> </span><span class="n">approxTokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">tc</span><span class="p">.</span><span class="na">input</span><span class="p">().</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="na">length</span><span class="p">())</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+
+<span class="w">            </span><span class="c1">// Estimate cost: tokens * price_per_token</span>
+<span class="w">            </span><span class="c1">// GPT-4o ~$0.01 per 1K tokens = $0.00001 per token (approximation)</span>
+<span class="w">            </span><span class="kt">double</span><span class="w"> </span><span class="n">cost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">approxTokens</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.00001</span><span class="p">;</span>
+
+<span class="w">            </span><span class="c1">// Store result: input, output, expected, latency, tokens, cost</span>
+<span class="w">            </span><span class="n">results</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">POCResult</span><span class="p">(</span>
+<span class="w">                </span><span class="n">tc</span><span class="p">.</span><span class="na">input</span><span class="p">(),</span><span class="w"> </span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="n">tc</span><span class="p">.</span><span class="na">expected</span><span class="p">(),</span>
+<span class="w">                </span><span class="n">latencyMs</span><span class="p">,</span><span class="w"> </span><span class="n">approxTokens</span><span class="p">,</span><span class="w"> </span><span class="n">cost</span>
+<span class="w">            </span><span class="p">));</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Aggregate metrics across all test cases</span>
+<span class="w">        </span><span class="c1">// Calculate average latency (sum / count)</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">avgLatency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">mapToDouble</span><span class="p">(</span><span class="n">POCResult</span><span class="p">::</span><span class="n">latencyMs</span><span class="p">).</span><span class="na">average</span><span class="p">().</span><span class="na">orElse</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Calculate total cost spent on all tests</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">totalCost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">mapToDouble</span><span class="p">(</span><span class="n">POCResult</span><span class="p">::</span><span class="n">cost</span><span class="p">).</span><span class="na">sum</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Project monthly cost at production scale (assume 10k queries/month)</span>
+<span class="w">        </span><span class="c1">// Formula: (test_cost / test_count) * 10k_queries</span>
+<span class="w">        </span><span class="c1">// Example: $0.10 on 10 tests = $0.01 per query → $100/month for 10k queries</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">monthlyCost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">totalCost</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">testCases</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10_000</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Determine recommendation: GO if meets threshold, NO-GO otherwise</span>
+<span class="w">        </span><span class="c1">// THRESHOLDS:</span>
+<span class="w">        </span><span class="c1">// - Latency: &lt; 3 seconds (acceptable for user-facing apps)</span>
+<span class="w">        </span><span class="c1">// - Cost: &lt; $1 for test run (~$1000/month at scale)</span>
+<span class="w">        </span><span class="c1">// Adjust thresholds based on use case (real-time APIs stricter than batch jobs)</span>
+<span class="w">        </span><span class="kt">boolean</span><span class="w"> </span><span class="n">meetsThreshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">avgLatency</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3000</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">totalCost</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Return summary with recommendation</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">POCSummary</span><span class="p">(</span>
+<span class="w">            </span><span class="n">testCases</span><span class="p">.</span><span class="na">size</span><span class="p">(),</span><span class="w"> </span><span class="n">avgLatency</span><span class="p">,</span><span class="w"> </span><span class="n">totalCost</span><span class="p">,</span><span class="w"> </span><span class="n">monthlyCost</span><span class="p">,</span>
+<span class="w">            </span><span class="n">meetsThreshold</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">&quot;PROCEED&quot;</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ITERATE&quot;</span>
+<span class="w">        </span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Generate stakeholder-friendly POC report</span>
+<span class="w">    </span><span class="c1">// FORMAT: Markdown-style report for executive summary, requirements gathering</span>
+<span class="w">    </span><span class="c1">// AUDIENCE: Product managers, business stakeholders (non-technical)</span>
+<span class="w">    </span><span class="c1">// @param summary: POCSummary with metrics</span>
+<span class="w">    </span><span class="c1">// @return: formatted report string</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">generateReport</span><span class="p">(</span><span class="n">POCSummary</span><span class="w"> </span><span class="n">summary</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">            ## POC Results: %s</span>
+<span class="s">            - Test cases: %d</span>
+<span class="s">            - Avg latency: %.1f ms</span>
+<span class="s">            - Est. monthly cost: $%.0f</span>
+<span class="s">            - Recommendation: %s</span>
+<span class="s">            &quot;&quot;&quot;</span><span class="p">.</span><span class="na">formatted</span><span class="p">(</span><span class="n">useCase</span><span class="p">,</span><span class="w"> </span><span class="n">summary</span><span class="p">.</span><span class="na">totalCases</span><span class="p">(),</span>
+<span class="w">                </span><span class="n">summary</span><span class="p">.</span><span class="na">avgLatencyMs</span><span class="p">(),</span><span class="w"> </span><span class="n">summary</span><span class="p">.</span><span class="na">projectedMonthlyCost</span><span class="p">(),</span>
+<span class="w">                </span><span class="n">summary</span><span class="p">.</span><span class="na">recommendation</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<p><strong>Next:</strong> <a href="22_responsible_ai.html">Chapter 22 — Responsible AI &amp; Ethics →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="20_adk_autogen_openai.html">← Ch 20</a>
+      <a class="nav-btn nav-next" href="22_responsible_ai.html">Ch 22 →</a>
+      <span class="nav-current">Chapter 21</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

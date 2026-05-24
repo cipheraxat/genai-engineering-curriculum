@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 24: MLOps for LLM Applications</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="23_performance_cost.html">← Ch 23</a>
+      <a class="nav-btn nav-next" href="25_security.html">Ch 25 →</a>
+      <span class="nav-current">Chapter 24</span>
+    </div>
+  </nav>
+<h1>Chapter 24: MLOps for LLM Applications</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> LLMOps is MLOps adapted for non-deterministic models — experiment tracking, prompt versioning, production monitoring, and safe rollouts.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§24.1</td>
+<td>LLMOps Lifecycle</td>
+<td>LLMOps lifecycle: develop → eval → deploy → monitor → iterate — same loop as ML, different artifacts.</td>
+</tr>
+<tr>
+<td>§24.2</td>
+<td>Experiment Tracking (MLflow)</td>
+<td>MLflow for tracking prompts, models, retrieval configs, and eval metrics across experiments.</td>
+</tr>
+<tr>
+<td>§24.3</td>
+<td>Monitoring in Production</td>
+<td>Production monitoring: latency, cost, retrieval quality, and user feedback as continuous signals.</td>
+</tr>
+<tr>
+<td>§24.4</td>
+<td>A/B Testing LLM Versions</td>
+<td>A/B testing LLM versions: traffic splitting, statistical significance, and rollback criteria.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapters 7 and 17. LLMOps = eval frameworks + production monitoring.</p>
+<p><strong>In production today:</strong> MLflow tracks prompt + model experiments; production monitoring catches drift in retrieval quality and answer faithfulness; A/B tests validate changes before full rollout.</p>
+<p><strong>Checkpoint:</strong> Log one experiment in MLflow with prompt version, model, and eval score — then define one production alert.</p>
+<hr />
+<h2>24.1 LLMOps Lifecycle</h2>
+<p><strong>Tutor's framing:</strong> LLMOps lifecycle: develop → eval → deploy → monitor → iterate — same loop as ML, different artifacts.</p>
+<div class="codehilite"><pre><span></span><code>┌─────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐
+│  Data    │───►│  Train/  │───►│ Evaluate │───►│  Deploy  │
+│  Prep    │    │ Fine-tune│    │  &amp; Test  │    │          │
+└─────────┘    └──────────┘    └──────────┘    └──────┬───┘
+     ▲                                                │
+     │          ┌──────────┐    ┌──────────┐         │
+     └──────────│ Retrain  │◄───│ Monitor  │◄────────┘
+                └──────────┘    └──────────┘
+</code></pre></div>
+
+<hr />
+<h2>24.2 Experiment Tracking (MLflow)</h2>
+<p><strong>Tutor's framing:</strong> MLflow for tracking prompts, models, retrieval configs, and eval metrics across experiments.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
+
+<span class="c1"># MLflow: open-source platform for tracking ML experiments</span>
+<span class="c1"># It records parameters, metrics, and artifacts (files) for each experiment run</span>
+<span class="c1"># Think of it as &quot;Git for ML experiments&quot; — you can compare different runs later</span>
+
+<span class="c1"># Set the experiment — all runs below this point belong to this experiment</span>
+<span class="n">mlflow</span><span class="o">.</span><span class="n">set_experiment</span><span class="p">(</span><span class="s2">&quot;rag-pipeline-optimization&quot;</span><span class="p">)</span>
+
+<span class="c1"># start_run(): begins a new experiment run — like starting a Git commit</span>
+<span class="c1"># run_name: human-readable label for this specific configuration</span>
+<span class="k">with</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">start_run</span><span class="p">(</span><span class="n">run_name</span><span class="o">=</span><span class="s2">&quot;hybrid-search-v2&quot;</span><span class="p">):</span>
+    <span class="c1"># ── Log parameters: the &quot;knobs&quot; you&#39;re tweaking ────────────────────────</span>
+    <span class="n">mlflow</span><span class="o">.</span><span class="n">log_params</span><span class="p">({</span>
+        <span class="s2">&quot;embedding_model&quot;</span><span class="p">:</span> <span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span>  <span class="c1"># Which embedding model</span>
+        <span class="s2">&quot;chunk_size&quot;</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>  <span class="c1"># RAG chunk size</span>
+        <span class="s2">&quot;chunk_overlap&quot;</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span>  <span class="c1"># Overlap between chunks</span>
+        <span class="s2">&quot;retriever_k&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>  <span class="c1"># Number of docs to retrieve</span>
+        <span class="s2">&quot;reranker&quot;</span><span class="p">:</span> <span class="s2">&quot;cross-encoder/ms-marco-MiniLM-L-6-v2&quot;</span><span class="p">,</span>  <span class="c1"># Reranker model</span>
+        <span class="s2">&quot;llm_model&quot;</span><span class="p">:</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>  <span class="c1"># Which LLM to generate answers</span>
+        <span class="s2">&quot;temperature&quot;</span><span class="p">:</span> <span class="mi">0</span>  <span class="c1"># LLM temperature (0=deterministic)</span>
+    <span class="p">})</span>
+
+    <span class="c1"># Run the evaluation — this returns quality scores for this configuration</span>
+    <span class="n">eval_results</span> <span class="o">=</span> <span class="n">evaluate_rag_pipeline</span><span class="p">(</span><span class="n">test_dataset</span><span class="p">)</span>
+
+    <span class="c1"># ── Log metrics: the measurable outcomes ────────────────────────────────</span>
+    <span class="n">mlflow</span><span class="o">.</span><span class="n">log_metrics</span><span class="p">({</span>
+        <span class="s2">&quot;faithfulness&quot;</span><span class="p">:</span> <span class="n">eval_results</span><span class="p">[</span><span class="s2">&quot;faithfulness&quot;</span><span class="p">],</span>  <span class="c1"># 0-1: does the answer stay in context?</span>
+        <span class="s2">&quot;answer_relevancy&quot;</span><span class="p">:</span> <span class="n">eval_results</span><span class="p">[</span><span class="s2">&quot;answer_relevancy&quot;</span><span class="p">],</span>  <span class="c1"># 0-1: does it answer the question?</span>
+        <span class="s2">&quot;context_precision&quot;</span><span class="p">:</span> <span class="n">eval_results</span><span class="p">[</span><span class="s2">&quot;context_precision&quot;</span><span class="p">],</span>  <span class="c1"># 0-1: are relevant docs ranked first?</span>
+        <span class="s2">&quot;avg_latency_ms&quot;</span><span class="p">:</span> <span class="n">eval_results</span><span class="p">[</span><span class="s2">&quot;avg_latency_ms&quot;</span><span class="p">],</span>  <span class="c1"># Performance metric</span>
+        <span class="s2">&quot;avg_cost_per_query&quot;</span><span class="p">:</span> <span class="n">eval_results</span><span class="p">[</span><span class="s2">&quot;avg_cost_per_query&quot;</span><span class="p">]</span>  <span class="c1"># Cost metric</span>
+    <span class="p">})</span>
+
+    <span class="c1"># log_artifact: save a file (HTML report, model file, config) alongside this run</span>
+    <span class="n">mlflow</span><span class="o">.</span><span class="n">log_artifact</span><span class="p">(</span><span class="s2">&quot;evaluation_report.html&quot;</span><span class="p">)</span>
+    <span class="c1"># You can download this artifact from the MLflow UI to view the full report</span>
+</code></pre></div>
+
+<hr />
+<h2>24.3 Monitoring in Production</h2>
+<p><strong>Tutor's framing:</strong> Production monitoring: latency, cost, retrieval quality, and user feedback as continuous signals.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">prometheus_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">Histogram</span><span class="p">,</span> <span class="n">start_http_server</span>
+
+<span class="c1"># Prometheus metrics — global singletons shared across the application</span>
+<span class="n">llm_requests</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="s2">&quot;llm_requests_total&quot;</span><span class="p">,</span> <span class="s2">&quot;Total LLM requests&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">])</span>
+<span class="c1"># Labels: each unique (model, status) combination gets its own counter</span>
+
+<span class="n">llm_latency</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span><span class="s2">&quot;llm_latency_seconds&quot;</span><span class="p">,</span> <span class="s2">&quot;LLM response latency&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">])</span>
+<span class="c1"># Histogram: tracks distribution — can compute P50/P95/P99 percentiles</span>
+
+<span class="n">llm_tokens</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="s2">&quot;llm_tokens_total&quot;</span><span class="p">,</span> <span class="s2">&quot;Total tokens used&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">,</span> <span class="s2">&quot;type&quot;</span><span class="p">])</span>
+<span class="c1"># type label: &quot;prompt&quot; (input) vs &quot;completion&quot; (output) — different pricing</span>
+
+<span class="n">hallucination_rate</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span><span class="s2">&quot;hallucination_score&quot;</span><span class="p">,</span> <span class="s2">&quot;Hallucination detection score&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">monitored_llm_call</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Wrap LLM call with automatic metric recording.&quot;&quot;&quot;</span>
+    <span class="c1"># .time(): a context manager that measures the time spent inside the block</span>
+    <span class="c1"># and automatically records it as a histogram observation</span>
+    <span class="k">with</span> <span class="n">llm_latency</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">time</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">)</span>
+            <span class="c1"># Record a successful request with model and status labels</span>
+            <span class="n">llm_requests</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">&quot;success&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
+            <span class="c1"># Track token usage separately for input (prompt) and output (completion)</span>
+            <span class="c1"># This is essential for cost analysis — output tokens are 3x more expensive</span>
+            <span class="n">llm_tokens</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s2">&quot;prompt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="p">)</span>
+            <span class="n">llm_tokens</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s2">&quot;completion&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">response</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># Record a failed request — alerts can trigger if error rate spikes</span>
+            <span class="n">llm_requests</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">&quot;error&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
+            <span class="k">raise</span>
+
+<span class="c1"># start_http_server(9090): start a Prometheus metrics endpoint on port 9090</span>
+<span class="c1"># Prometheus scrapes this endpoint every 15s to collect all metrics</span>
+<span class="n">start_http_server</span><span class="p">(</span><span class="mi">9090</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>24.4 A/B Testing LLM Versions</h2>
+<p><strong>Tutor's framing:</strong> A/B testing LLM versions: traffic splitting, statistical significance, and rollback criteria.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LLMABTest</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run A/B tests between different LLM configurations.</span>
+<span class="sd">    Users are deterministically assigned to a variant (same user always gets same variant).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">experiments</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        experiments = {</span>
+<span class="sd">            &quot;control&quot;: {&quot;model&quot;: &quot;gpt-4o-mini&quot;, &quot;prompt_version&quot;: &quot;v1&quot;, &quot;weight&quot;: 0.5},</span>
+<span class="sd">            &quot;treatment&quot;: {&quot;model&quot;: &quot;gpt-4o&quot;, &quot;prompt_version&quot;: &quot;v2&quot;, &quot;weight&quot;: 0.5}</span>
+<span class="sd">        }</span>
+<span class="sd">        weight: percentage of traffic this variant receives (0.5 = 50%)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">experiments</span> <span class="o">=</span> <span class="n">experiments</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_variant</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deterministically assign a user to a variant based on their ID hash.</span>
+<span class="sd">        Why deterministic? So a user doesn&#39;t see different behavior on every request.</span>
+<span class="sd">        This ensures consistent user experience during the A/B test.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># hash(user_id): produces a large integer — same input always gives same output</span>
+        <span class="c1"># % 100: map to range 0-99 (percentage)</span>
+        <span class="n">hash_val</span> <span class="o">=</span> <span class="nb">hash</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span> <span class="o">%</span> <span class="mi">100</span>
+        <span class="n">cumulative</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">config</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">experiments</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">cumulative</span> <span class="o">+=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;weight&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>  <span class="c1"># Convert weight (0.5) to percentage (50)</span>
+            <span class="k">if</span> <span class="n">hash_val</span> <span class="o">&lt;</span> <span class="n">cumulative</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">name</span>  <span class="c1"># User falls in this variant&#39;s range</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">experiments</span><span class="o">.</span><span class="n">keys</span><span class="p">())[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># Fallback (shouldn&#39;t happen if weights sum to 1.0)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Execute the A/B test: select variant, call LLM, log the experiment.&quot;&quot;&quot;</span>
+        <span class="n">variant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_variant</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span>  <span class="c1"># Which variant this user gets</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">experiments</span><span class="p">[</span><span class="n">variant</span><span class="p">]</span>  <span class="c1"># The config for that variant (model, prompt, etc.)</span>
+
+        <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="n">config</span><span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">],</span> <span class="n">messages</span><span class="o">=</span><span class="n">messages</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Log: who saw what — essential for later analysis (conversion, satisfaction, etc.)</span>
+        <span class="n">log_experiment</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span> <span class="n">variant</span><span class="p">,</span> <span class="n">response</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">response</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> LLMOps = versioning model + prompt + index together. Interviewers ask about rollback and drift.</p>
+<p><strong>Q: What three artifacts must you version together in LLMOps?</strong></p>
+<blockquote>
+<p><strong>Model</strong> (or API model ID), <strong>prompt</strong> (registry tag), <strong>index</strong> (embedding model + chunk pipeline version). Deploying new prompt against old index (or vice versa) causes silent quality regression.</p>
+</blockquote>
+<p><strong>Q: How do you detect retrieval drift in production?</strong></p>
+<blockquote>
+<p>Weekly job: compare distribution of retrieval similarity scores and faithfulness vs baseline; alert on &gt;10% shift. Trigger re-index or chunking review when source corpus or embedding model changes.</p>
+</blockquote>
+<p><strong>Q: Describe an LLM incident rollback runbook.</strong></p>
+<blockquote>
+<p>(1) Revert prompt registry to last known good tag, (2) swap vector index alias to previous version, (3) pin model version in gateway, (4) canary verify on golden set, (5) post-mortem — add failing case to eval set.</p>
+</blockquote>
+<p><strong>Q: What do you log in MLflow for a RAG experiment?</strong></p>
+<blockquote>
+<p>embedding_model, chunk_size, overlap, prompt_version, reranker, top_k, eval faithfulness/relevancy scores — enables reproducible comparison across pipeline changes.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>24.5 LLMOps artifacts &amp; rollback (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> LLMOps tracks three versioned artifacts together: <strong>model</strong>, <strong>prompt</strong>, <strong>index</strong>.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># MLflow — log full RAG config per experiment</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
+<span class="n">mlflow</span><span class="o">.</span><span class="n">log_params</span><span class="p">({</span>
+    <span class="s2">&quot;embedding_model&quot;</span><span class="p">:</span> <span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;chunk_size&quot;</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
+    <span class="s2">&quot;prompt_version&quot;</span><span class="p">:</span> <span class="s2">&quot;support_v4&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;index_version&quot;</span><span class="p">:</span> <span class="s2">&quot;2026-05-01&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;reranker&quot;</span><span class="p">:</span> <span class="s2">&quot;cross-encoder/ms-marco-MiniLM-L-6-v2&quot;</span><span class="p">,</span>
+<span class="p">})</span>
+</code></pre></div>
+
+<p><strong>Drift detection:</strong> Weekly job compares retrieval similarity distribution and faithfulness score vs baseline — alert on &gt;10% shift.</p>
+<p><strong>Rollback runbook:</strong> (1) revert prompt registry tag, (2) swap index alias to previous version, (3) pin model version in gateway — test on canary before full rollback.</p>
+<p><strong>Next:</strong> <a href="25_security.html">Chapter 25 — Security Best Practices →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="23_performance_cost.html">← Ch 23</a>
+      <a class="nav-btn nav-next" href="25_security.html">Ch 25 →</a>
+      <span class="nav-current">Chapter 24</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

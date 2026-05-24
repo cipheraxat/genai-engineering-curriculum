@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 6: ML &amp; Deep Learning — DJL &amp; Java ML Ecosystem</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="05_rag_architectures.html">← Ch 5</a>
+      <a class="nav-btn nav-next" href="07_model_evaluation.html">Ch 7 →</a>
+      <span class="nav-current">Chapter 6</span>
+    </div>
+  </nav>
+<h1>Chapter 6: ML &amp; Deep Learning — DJL &amp; Java ML Ecosystem</h1>
+<blockquote>
+<p><strong>Why ML/DL for a GenAI role?</strong> You need to understand model training, fine-tuning, hyperparameter tuning, and how neural networks work under the hood — not just call APIs.</p>
+</blockquote>
+<hr />
+<h2>6.1 Core ML Concepts (Quick Review)</h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Supervised Learning</strong></td>
+<td>Learn from labeled data</td>
+<td>Spam detection (email → spam/not)</td>
+</tr>
+<tr>
+<td><strong>Unsupervised Learning</strong></td>
+<td>Find patterns in unlabeled data</td>
+<td>Customer clustering</td>
+</tr>
+<tr>
+<td><strong>Training</strong></td>
+<td>Adjusting model weights to minimize loss</td>
+<td>Gradient descent</td>
+</tr>
+<tr>
+<td><strong>Overfitting</strong></td>
+<td>Model memorizes training data, fails on new data</td>
+<td>Train acc 99%, test acc 60%</td>
+</tr>
+<tr>
+<td><strong>Hyperparameters</strong></td>
+<td>Settings you choose before training</td>
+<td>Learning rate, batch size, epochs</td>
+</tr>
+<tr>
+<td><strong>Loss Function</strong></td>
+<td>Measures how wrong the model is</td>
+<td>Cross-entropy, MSE</td>
+</tr>
+<tr>
+<td><strong>Optimizer</strong></td>
+<td>Algorithm that updates weights</td>
+<td>Adam, SGD</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6.2 DJL (Deep Java Library) — Java's Deep Learning Framework</h2>
+<p>DJL is AWS's engine-agnostic deep learning library for Java. Supports PyTorch, TensorFlow, MXNet backends.</p>
+<h3>Basic Neural Network</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ML Model Training: Initialize model, train on dataset, evaluate</span>
+<span class="c1">// DJL (Deep Java Library): AWS&#39;s framework for deep learning in Java</span>
+<span class="c1">// IMPORTS EXPLANATION: ai.djl core = models/datasets, ndarray = tensor operations, nn = neural net layers, training = optimizer/loss</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// DJL core classes (Engine, Model, etc)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.ndarray.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Numerical array operations (tensors, NDArray)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.nn.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Neural network layer abstractions</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.nn.core.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Core layer implementations (Linear, Activation, etc.)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.training.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Training infrastructure (Trainer, Dataset iteration)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.training.loss.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Loss functions (CrossEntropy, MSE, etc.)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.training.optimizer.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Optimizers (Adam, SGD, etc.)</span>
+
+<span class="c1">// Step 1: Define model architecture as sequential block (layers stacked vertically)</span>
+<span class="c1">// This is a sentiment classification model (3 output classes: positive/neutral/negative)</span>
+<span class="c1">// ARCHITECTURE: [Flatten] → [Dense 128] → [ReLU] → [Dropout 30%] → [Dense 3 (softmax)]</span>
+<span class="c1">// GOTCHA: Output shape depends on input shape; must call trainer.initialize() before training</span>
+<span class="n">Block</span><span class="w"> </span><span class="n">sentimentModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SequentialBlock</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">Blocks</span><span class="p">.</span><span class="na">batchFlattenBlock</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">256</span><span class="p">))</span><span class="w">  </span><span class="c1">// Flatten: [batch, 100, 256] → [batch, 25600] input tensors</span>
+<span class="w">    </span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">Linear</span><span class="p">.</span><span class="na">builder</span><span class="p">().</span><span class="na">setUnits</span><span class="p">(</span><span class="mi">128</span><span class="p">).</span><span class="na">build</span><span class="p">())</span><span class="w">  </span><span class="c1">// Dense layer: 25600 → 128 neurons (learnable weights/bias)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">Activation</span><span class="p">::</span><span class="n">relu</span><span class="p">)</span><span class="w">  </span><span class="c1">// Activation: ReLU (max(0, x)) adds non-linearity; enables learning non-linear patterns</span>
+<span class="w">    </span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">Dropout</span><span class="p">.</span><span class="na">builder</span><span class="p">().</span><span class="na">optRate</span><span class="p">(</span><span class="mf">0.3f</span><span class="p">).</span><span class="na">build</span><span class="p">())</span><span class="w">  </span><span class="c1">// Dropout: randomly disable 30% neurons during training to prevent overfitting</span>
+<span class="w">    </span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">Linear</span><span class="p">.</span><span class="na">builder</span><span class="p">().</span><span class="na">setUnits</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="na">build</span><span class="p">());</span><span class="w">  </span><span class="c1">// Output: 128 → 3 classes (probabilities will be normalized to sum to 1 via softmax)</span>
+
+<span class="c1">// Step 2: Configure trainer: define loss function, optimizer, and evaluation metrics</span>
+<span class="c1">// Loss function measures how wrong predictions are; optimizer adjusts weights to minimize loss</span>
+<span class="n">DefaultTrainingConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DefaultTrainingConfig</span><span class="p">(</span><span class="n">Loss</span><span class="p">.</span><span class="na">softmaxCrossEntropyLoss</span><span class="p">())</span>
+<span class="w">    </span><span class="c1">// Loss function: softmaxCrossEntropyLoss is standard for multi-class classification (3+ classes)</span>
+<span class="w">    </span><span class="c1">// Formula: -sum(true_label * log(predicted_probability)) averaged over batch</span>
+<span class="w">    </span><span class="p">.</span><span class="na">optOptimizer</span><span class="p">(</span><span class="n">Optimizer</span><span class="p">.</span><span class="na">adam</span><span class="p">()</span><span class="w">  </span><span class="c1">// Adam optimizer: adaptive moment estimation (better than basic SGD)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">optLearningRateTracker</span><span class="p">(</span><span class="n">Tracker</span><span class="p">.</span><span class="na">fixed</span><span class="p">(</span><span class="mf">1e-3f</span><span class="p">))</span><span class="w">  </span><span class="c1">// Learning rate: 0.001 (step size for weight updates)</span>
+<span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">())</span><span class="w">  </span><span class="c1">// GOTCHA: Learning rate too high = unstable training; too low = slow convergence</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addEvaluator</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Accuracy</span><span class="p">())</span><span class="w">  </span><span class="c1">// Metric: track accuracy during training (percentage of correct predictions)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addTrainingListeners</span><span class="p">(</span><span class="n">TrainingListener</span><span class="p">.</span><span class="na">Defaults</span><span class="p">.</span><span class="na">logging</span><span class="p">());</span><span class="w">  </span><span class="c1">// Log progress to console for monitoring</span>
+</code></pre></div>
+
+<h3>Training Loop</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ML Model Training: Initialize model, train on dataset, evaluate</span>
+<span class="c1">// Training loop: load data, forward pass, backpropagation, weight updates</span>
+<span class="c1">// GOTCHA: Model updates only happen inside epoch loop with trainer.step(); forget this = no learning</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.training.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Trainer class for model training</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.training.dataset.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Dataset iterators</span>
+
+<span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">Model</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Model</span><span class="p">.</span><span class="na">newInstance</span><span class="p">(</span><span class="s">&quot;sentiment&quot;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// Create model container; try-with-resources ensures cleanup</span>
+<span class="w">    </span><span class="n">model</span><span class="p">.</span><span class="na">setBlock</span><span class="p">(</span><span class="n">sentimentModel</span><span class="p">);</span><span class="w">  </span><span class="c1">// Add architecture to model</span>
+
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">Trainer</span><span class="w"> </span><span class="n">trainer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">newTrainer</span><span class="p">(</span><span class="n">config</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// Create trainer with config; manages optimizer state</span>
+<span class="w">        </span><span class="c1">// Initialize trainer: sets up optimizer state based on model architecture</span>
+<span class="w">        </span><span class="c1">// Shape: batch_size=32 (samples per gradient update), sequence_length=100 (input feature dim)</span>
+<span class="w">        </span><span class="c1">// GOTCHA: Shape must match actual batch during training; mismatch causes runtime error</span>
+<span class="w">        </span><span class="n">trainer</span><span class="p">.</span><span class="na">initialize</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Shape</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// EPOCH LOOP: full pass through training data 10 times</span>
+<span class="w">        </span><span class="c1">// Each epoch exposes model to all training data once; multiple epochs help convergence</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">epoch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">epoch</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w"> </span><span class="n">epoch</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">            </span><span class="c1">// TRAINING: forward pass → compute loss → backprop → update weights</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Batch</span><span class="w"> </span><span class="n">batch</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">trainer</span><span class="p">.</span><span class="na">iterateDataset</span><span class="p">(</span><span class="n">trainDataset</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">EasyTrain</span><span class="p">.</span><span class="na">trainBatch</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span><span class="w"> </span><span class="n">batch</span><span class="p">);</span><span class="w">  </span><span class="c1">// One training step: forward + backward pass</span>
+<span class="w">                </span><span class="n">trainer</span><span class="p">.</span><span class="na">step</span><span class="p">();</span><span class="w">  </span><span class="c1">// Update model weights based on computed gradients (critical!)</span>
+<span class="w">                </span><span class="n">batch</span><span class="p">.</span><span class="na">close</span><span class="p">();</span><span class="w">  </span><span class="c1">// Release GPU/CPU memory immediately; prevents OOM on large datasets</span>
+<span class="w">            </span><span class="p">}</span>
+
+<span class="w">            </span><span class="c1">// VALIDATION: evaluate on validation set (no weight updates)</span>
+<span class="w">            </span><span class="c1">// Validation set used to detect overfitting; if val loss &gt;&gt; train loss = overfitting</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Batch</span><span class="w"> </span><span class="n">batch</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">trainer</span><span class="p">.</span><span class="na">iterateDataset</span><span class="p">(</span><span class="n">valDataset</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">EasyTrain</span><span class="p">.</span><span class="na">validateBatch</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span><span class="w"> </span><span class="n">batch</span><span class="p">);</span><span class="w">  </span><span class="c1">// Compute loss/accuracy (forward pass only)</span>
+<span class="w">                </span><span class="n">batch</span><span class="p">.</span><span class="na">close</span><span class="p">();</span><span class="w">  </span><span class="c1">// Release memory</span>
+<span class="w">            </span><span class="p">}</span>
+
+<span class="w">            </span><span class="c1">// Print metrics: loss decreases, accuracy increases as training progresses</span>
+<span class="w">            </span><span class="c1">// MONITORING: If metrics don&#39;t improve after 2-3 epochs, training may have diverged (check learning rate)</span>
+<span class="w">            </span><span class="kd">var</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trainer</span><span class="p">.</span><span class="na">getTrainingResult</span><span class="p">();</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;Epoch %d: Loss=%.3f, Val Acc=%.2f%%%n&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="n">epoch</span><span class="p">,</span><span class="w"> </span><span class="n">metrics</span><span class="p">.</span><span class="na">getTrainLoss</span><span class="p">(),</span><span class="w"> </span><span class="n">metrics</span><span class="p">.</span><span class="na">getValidateAccuracy</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Save trained model: can load later for inference</span>
+<span class="w">        </span><span class="c1">// BEST PRACTICE: Save checkpoint at each epoch and restore best (lowest val loss)</span>
+<span class="w">        </span><span class="n">model</span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="n">Path</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;./sentiment_model&quot;</span><span class="p">),</span><span class="w"> </span><span class="s">&quot;best&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// Save checkpoint with metadata</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3>Loading a Pretrained Model (HuggingFace via DJL)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ML Model Training: Initialize model, train on dataset, evaluate</span>
+<span class="c1">// Load pretrained DistilBERT model from HuggingFace hub for sentiment classification</span>
+<span class="c1">// ADVANTAGE: Transfer learning - use pre-trained model on massive corpus, fine-tune on domain data</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.huggingface.tokenizers.HuggingFaceTokenizer</span><span class="p">;</span><span class="w">  </span><span class="c1">// Tokenizer for text → tokens (vocabulary-aware)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ai.djl.repository.zoo.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Model zoo for downloading pretrained models</span>
+
+<span class="c1">// Define model loading criteria: model type, source, engine (backend)</span>
+<span class="c1">// PARAMETERS: Criteria builder returns a fluent API for configuration; all methods optional except build()</span>
+<span class="n">Criteria</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Classifications</span><span class="o">&gt;</span><span class="w"> </span><span class="n">criteria</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Criteria</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">setTypes</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">Classifications</span><span class="p">.</span><span class="na">class</span><span class="p">)</span><span class="w">  </span><span class="c1">// Input: String (text), Output: Classifications (probabilities)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">optModelUrls</span><span class="p">(</span><span class="s">&quot;djl://ai.djl.huggingface.pytorch/distilbert-base-uncased&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// HuggingFace model identifier</span>
+<span class="w">    </span><span class="p">.</span><span class="na">optEngine</span><span class="p">(</span><span class="s">&quot;PyTorch&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Backend engine: PyTorch (DJL downloads pre-compiled version); alternatives: TensorFlow, etc</span>
+<span class="w">    </span><span class="p">.</span><span class="na">optProgress</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ProgressBar</span><span class="p">())</span><span class="w">  </span><span class="c1">// Show download progress (helpful for large models 100MB+)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">  </span><span class="c1">// Finalize configuration</span>
+
+<span class="c1">// Load model: downloads if not cached, builds inference predictor</span>
+<span class="c1">// CACHING: Models cached locally in ~/.djl; second run uses cache (no download)</span>
+<span class="c1">// GOTCHA: First run may take minutes for large models (1GB+); implement timeout handling for production</span>
+<span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ZooModel</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Classifications</span><span class="o">&gt;</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">criteria</span><span class="p">.</span><span class="na">loadModel</span><span class="p">();</span><span class="w">  </span><span class="c1">// Load from zoo; try-with-resources ensures cleanup</span>
+<span class="w">     </span><span class="n">Predictor</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Classifications</span><span class="o">&gt;</span><span class="w"> </span><span class="n">predictor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">newPredictor</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// Create predictor for inference</span>
+
+<span class="w">    </span><span class="c1">// Run inference: send text → get class probabilities</span>
+<span class="w">    </span><span class="c1">// PARAMETERS: Input string tokenized automatically using model-specific tokenizer</span>
+<span class="w">    </span><span class="n">Classifications</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">predictor</span><span class="p">.</span><span class="na">predict</span><span class="p">(</span><span class="s">&quot;This movie was amazing!&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// Output: [positive: 0.95, neutral: 0.03, negative: 0.02]</span>
+<span class="w">    </span><span class="c1">// INTERPRETATION: Probabilities sum to 1.0, highest = predicted class</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>6.3 Tribuo — Oracle's Java ML Library</h2>
+<p>Tribuo is Oracle's ML library for classical ML (equivalent to scikit-learn).</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ML Model Training: Initialize model, train on dataset, evaluate</span>
+<span class="c1">// Tribuo: Oracle&#39;s machine learning library (Java equivalent of scikit-learn)</span>
+<span class="c1">// Focuses on classical ML (not deep learning): classification, regression, clustering</span>
+<span class="c1">// WHEN TO USE: Structured data, interpretable models, fast training; not for images/NLP</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.tribuo.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Core Tribuo classes (Model, Trainer, Dataset, etc)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.tribuo.classification.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Classification tasks (binary, multi-class)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.tribuo.classification.sgd.linear.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// SGD linear classifier (Stochastic Gradient Descent)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.tribuo.evaluation.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Evaluation utilities (train/test split, metrics)</span>
+
+<span class="c1">// Load training data from LIBSVM format (sparse feature representation)</span>
+<span class="c1">// LIBSVM format: label feature1:value1 feature2:value2 ... (only non-zero features stored; efficient)</span>
+<span class="c1">// PARAMETER: Path points to file with LIBSVM data; LabelFactory creates labels from first token</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">trainSource</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LibSVMDataSource</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">Path</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;train.libsvm&quot;</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">LabelFactory</span><span class="p">());</span><span class="w">  </span><span class="c1">// Factory creates classification labels from data</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">trainData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MutableDataset</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">trainSource</span><span class="p">);</span><span class="w">  </span><span class="c1">// Load into memory as MutableDataset</span>
+
+<span class="c1">// Create and train linear classifier: SGD = Stochastic Gradient Descent</span>
+<span class="c1">// Linear classifier: no hidden layers, suitable for linearly separable data</span>
+<span class="c1">// WHEN TO USE: Baseline model, sparse/text data, interpretability important; fast training</span>
+<span class="c1">// GOTCHA: Poor performance on non-linear patterns; use ensemble or SVM for better accuracy</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">trainer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LinearSGDTrainer</span><span class="p">();</span><span class="w">  </span><span class="c1">// Default hyperparameters; can customize learning rate, regularization</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trainer</span><span class="p">.</span><span class="na">train</span><span class="p">(</span><span class="n">trainData</span><span class="p">);</span><span class="w">  </span><span class="c1">// Train on training data; returns trained Model object</span>
+
+<span class="c1">// Create evaluator for classification metrics</span>
+<span class="c1">// METRICS CALCULATED: Precision, Recall, F1, Accuracy, Confusion Matrix</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">evaluator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LabelEvaluator</span><span class="p">();</span>
+<span class="c1">// Load test data from LIBSVM format</span>
+<span class="c1">// CRITICAL: Use separate test set; training set leak = overly optimistic metrics</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">testData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MutableDataset</span><span class="o">&lt;&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">LibSVMDataSource</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">Path</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;test.libsvm&quot;</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LabelFactory</span><span class="p">()));</span>
+
+<span class="c1">// Evaluate model on test set: measures generalization performance</span>
+<span class="c1">// IMPORTANT: Test set should be representative of real data; biased test set = unreliable metrics</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">evaluation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evaluator</span><span class="p">.</span><span class="na">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">testData</span><span class="p">);</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">evaluation</span><span class="p">.</span><span class="na">toString</span><span class="p">());</span>
+<span class="c1">// Output example: Precision: 0.92, Recall: 0.90, F1: 0.91</span>
+<span class="c1">// INTERPRETATION: Precision = correct among positive predictions; Recall = positives found; F1 = harmonic mean</span>
+</code></pre></div>
+
+<hr />
+<h2>6.4 Hyperparameter Tuning</h2>
+<p>Hyperparameters are settings you configure <strong>before</strong> training, not learned during training.</p>
+<table>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Effect</th>
+<th>Typical Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Learning Rate</strong></td>
+<td>How big update steps are</td>
+<td>1e-5 to 1e-2</td>
+</tr>
+<tr>
+<td><strong>Batch Size</strong></td>
+<td>Samples per gradient update</td>
+<td>8, 16, 32, 64</td>
+</tr>
+<tr>
+<td><strong>Epochs</strong></td>
+<td>Full passes through data</td>
+<td>3–50</td>
+</tr>
+<tr>
+<td><strong>Dropout Rate</strong></td>
+<td>Regularization strength</td>
+<td>0.1–0.5</td>
+</tr>
+<tr>
+<td><strong>Weight Decay</strong></td>
+<td>L2 regularization</td>
+<td>0.001–0.1</td>
+</tr>
+<tr>
+<td><strong>Warmup Steps</strong></td>
+<td>Gradual LR increase at start</td>
+<td>100–1000</td>
+</tr>
+</tbody>
+</table>
+<h3>Automated Tuning (Grid Search)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ML Model Training: Initialize model, train on dataset, evaluate</span>
+<span class="c1">// Grid search: automated hyperparameter tuning by exhaustive search</span>
+<span class="c1">// Tests all combinations and returns best settings; simple but can be slow for many hyperparameters</span>
+<span class="c1">// COMPLEXITY: n_values^n_params combinations; 4×3×3 = 36 models to train (manageable)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.*</span><span class="p">;</span>
+
+<span class="c1">// Record: immutable data class for hyperparameters (Java 16+ feature)</span>
+<span class="c1">// BENEFIT: Clean, concise way to bundle related values with automatic equals/hashCode/toString</span>
+<span class="kd">record</span> <span class="nc">HyperParams</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">lr</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">batchSize</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">dropout</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Build grid: all combinations of hyperparameter values</span>
+<span class="c1">// STRATEGY: Choose ranges based on prior knowledge or research; wider ranges take longer</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">HyperParams</span><span class="o">&gt;</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="c1">// Generate grid: 4 learning rates × 3 batch sizes × 3 dropout rates = 36 combinations</span>
+<span class="c1">// GOTCHA: Exponential growth; 10 params with 10 values each = 10 billion combinations (infeasible)</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">lr</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mf">1e-5</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-4</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-3</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-2</span><span class="p">))</span><span class="w">  </span><span class="c1">// Learning rate candidates (small = conservative)</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bs</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">))</span><span class="w">  </span><span class="c1">// Batch size candidates (smaller = more frequent updates)</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">dropout</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.3</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">))</span><span class="w">  </span><span class="c1">// Dropout rate candidates (higher = stronger regularization)</span>
+<span class="w">            </span><span class="n">grid</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">HyperParams</span><span class="p">(</span><span class="n">lr</span><span class="p">,</span><span class="w"> </span><span class="n">bs</span><span class="p">,</span><span class="w"> </span><span class="n">dropout</span><span class="p">));</span>
+
+<span class="c1">// Record: store hyperparameters and achieved accuracy (immutable result)</span>
+<span class="kd">record</span> <span class="nc">TrialResult</span><span class="p">(</span><span class="n">HyperParams</span><span class="w"> </span><span class="n">params</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">accuracy</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Execute grid search in parallel: test each combination using all CPU cores</span>
+<span class="c1">// PARALLELIZATION: parallelStream() distributes work across available processors</span>
+<span class="c1">// GOTCHA: Ensure models don&#39;t share state (threadlocal embedders, etc); race conditions cause wrong results</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">TrialResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">grid</span><span class="p">.</span><span class="na">parallelStream</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Train and evaluate model with this hyperparameter combination</span>
+<span class="w">        </span><span class="c1">// trainAndEvaluate() must be side-effect free for parallel execution</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">acc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trainAndEvaluate</span><span class="p">(</span><span class="n">p</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns validation accuracy (0-1 range)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TrialResult</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">);</span><span class="w">  </span><span class="c1">// Store params and result</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="na">sorted</span><span class="p">(</span><span class="n">Comparator</span><span class="p">.</span><span class="na">comparingDouble</span><span class="p">(</span><span class="n">TrialResult</span><span class="p">::</span><span class="n">accuracy</span><span class="p">).</span><span class="na">reversed</span><span class="p">())</span><span class="w">  </span><span class="c1">// Sort by accuracy (best first)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span>
+
+<span class="c1">// Print best hyperparameters and their accuracy</span>
+<span class="c1">// INTERPRETATION: First result = best hyperparams; check top 3 for similar accuracy (may indicate plateau)</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;Best params: %s%n&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">getFirst</span><span class="p">().</span><span class="na">params</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;Best accuracy: %.4f%n&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="na">getFirst</span><span class="p">().</span><span class="na">accuracy</span><span class="p">());</span>
+</code></pre></div>
+
+<h3>LoRA Fine-Tuning Concepts</h3>
+<p>LoRA (Low-Rank Adaptation) trains only a small fraction of parameters. In Java, use DJL with ONNX Runtime or call a Python fine-tuning service:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ML Model Training: Initialize model, train on dataset, evaluate</span>
+<span class="c1">// LoRA (Low-Rank Adaptation): efficient fine-tuning that trains only small adapter modules</span>
+<span class="c1">// Reduces parameters from billions to millions, enabling efficient task-specific adaptation</span>
+<span class="c1">// BENEFIT: 10-100x fewer parameters to train; 10x faster; fits in consumer GPUs</span>
+
+<span class="c1">// Option 1: Load a pretrained ONNX model with LoRA adaptation already applied</span>
+<span class="c1">// DJL can load models in ONNX format (cross-platform, open standard)</span>
+<span class="c1">// ONNX = Open Neural Network Exchange; lets you deploy PyTorch/TF models in Java/C++</span>
+<span class="c1">// GOTCHA: LoRA adapters must be merged into weights before saving as ONNX; load as regular model</span>
+<span class="n">Criteria</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">criteria</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Criteria</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">setTypes</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="p">.</span><span class="na">class</span><span class="p">)</span><span class="w">  </span><span class="c1">// Input: String, Output: String</span>
+<span class="w">    </span><span class="p">.</span><span class="na">optModelPath</span><span class="p">(</span><span class="n">Path</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;./lora-finetuned-model&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Path to saved LoRA-adapted model</span>
+<span class="w">    </span><span class="p">.</span><span class="na">optEngine</span><span class="p">(</span><span class="s">&quot;OnnxRuntime&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Use ONNX Runtime for inference (cross-platform execution)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Option 2: REST call to a Python fine-tuning service</span>
+<span class="c1">// In practice: fine-tuning typically done in Python (more libraries, better tooling)</span>
+<span class="c1">// Java serves inference: after Python completes LoRA training, Java loads and uses the model</span>
+<span class="c1">// WORKFLOW: HTTP POST request → send training data → Python service → returns fine-tuned model ID</span>
+<span class="c1">// Load in Java: fetch model from service, use for predictions</span>
+
+<span class="c1">// Common workflow:</span>
+<span class="c1">// 1. Python service: trains LoRA adapters on custom data (weeks to months for large models)</span>
+<span class="c1">// 2. Java application: loads model + LoRA weights, runs inference (milliseconds per query)</span>
+<span class="c1">// DEPLOYMENT: Python service runs on GPU machine; Java runs on inference cluster (lighter compute)</span>
+</code></pre></div>
+
+<hr />
+<h2>6.5 Java ML Ecosystem Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Focus</th>
+<th>Equivalent To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DJL</strong></td>
+<td>Deep learning (PyTorch/TF backend)</td>
+<td>PyTorch / TensorFlow</td>
+</tr>
+<tr>
+<td><strong>Tribuo</strong></td>
+<td>Classical ML (classification, regression)</td>
+<td>scikit-learn</td>
+</tr>
+<tr>
+<td><strong>Smile</strong></td>
+<td>Statistical ML, math</td>
+<td>scipy + sklearn</td>
+</tr>
+<tr>
+<td><strong>DL4J</strong></td>
+<td>Deep learning (native Java)</td>
+<td>Keras (higher-level)</td>
+</tr>
+<tr>
+<td><strong>Weka</strong></td>
+<td>Academic ML toolkit</td>
+<td>sklearn (older)</td>
+</tr>
+<tr>
+<td><strong>Apache Spark MLlib</strong></td>
+<td>Distributed ML</td>
+<td>PySpark ML</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb:</strong> Use <strong>DJL</strong> for deep learning / LLM inference. Use <strong>Tribuo</strong> for classical ML. Use <strong>Spark MLlib</strong> for massive-scale distributed training.</p>
+<hr />
+<p><strong>Next:</strong> <a href="07_model_evaluation.html">Chapter 7 — Model Evaluation Frameworks &amp; LLM Metrics →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="05_rag_architectures.html">← Ch 5</a>
+      <a class="nav-btn nav-next" href="07_model_evaluation.html">Ch 7 →</a>
+      <span class="nav-current">Chapter 6</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 6: ML &amp; Deep Learning — PyTorch &amp; GenAI Fine-Tuning</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="05_rag_architectures.html">← Ch 5</a>
+      <a class="nav-btn nav-next" href="07_model_evaluation.html">Ch 7 →</a>
+      <span class="nav-current">Chapter 6</span>
+    </div>
+  </nav>
+<h1>Chapter 6: ML &amp; Deep Learning — PyTorch &amp; GenAI Fine-Tuning</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> Not every AI engineer trains models daily — but you must understand fine-tuning, LoRA, and PyTorch basics to make build-vs-buy decisions and debug ML pipelines.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§6.1</td>
+<td>Core ML Concepts (Interview Essentials)</td>
+<td>Interview essentials: supervised vs unsupervised, overfitting, train/val/test splits — the vocabulary ML engineers expect you to know.</td>
+</tr>
+<tr>
+<td>§6.2</td>
+<td>PyTorch — The GenAI Standard</td>
+<td>PyTorch tensors, autograd, and GPU training — the foundation for fine-tuning and custom model work in GenAI.</td>
+</tr>
+<tr>
+<td>§6.3</td>
+<td>Fine-Tuning Pretrained Models (HuggingFace + PyTorch)</td>
+<td>HuggingFace + PyTorch fine-tuning lets you adapt pretrained models to domain tasks without training from scratch.</td>
+</tr>
+<tr>
+<td>§6.4</td>
+<td>LoRA Fine-Tuning (For LLMs — Memory Efficient)</td>
+<td>LoRA fine-tunes LLMs with a fraction of the GPU memory — the practical way to specialize open-source models in 2026.</td>
+</tr>
+<tr>
+<td>§6.5</td>
+<td>Hyperparameter Tuning</td>
+<td>Hyperparameter tuning (Optuna) systematically finds better learning rates and batch sizes — don't guess, optimize.</td>
+</tr>
+<tr>
+<td>§6.6</td>
+<td>Understanding Transformers (Conceptual)</td>
+<td>Transformers (attention, encoder-decoder) explain <em>why</em> LLMs work — essential for architecture discussions and debugging.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapter 1 (Python). Useful before Chapters 19 (vLLM) and any fine-tuning work.</p>
+<p><strong>In production today:</strong> Open-source models (Llama, Mistral, DeepSeek) plus LoRA fine-tuning let teams specialize models cheaply. <strong>PyTorch + HuggingFace</strong> is the GenAI standard for fine-tuning and inference tooling (vLLM, etc.).</p>
+<p><strong>Checkpoint:</strong> Load a HuggingFace model, run inference, and explain when you'd choose LoRA fine-tuning over RAG or prompt engineering.</p>
+<hr />
+<h2>6.1 Core ML Concepts (Interview Essentials)</h2>
+<p><strong>Tutor's framing:</strong> Interview essentials: supervised vs unsupervised, overfitting, train/val/test splits — the vocabulary ML engineers expect you to know.</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Supervised Learning</strong></td>
+<td>Learn from labeled data</td>
+<td>Spam detection (email → spam/not)</td>
+</tr>
+<tr>
+<td><strong>Unsupervised Learning</strong></td>
+<td>Find patterns in unlabeled data</td>
+<td>Customer clustering with K-Means</td>
+</tr>
+<tr>
+<td><strong>Self-Supervised</strong></td>
+<td>Labels derived from data itself</td>
+<td>GPT: predict next token</td>
+</tr>
+<tr>
+<td><strong>Training</strong></td>
+<td>Adjusting weights to minimize loss</td>
+<td>Forward pass → loss → backprop → update</td>
+</tr>
+<tr>
+<td><strong>Overfitting</strong></td>
+<td>Memorizes training data, fails on new</td>
+<td>Train acc 99%, test acc 60%</td>
+</tr>
+<tr>
+<td><strong>Underfitting</strong></td>
+<td>Model too simple to learn patterns</td>
+<td>Train acc 60%, test acc 58%</td>
+</tr>
+<tr>
+<td><strong>Hyperparameters</strong></td>
+<td>Set before training, not learned</td>
+<td>Learning rate, batch size, epochs</td>
+</tr>
+<tr>
+<td><strong>Loss Function</strong></td>
+<td>Measures how wrong the model is</td>
+<td>Cross-entropy (classification), MSE (regression)</td>
+</tr>
+<tr>
+<td><strong>Optimizer</strong></td>
+<td>Algorithm that updates weights</td>
+<td>Adam, AdamW, SGD with momentum</td>
+</tr>
+</tbody>
+</table>
+<h3>Gradient descent — how learning actually works</h3>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="kr">For</span><span class="n">ward</span><span class="w"> </span><span class="n">pass</span><span class="p">:</span><span class="w"> </span><span class="kr">run</span><span class="w"> </span><span class="kr">input</span><span class="w"> </span><span class="n">through</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="kr">get</span><span class="w"> </span><span class="n">prediction</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">Compute</span><span class="w"> </span><span class="n">loss</span><span class="p">:</span><span class="w"> </span><span class="n">how</span><span class="w"> </span><span class="n">different</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">prediction</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">ground</span><span class="w"> </span><span class="n">truth</span><span class="err">?</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">Backward</span><span class="w"> </span><span class="n">pass</span><span class="w"> </span><span class="p">(</span><span class="n">backprop</span><span class="p">):</span><span class="w"> </span><span class="n">compute</span><span class="w"> </span><span class="n">gradient</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">loss</span><span class="w"> </span><span class="n">w</span><span class="mf">.</span><span class="n">r</span><span class="mf">.</span><span class="n">t</span><span class="mf">.</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">weight</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">Update</span><span class="w"> </span><span class="n">weights</span><span class="p">:</span><span class="w"> </span><span class="n">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weight</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">learning_rate</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="n">gradient</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">Repeat</span><span class="w"> </span><span class="kr">for</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">batches</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="n">epochs</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Manual gradient descent — to understand what PyTorch does automatically under the hood</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="c1"># requires_grad=True: PyTorch will track operations on this tensor to compute gradients</span>
+<span class="c1"># This is what enables &quot;automatic differentiation&quot; (autograd)</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>   <span class="c1"># Learnable parameter — starts at 0.5</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>                        <span class="c1"># Fixed input (not a parameter)</span>
+<span class="n">y_true</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">4.0</span><span class="p">)</span>                   <span class="c1"># Ground truth: y = 2*x = 4 (so optimal w = 2.0)</span>
+
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+    <span class="c1"># ── Forward pass: compute prediction ──────────────────────────────</span>
+    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">x</span>                            <span class="c1"># w*2 = 1.0 at start</span>
+
+    <span class="c1"># ── Compute loss (how wrong are we?) ──────────────────────────────</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_pred</span> <span class="o">-</span> <span class="n">y_true</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>             <span class="c1"># MSE: (1.0 - 4.0)^2 = 9.0</span>
+
+    <span class="c1"># ── Backward pass: compute gradients ──────────────────────────────</span>
+    <span class="c1"># loss.backward() computes dL/dw using the chain rule automatically</span>
+    <span class="c1"># PyTorch builds a computation graph and traverses it backwards</span>
+    <span class="c1"># After this: w.grad contains dL/dw = 2*(y_pred - y_true)*x</span>
+    <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+
+    <span class="c1"># ── Update weights ────────────────────────────────────────────────</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="c1"># torch.no_grad(): don&#39;t track this operation (it&#39;s not part of the model computation)</span>
+        <span class="c1"># Without this, the update step itself would be tracked, causing incorrect gradients</span>
+        <span class="c1"># w -= learning_rate * gradient (gradient descent step)</span>
+        <span class="n">w</span> <span class="o">-=</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">grad</span>                    <span class="c1"># 0.01 = learning rate</span>
+
+        <span class="c1"># MUST clear gradients after each update!</span>
+        <span class="c1"># Otherwise gradients ACCUMULATE across steps (next loss.backward() adds to existing)</span>
+        <span class="c1"># _ suffix on zero_() means: in-place operation (modifies tensor directly)</span>
+        <span class="n">w</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">zero_</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="mi">20</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">: w=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, loss=</span><span class="si">{</span><span class="n">loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="c1"># w converges from 0.5 → 2.0 (the correct answer for y = 2x)</span>
+<span class="c1"># loss converges from 9.0 → 0.0 (perfect prediction)</span>
+</code></pre></div>
+
+<hr />
+<h2>6.2 PyTorch — The GenAI Standard</h2>
+<p><strong>Tutor's framing:</strong> PyTorch tensors, autograd, and GPU training — the foundation for fine-tuning and custom model work in GenAI.</p>
+<p>PyTorch is the dominant framework for research and GenAI (used by Meta, OpenAI, HuggingFace).</p>
+<h3>Building a Sentiment Classifier from scratch</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.optim</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">optim</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">Dataset</span>
+
+<span class="c1"># ── Custom Dataset: wraps your data so DataLoader can batch/shuffle it ──────</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TextDataset</span><span class="p">(</span><span class="n">Dataset</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">texts</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">,</span> <span class="n">max_len</span><span class="o">=</span><span class="mi">128</span><span class="p">):</span>
+        <span class="c1"># tokenizer() converts raw text strings → input_ids + attention_mask tensors</span>
+        <span class="c1"># truncation=True: cut text longer than max_len tokens</span>
+        <span class="c1"># padding=True: pad shorter sequences to the same length (required for batching)</span>
+        <span class="c1"># return_tensors=&quot;pt&quot;: return PyTorch tensors (not lists)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">encodings</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span>
+            <span class="n">texts</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">max_length</span><span class="o">=</span><span class="n">max_len</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;pt&quot;</span>
+        <span class="p">)</span>
+        <span class="c1"># dtype=torch.long: class labels must be 64-bit integers for CrossEntropyLoss</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Required by DataLoader — tells it how many samples exist</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx</span><span class="p">):</span>
+        <span class="c1"># DataLoader calls this with different indices to build each batch</span>
+        <span class="c1"># Must return a dict/tuple that DataLoader can collate into a batch tensor</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">&quot;input_ids&quot;</span><span class="p">:</span>      <span class="bp">self</span><span class="o">.</span><span class="n">encodings</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">][</span><span class="n">idx</span><span class="p">],</span>       <span class="c1"># (seq_len,) tensor</span>
+            <span class="s2">&quot;attention_mask&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">encodings</span><span class="p">[</span><span class="s2">&quot;attention_mask&quot;</span><span class="p">][</span><span class="n">idx</span><span class="p">],</span>   <span class="c1"># 1=real token, 0=padding</span>
+            <span class="s2">&quot;label&quot;</span><span class="p">:</span>          <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>                         <span class="c1"># scalar integer</span>
+        <span class="p">}</span>
+
+<span class="c1"># ── Neural Network: inherits from nn.Module ──────────────────────────────────</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SentimentClassifier</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vocab_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">embed_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">num_classes</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="c1"># super().__init__() initializes the nn.Module base class — REQUIRED</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="c1"># nn.Embedding: lookup table — converts token IDs to dense vectors</span>
+        <span class="c1"># vocab_size=30000: one row per unique token in vocabulary</span>
+        <span class="c1"># embed_dim=128: each token is represented as a 128-dimensional vector</span>
+        <span class="c1"># padding_idx=0: token ID 0 (padding) gets a zero vector (not learned)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">embedding</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">vocab_size</span><span class="p">,</span> <span class="n">embed_dim</span><span class="p">,</span> <span class="n">padding_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+        <span class="c1"># nn.LSTM: Long Short-Term Memory — processes sequences, captures dependencies</span>
+        <span class="c1"># 256 = hidden size per direction</span>
+        <span class="c1"># batch_first=True: input shape is (batch, seq_len, features) — not (seq_len, batch, features)</span>
+        <span class="c1"># bidirectional=True: runs LSTM both forward and backward → doubles output size (256×2=512)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lstm</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="n">embed_dim</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">bidirectional</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="c1"># Dropout: randomly zeros out neurons during TRAINING only (disabled in .eval() mode)</span>
+        <span class="c1"># 0.3 = 30% of neurons zeroed per forward pass → forces other neurons to compensate</span>
+        <span class="c1"># This prevents over-reliance on specific neurons → reduces overfitting</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dropout</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
+
+        <span class="c1"># Linear layer: fully-connected projection from 512 → num_classes logits</span>
+        <span class="c1"># 256 * 2 because bidirectional LSTM gives 256 forward + 256 backward = 512</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">256</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="n">num_classes</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_ids</span><span class="p">,</span> <span class="n">attention_mask</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="c1"># forward() defines the computation graph — called automatically when you do model(inputs)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">embedding</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span>    <span class="c1"># (batch, seq_len) → (batch, seq_len, 128)</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lstm</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>              <span class="c1"># → (batch, seq_len, 512); _ = (hidden_state, cell_state)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">:]</span>                  <span class="c1"># Take LAST time step: (batch, 512) — final summary</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dropout</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>              <span class="c1"># Randomly zero neurons during training</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>                <span class="c1"># → (batch, num_classes) — raw logits (before softmax)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentimentClassifier</span><span class="p">(</span><span class="n">vocab_size</span><span class="o">=</span><span class="mi">30_000</span><span class="p">,</span> <span class="n">embed_dim</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">num_classes</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="c1"># p.numel() = number of elements in parameter tensor; sum over all layers</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Parameters: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="c1"># → Parameters: 5,251,843</span>
+</code></pre></div>
+
+<h3>Training loop — the full recipe</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">train_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">,</span> <span class="n">val_loader</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Complete training loop with evaluation and early stopping.&quot;&quot;&quot;</span>
+
+    <span class="c1"># AdamW: Adam optimizer with weight decay (regularization)</span>
+    <span class="c1"># weight_decay=0.01: L2 penalty on large weights → prevents overfitting</span>
+    <span class="c1"># model.parameters(): all trainable weight tensors in the model</span>
+    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="n">lr</span><span class="p">,</span> <span class="n">weight_decay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+
+    <span class="c1"># CrossEntropyLoss: standard loss for multi-class classification</span>
+    <span class="c1"># Combines softmax + negative log-likelihood in one stable operation</span>
+    <span class="c1"># Expects raw logits (not softmax probabilities) as input</span>
+    <span class="n">criterion</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">CrossEntropyLoss</span><span class="p">()</span>
+
+    <span class="c1"># OneCycleLR: warmup for first ~30% of training, then annealing (reduces LR to near 0)</span>
+    <span class="c1"># This often achieves better accuracy than a constant learning rate</span>
+    <span class="n">scheduler</span> <span class="o">=</span> <span class="n">optim</span><span class="o">.</span><span class="n">lr_scheduler</span><span class="o">.</span><span class="n">OneCycleLR</span><span class="p">(</span>
+        <span class="n">optimizer</span><span class="p">,</span> <span class="n">max_lr</span><span class="o">=</span><span class="n">lr</span><span class="p">,</span>
+        <span class="n">steps_per_epoch</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">train_loader</span><span class="p">),</span>  <span class="c1"># How many batches per epoch</span>
+        <span class="n">epochs</span><span class="o">=</span><span class="n">epochs</span>
+    <span class="p">)</span>
+
+    <span class="n">best_val_acc</span> <span class="o">=</span> <span class="mi">0</span>     <span class="c1"># Track best performance to save the best model</span>
+    <span class="n">patience_counter</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">PATIENCE</span> <span class="o">=</span> <span class="mi">3</span>          <span class="c1"># Stop if validation accuracy doesn&#39;t improve for 3 epochs in a row</span>
+
+    <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+        <span class="c1"># ══ TRAINING PHASE ══════════════════════════════════════════════════</span>
+        <span class="c1"># model.train() enables behaviors only active during training:</span>
+        <span class="c1">#   - Dropout: randomly zeroes neurons (disabled during eval)</span>
+        <span class="c1">#   - BatchNorm: uses batch statistics (uses running stats during eval)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+        <span class="n">train_loss</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">train_loader</span><span class="p">:</span>
+            <span class="c1"># Step 1: Clear accumulated gradients from the previous batch</span>
+            <span class="c1"># (without this, gradients ADD UP across batches — incorrect!)</span>
+            <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+
+            <span class="c1"># Step 2: Forward pass — compute predictions</span>
+            <span class="n">outputs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span>
+                <span class="n">input_ids</span><span class="o">=</span><span class="n">batch</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">],</span>
+                <span class="n">attention_mask</span><span class="o">=</span><span class="n">batch</span><span class="p">[</span><span class="s2">&quot;attention_mask&quot;</span><span class="p">]</span>
+            <span class="p">)</span>   <span class="c1"># Shape: (batch_size, num_classes) — raw logit scores</span>
+
+            <span class="c1"># Compute how wrong the predictions are (scalar loss value)</span>
+            <span class="n">loss</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="n">outputs</span><span class="p">,</span> <span class="n">batch</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">])</span>
+
+            <span class="c1"># Step 3: Backward pass — compute gradients via backpropagation</span>
+            <span class="c1"># PyTorch traverses the computation graph backwards, computing dL/dw for each weight</span>
+            <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+
+            <span class="c1"># Step 4: Gradient clipping — prevents &quot;exploding gradients&quot;</span>
+            <span class="c1"># If any gradient has magnitude &gt; 1.0, scale all gradients down proportionally</span>
+            <span class="c1"># Critical for RNNs/Transformers which can have unstable gradients</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">clip_grad_norm_</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">max_norm</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+
+            <span class="c1"># Step 5: Update weights using the computed gradients</span>
+            <span class="c1"># w = w - lr * gradient (Adam variant with adaptive learning rates per parameter)</span>
+            <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+            <span class="n">scheduler</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>   <span class="c1"># Update learning rate according to OneCycleLR schedule</span>
+
+            <span class="n">train_loss</span> <span class="o">+=</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>   <span class="c1"># .item() converts 1-element tensor → Python float</span>
+
+        <span class="c1"># ══ VALIDATION PHASE ════════════════════════════════════════════════</span>
+        <span class="c1"># model.eval() disables dropout and uses running batch norm stats</span>
+        <span class="c1"># Ensures consistent, reproducible predictions (not affected by random dropout)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+        <span class="n">correct</span> <span class="o">=</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="c1"># torch.no_grad(): don&#39;t build the computation graph during evaluation</span>
+        <span class="c1"># This saves memory and is ~2x faster (no gradient tracking overhead)</span>
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">val_loader</span><span class="p">:</span>
+                <span class="n">outputs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">batch</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">],</span> <span class="n">batch</span><span class="p">[</span><span class="s2">&quot;attention_mask&quot;</span><span class="p">])</span>
+                <span class="c1"># argmax(dim=1): for each sample, pick the class with highest logit</span>
+                <span class="c1"># outputs shape: (batch, 3) → predictions shape: (batch,)</span>
+                <span class="n">predictions</span> <span class="o">=</span> <span class="n">outputs</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+                <span class="c1"># (predictions == batch[&quot;label&quot;]).sum(): count correct predictions</span>
+                <span class="c1"># .item(): convert tensor → Python int</span>
+                <span class="n">correct</span> <span class="o">+=</span> <span class="p">(</span><span class="n">predictions</span> <span class="o">==</span> <span class="n">batch</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+                <span class="n">total</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">batch</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">])</span>
+
+        <span class="n">val_acc</span> <span class="o">=</span> <span class="n">correct</span> <span class="o">/</span> <span class="n">total</span>
+        <span class="n">avg_loss</span> <span class="o">=</span> <span class="n">train_loss</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">train_loader</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: loss=</span><span class="si">{</span><span class="n">avg_loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, val_acc=</span><span class="si">{</span><span class="n">val_acc</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Early stopping: checkpoint the best model, stop if no improvement</span>
+        <span class="k">if</span> <span class="n">val_acc</span> <span class="o">&gt;</span> <span class="n">best_val_acc</span><span class="p">:</span>
+            <span class="n">best_val_acc</span> <span class="o">=</span> <span class="n">val_acc</span>
+            <span class="c1"># state_dict(): all model weights as a dict of {layer_name: tensor}</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">state_dict</span><span class="p">(),</span> <span class="s2">&quot;best_model.pt&quot;</span><span class="p">)</span>  <span class="c1"># Save to disk</span>
+            <span class="n">patience_counter</span> <span class="o">=</span> <span class="mi">0</span>   <span class="c1"># Reset patience</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">patience_counter</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">patience_counter</span> <span class="o">&gt;=</span> <span class="n">PATIENCE</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Early stopping at epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">break</span>  <span class="c1"># Stop training — more epochs won&#39;t help (overfitting risk)</span>
+
+    <span class="c1"># Load the best checkpoint (not necessarily the last epoch)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;best_model.pt&quot;</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">model</span>
+</code></pre></div>
+
+<h3>Moving to GPU</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Auto-detect the best available hardware:</span>
+<span class="c1"># &quot;cuda&quot; = NVIDIA GPU (fastest for large models)</span>
+<span class="c1"># &quot;mps&quot;  = Apple Silicon GPU (M1/M2/M3 — faster than CPU)</span>
+<span class="c1"># &quot;cpu&quot;  = Fallback when no GPU is available</span>
+<span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span>
+    <span class="s2">&quot;cuda&quot;</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span>    <span class="c1"># NVIDIA GPU available?</span>
+    <span class="s2">&quot;mps&quot;</span>  <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">mps</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="c1"># Apple Silicon GPU available?</span>
+    <span class="k">else</span> <span class="s2">&quot;cpu&quot;</span>                                    <span class="c1"># Default: CPU</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Using: </span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Move the entire model (all weight tensors) to the target device</span>
+<span class="c1"># All computation must happen on the SAME device — model and data must match</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">train_loader</span><span class="p">:</span>
+    <span class="c1"># Tensors must be moved to the same device as the model before passing in</span>
+    <span class="c1"># By default, DataLoader returns CPU tensors even if model is on GPU</span>
+    <span class="n">inputs</span> <span class="o">=</span> <span class="n">batch</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>   <span class="c1"># Move input tensor to GPU</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="n">batch</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>        <span class="c1"># Move labels to GPU</span>
+
+    <span class="n">outputs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>                   <span class="c1"># Both model and inputs are on GPU → works</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="n">outputs</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>         <span class="c1"># outputs and labels must be on same device</span>
+    <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>                           <span class="c1"># Backward pass on GPU (fast)</span>
+</code></pre></div>
+
+<hr />
+<h2>6.3 Fine-Tuning Pretrained Models (HuggingFace + PyTorch)</h2>
+<p><strong>Tutor's framing:</strong> HuggingFace + PyTorch fine-tuning lets you adapt pretrained models to domain tasks without training from scratch.</p>
+<p>Fine-tuning adapts a pretrained model to your specific task using your labeled data. Much more efficient than training from scratch.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForSequenceClassification</span><span class="p">,</span>
+    <span class="n">Trainer</span><span class="p">,</span> <span class="n">TrainingArguments</span><span class="p">,</span> <span class="n">EarlyStoppingCallback</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">f1_score</span>
+
+<span class="c1"># ── Step 1: Load pretrained model ─────────────────────────────────────────────</span>
+<span class="c1"># &quot;Auto&quot; classes auto-detect the right model architecture from the model name</span>
+<span class="c1"># from_pretrained downloads weights from HuggingFace Hub (cached after first download)</span>
+<span class="n">model_name</span> <span class="o">=</span> <span class="s2">&quot;distilbert-base-uncased&quot;</span>   <span class="c1"># Smaller, faster than BERT — 66M params vs 110M</span>
+<span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+    <span class="n">model_name</span><span class="p">,</span>
+    <span class="n">num_labels</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>   <span class="c1"># Adds a new classification head: hidden_size → 3 logits</span>
+    <span class="n">id2label</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">&quot;negative&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">&quot;neutral&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">&quot;positive&quot;</span><span class="p">},</span>   <span class="c1"># For human-readable output</span>
+    <span class="n">label2id</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;negative&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;neutral&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;positive&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>    <span class="c1"># For converting labels → IDs</span>
+<span class="p">)</span>
+
+<span class="c1"># Freeze early layers — don&#39;t update their weights during training</span>
+<span class="c1"># We only want to ADAPT the model, not retrain it from scratch</span>
+<span class="c1"># DistilBERT has 6 transformer layers (0-5); we freeze 0-3, train 4-5 + classifier</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
+    <span class="c1"># named_parameters() yields (name, tensor) pairs for all weights</span>
+    <span class="c1"># name looks like: &quot;distilbert.transformer.layer.2.attention.q_lin.weight&quot;</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;layer.</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">&quot;</span> <span class="ow">in</span> <span class="n">name</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)):</span>   <span class="c1"># Freeze layers 0, 1, 2, 3</span>
+        <span class="n">param</span><span class="o">.</span><span class="n">requires_grad</span> <span class="o">=</span> <span class="kc">False</span>   <span class="c1"># Frozen: no gradient computed, no weight update</span>
+
+<span class="c1"># Verify what percentage is actually trainable</span>
+<span class="n">trainable</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">)</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Trainable: </span><span class="si">{</span><span class="n">trainable</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">trainable</span><span class="o">/</span><span class="n">total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+<span class="c1"># ── Step 2: Prepare dataset ───────────────────────────────────────────────────</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">tokenize_batch</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
+    <span class="c1"># HuggingFace Datasets calls this function on batches (not individual examples)</span>
+    <span class="c1"># truncation=True: truncate sequences longer than max_length</span>
+    <span class="c1"># padding=&quot;max_length&quot;: pad ALL sequences to exactly 128 tokens (creates uniform tensors)</span>
+    <span class="k">return</span> <span class="n">tokenizer</span><span class="p">(</span>
+        <span class="n">batch</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">],</span>
+        <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">padding</span><span class="o">=</span><span class="s2">&quot;max_length&quot;</span><span class="p">,</span>
+        <span class="n">max_length</span><span class="o">=</span><span class="mi">128</span>
+    <span class="p">)</span>
+
+<span class="c1"># Dataset.from_dict: create HuggingFace Dataset from a Python dict</span>
+<span class="n">train_ds</span> <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">from_dict</span><span class="p">({</span><span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">train_texts</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="n">train_labels</span><span class="p">})</span>
+<span class="n">val_ds</span>   <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">from_dict</span><span class="p">({</span><span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">val_texts</span><span class="p">,</span>   <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="n">val_labels</span><span class="p">})</span>
+
+<span class="c1"># .map() applies tokenize_batch to the dataset — batched=True processes multiple at once (faster)</span>
+<span class="c1"># remove_columns=[&quot;text&quot;] drops the raw text column (we only need token IDs now)</span>
+<span class="n">train_ds</span> <span class="o">=</span> <span class="n">train_ds</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">tokenize_batch</span><span class="p">,</span> <span class="n">batched</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">remove_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">])</span>
+<span class="n">val_ds</span>   <span class="o">=</span> <span class="n">val_ds</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">tokenize_batch</span><span class="p">,</span>   <span class="n">batched</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">remove_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">])</span>
+
+<span class="c1"># ── Step 3: Define evaluation metrics ────────────────────────────────────────</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_metrics</span><span class="p">(</span><span class="n">eval_pred</span><span class="p">):</span>
+    <span class="c1"># Trainer passes (logits, labels) — we need to convert logits → predictions</span>
+    <span class="n">logits</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">eval_pred</span>
+    <span class="c1"># np.argmax(..., axis=-1): for each sample, pick the class with max logit score</span>
+    <span class="n">predictions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;accuracy&quot;</span><span class="p">:</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">predictions</span><span class="p">),</span>
+        <span class="c1"># F1 weighted: accounts for class imbalance (important for skewed datasets)</span>
+        <span class="s2">&quot;f1&quot;</span><span class="p">:</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">&quot;weighted&quot;</span><span class="p">)</span>
+    <span class="p">}</span>
+
+<span class="c1"># ── Step 4: Training configuration ──────────────────────────────────────────</span>
+<span class="n">training_args</span> <span class="o">=</span> <span class="n">TrainingArguments</span><span class="p">(</span>
+    <span class="n">output_dir</span><span class="o">=</span><span class="s2">&quot;./checkpoints&quot;</span><span class="p">,</span>
+    <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>    <span class="c1"># Samples per GPU per step</span>
+    <span class="n">per_device_eval_batch_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>     <span class="c1"># Eval can use larger batch (no gradients stored)</span>
+    <span class="n">learning_rate</span><span class="o">=</span><span class="mf">2e-5</span><span class="p">,</span>                <span class="c1"># Small LR for fine-tuning (2×10⁻⁵)</span>
+                                       <span class="c1"># Too large → overwrites pretrained knowledge</span>
+    <span class="n">warmup_ratio</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>                  <span class="c1"># Gradually increase LR for first 10% of steps</span>
+                                       <span class="c1"># Prevents early instability with small initial LR</span>
+    <span class="n">weight_decay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>                 <span class="c1"># L2 regularization to prevent overfitting</span>
+    <span class="n">evaluation_strategy</span><span class="o">=</span><span class="s2">&quot;epoch&quot;</span><span class="p">,</span>       <span class="c1"># Evaluate after every epoch</span>
+    <span class="n">save_strategy</span><span class="o">=</span><span class="s2">&quot;epoch&quot;</span><span class="p">,</span>             <span class="c1"># Save checkpoint after every epoch</span>
+    <span class="n">load_best_model_at_end</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>       <span class="c1"># After training, load the best checkpoint (not last)</span>
+    <span class="n">metric_for_best_model</span><span class="o">=</span><span class="s2">&quot;f1&quot;</span><span class="p">,</span>        <span class="c1"># Criterion for &quot;best&quot;: use F1, not loss</span>
+    <span class="n">fp16</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>                         <span class="c1"># 16-bit mixed precision: 2× faster, 2× less GPU memory</span>
+    <span class="n">logging_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>                 <span class="c1"># Log training loss every 100 steps</span>
+    <span class="n">report_to</span><span class="o">=</span><span class="s2">&quot;none&quot;</span>                   <span class="c1"># Disable wandb tracking (use &quot;wandb&quot; to enable)</span>
+<span class="p">)</span>
+
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+    <span class="n">args</span><span class="o">=</span><span class="n">training_args</span><span class="p">,</span>
+    <span class="n">train_dataset</span><span class="o">=</span><span class="n">train_ds</span><span class="p">,</span>
+    <span class="n">eval_dataset</span><span class="o">=</span><span class="n">val_ds</span><span class="p">,</span>
+    <span class="n">compute_metrics</span><span class="o">=</span><span class="n">compute_metrics</span><span class="p">,</span>
+    <span class="c1"># EarlyStoppingCallback: stop if eval metric doesn&#39;t improve for 2 epochs</span>
+    <span class="n">callbacks</span><span class="o">=</span><span class="p">[</span><span class="n">EarlyStoppingCallback</span><span class="p">(</span><span class="n">early_stopping_patience</span><span class="o">=</span><span class="mi">2</span><span class="p">)]</span>
+<span class="p">)</span>
+
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">evaluate</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best model F1: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="s1">&#39;eval_f1&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>6.4 LoRA Fine-Tuning (For LLMs — Memory Efficient)</h2>
+<p><strong>Tutor's framing:</strong> LoRA fine-tunes LLMs with a fraction of the GPU memory — the practical way to specialize open-source models in 2026.</p>
+<p>LoRA (Low-Rank Adaptation) trains tiny adapter matrices instead of the full model. </p>
+<div class="codehilite"><pre><span></span><code>Normal fine-tuning: update all 70B parameters → needs 280GB GPU RAM
+LoRA: update 0.1% of parameters → needs ~16GB GPU RAM
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">peft</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoraConfig</span><span class="p">,</span> <span class="n">get_peft_model</span><span class="p">,</span> <span class="n">TaskType</span><span class="p">,</span> <span class="n">prepare_model_for_kbit_training</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForCausalLM</span><span class="p">,</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">BitsAndBytesConfig</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="c1"># ── Step 1: 4-bit Quantization (QLoRA) — reduces 8B model from 32GB → 8GB GPU RAM ──</span>
+<span class="c1"># Quantization = store weights as 4-bit integers instead of 32-bit floats</span>
+<span class="c1"># NF4 (Normal Float 4) = quantization format optimized for normally-distributed weights</span>
+<span class="n">bnb_config</span> <span class="o">=</span> <span class="n">BitsAndBytesConfig</span><span class="p">(</span>
+    <span class="n">load_in_4bit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>                          <span class="c1"># Use 4-bit for weights in memory</span>
+    <span class="n">bnb_4bit_quant_type</span><span class="o">=</span><span class="s2">&quot;nf4&quot;</span><span class="p">,</span>                  <span class="c1"># NF4 format — best quality for LLM weights</span>
+    <span class="n">bnb_4bit_compute_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span>        <span class="c1"># Use FP16 for actual computation (not FP4)</span>
+    <span class="c1"># So: weights STORED in 4-bit, but MULTIPLIED in 16-bit (fast GPU math)</span>
+<span class="p">)</span>
+
+<span class="c1"># ── Step 2: Load the LLM with quantization ────────────────────────────────────</span>
+<span class="n">base_model</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+    <span class="s2">&quot;meta-llama/Llama-3.1-8B&quot;</span><span class="p">,</span>
+    <span class="n">quantization_config</span><span class="o">=</span><span class="n">bnb_config</span><span class="p">,</span>   <span class="c1"># Apply 4-bit quantization on load</span>
+    <span class="n">device_map</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span>                  <span class="c1"># Automatically distribute across available GPUs</span>
+<span class="p">)</span>
+
+<span class="c1"># prepare_model_for_kbit_training: makes quantized model trainable</span>
+<span class="c1"># Enables gradient checkpointing: trades compute for memory (slower but uses less RAM)</span>
+<span class="c1"># Also casts layer norms to FP32 for training stability</span>
+<span class="n">base_model</span> <span class="o">=</span> <span class="n">prepare_model_for_kbit_training</span><span class="p">(</span><span class="n">base_model</span><span class="p">)</span>
+
+<span class="c1"># ── Step 3: Configure LoRA ────────────────────────────────────────────────────</span>
+<span class="c1"># LoRA adds small &quot;adapter&quot; matrices to specific layers</span>
+<span class="c1"># Instead of updating W (a large matrix), we learn ΔW = A × B (two small matrices)</span>
+<span class="c1"># A is (hidden_size × r), B is (r × hidden_size) — r is the &quot;rank&quot;</span>
+<span class="n">lora_config</span> <span class="o">=</span> <span class="n">LoraConfig</span><span class="p">(</span>
+    <span class="n">task_type</span><span class="o">=</span><span class="n">TaskType</span><span class="o">.</span><span class="n">CAUSAL_LM</span><span class="p">,</span>   <span class="c1"># Task type: causal language modeling (text generation)</span>
+    <span class="n">r</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>          <span class="c1"># Rank of adapter matrices — lower=fewer params, less expressive, faster</span>
+                   <span class="c1"># r=4 → very compact; r=64 → close to full fine-tuning but still efficient</span>
+    <span class="n">lora_alpha</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="c1"># Scaling factor: effective LR = lora_alpha/r * actual_lr</span>
+                   <span class="c1"># Conventionally set to 2×r (here: 2×16=32)</span>
+    <span class="n">lora_dropout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>   <span class="c1"># Dropout applied to LoRA layers to prevent overfitting</span>
+    <span class="n">target_modules</span><span class="o">=</span><span class="p">[</span>    <span class="c1"># Which layers to add adapters to</span>
+        <span class="c1"># Attention projections: q=query, k=key, v=value, o=output</span>
+        <span class="s2">&quot;q_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;k_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;v_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;o_proj&quot;</span><span class="p">,</span>
+        <span class="c1"># MLP (feed-forward) projections — adding these improves task performance</span>
+        <span class="s2">&quot;gate_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;up_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;down_proj&quot;</span>
+    <span class="p">],</span>
+    <span class="n">bias</span><span class="o">=</span><span class="s2">&quot;none&quot;</span>     <span class="c1"># Don&#39;t adapt bias terms (rarely helps, adds params)</span>
+<span class="p">)</span>
+
+<span class="c1"># ── Step 4: Wrap model with LoRA adapters ────────────────────────────────────</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">get_peft_model</span><span class="p">(</span><span class="n">base_model</span><span class="p">,</span> <span class="n">lora_config</span><span class="p">)</span>
+<span class="c1"># print_trainable_parameters shows the dramatic reduction in what we need to train</span>
+<span class="n">model</span><span class="o">.</span><span class="n">print_trainable_parameters</span><span class="p">()</span>
+<span class="c1"># → &quot;trainable params: 20,185,088 || all params: 8,030,000,000 || trainable%: 0.25%&quot;</span>
+<span class="c1"># The 8B base model weights are FROZEN — we only train the tiny adapter matrices</span>
+<span class="c1"># Result: GPU RAM needed drops from ~120GB (full FT) to ~8GB (QLoRA)</span>
+
+<span class="c1"># ── After training: merge adapters back into the model ───────────────────────</span>
+<span class="c1"># merge_and_unload() folds the LoRA adapter weights INTO the base model weights</span>
+<span class="c1"># Result: a standard model (no PEFT overhead) that runs at full speed</span>
+<span class="n">merged_model</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">merge_and_unload</span><span class="p">()</span>
+<span class="n">merged_model</span><span class="o">.</span><span class="n">save_pretrained</span><span class="p">(</span><span class="s2">&quot;my-fine-tuned-llama&quot;</span><span class="p">)</span>   <span class="c1"># Save to disk for deployment</span>
+</code></pre></div>
+
+<h3>When to fine-tune vs. RAG vs. prompting</h3>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Use When</th>
+<th>Cost</th>
+<th>When to Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompting</strong></td>
+<td>Changing style/format/persona</td>
+<td>Free</td>
+<td>New knowledge needed</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>Adding company/domain knowledge</td>
+<td>Low infra cost</td>
+<td>Real-time data changes too fast</td>
+</tr>
+<tr>
+<td><strong>Fine-tuning</strong></td>
+<td>Changing model behavior, consistent format, speed</td>
+<td>High GPU cost</td>
+<td>Small dataset (&lt;1000 examples)</td>
+</tr>
+<tr>
+<td><strong>LoRA</strong></td>
+<td>Fine-tuning a large LLM</td>
+<td>Medium (1-2 GPUs)</td>
+<td>Base model already handles the task</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6.5 Hyperparameter Tuning</h2>
+<p><strong>Tutor's framing:</strong> Hyperparameter tuning (Optuna) systematically finds better learning rates and batch sizes — don't guess, optimize.</p>
+<p>Hyperparameters are settings you configure <strong>before</strong> training, not learned during training.</p>
+<table>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Effect</th>
+<th>Typical Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Learning Rate</strong></td>
+<td>How big update steps are</td>
+<td>1e-5 to 1e-2 (use log scale)</td>
+</tr>
+<tr>
+<td><strong>Batch Size</strong></td>
+<td>Samples per gradient update</td>
+<td>8, 16, 32, 64, 128</td>
+</tr>
+<tr>
+<td><strong>Epochs</strong></td>
+<td>Full passes through data</td>
+<td>3–50</td>
+</tr>
+<tr>
+<td><strong>Dropout Rate</strong></td>
+<td>Regularization strength</td>
+<td>0.1–0.5</td>
+</tr>
+<tr>
+<td><strong>Weight Decay</strong></td>
+<td>L2 regularization</td>
+<td>0.001–0.1</td>
+</tr>
+<tr>
+<td><strong>Warmup Steps</strong></td>
+<td>Gradual LR increase at start</td>
+<td>100–1000</td>
+</tr>
+<tr>
+<td><strong>LoRA Rank (r)</strong></td>
+<td>Adapter expressiveness</td>
+<td>4, 8, 16, 32, 64</td>
+</tr>
+</tbody>
+</table>
+<h3>Automated Tuning with Optuna</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span><span class="p">,</span> <span class="n">TrainingArguments</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Optuna trial function: train with suggested hyperparameters, return the metric.&quot;&quot;&quot;</span>
+
+    <span class="c1"># trial.suggest_*() methods sample from the search space:</span>
+    <span class="c1"># suggest_float(..., log=True): samples on log scale (good for learning rate)</span>
+    <span class="c1">#   → samples more values near 1e-5 than near 5e-4 (small LRs are more common)</span>
+    <span class="n">lr</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">&quot;lr&quot;</span><span class="p">,</span> <span class="mf">1e-5</span><span class="p">,</span> <span class="mf">5e-4</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="c1"># suggest_categorical: picks one value from the list</span>
+    <span class="n">batch_size</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_categorical</span><span class="p">(</span><span class="s2">&quot;batch_size&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">])</span>
+
+    <span class="c1"># suggest_float without log: uniform sampling</span>
+    <span class="n">warmup_ratio</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">&quot;warmup_ratio&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span>
+
+    <span class="c1"># suggest_int: samples integers in the range [low, high]</span>
+    <span class="n">num_epochs</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">&quot;num_epochs&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+
+    <span class="c1"># trial.number: unique trial ID — used here to avoid overwriting checkpoints</span>
+    <span class="n">training_args</span> <span class="o">=</span> <span class="n">TrainingArguments</span><span class="p">(</span>
+        <span class="n">output_dir</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;./trial_</span><span class="si">{</span><span class="n">trial</span><span class="o">.</span><span class="n">number</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="n">learning_rate</span><span class="o">=</span><span class="n">lr</span><span class="p">,</span>
+        <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
+        <span class="n">num_train_epochs</span><span class="o">=</span><span class="n">num_epochs</span><span class="p">,</span>
+        <span class="n">warmup_ratio</span><span class="o">=</span><span class="n">warmup_ratio</span><span class="p">,</span>
+        <span class="n">evaluation_strategy</span><span class="o">=</span><span class="s2">&quot;epoch&quot;</span><span class="p">,</span>
+        <span class="n">load_best_model_at_end</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">report_to</span><span class="o">=</span><span class="s2">&quot;none&quot;</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Important: create a FRESH model for each trial (don&#39;t reuse weights from previous trial)</span>
+    <span class="n">trainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_name</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
+        <span class="n">args</span><span class="o">=</span><span class="n">training_args</span><span class="p">,</span>
+        <span class="n">train_dataset</span><span class="o">=</span><span class="n">train_ds</span><span class="p">,</span>
+        <span class="n">eval_dataset</span><span class="o">=</span><span class="n">val_ds</span><span class="p">,</span>
+        <span class="n">compute_metrics</span><span class="o">=</span><span class="n">compute_metrics</span>
+    <span class="p">)</span>
+    <span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+    <span class="n">metrics</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">evaluate</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">metrics</span><span class="p">[</span><span class="s2">&quot;eval_f1&quot;</span><span class="p">]</span>   <span class="c1"># Optuna maximizes this return value</span>
+
+<span class="c1"># Create a study: a collection of trials all optimizing the same objective</span>
+<span class="c1"># direction=&quot;maximize&quot;: Optuna looks for hyperparams that INCREASE F1</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span>
+    <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;maximize&quot;</span><span class="p">,</span>
+    <span class="c1"># TPESampler: Bayesian optimization — learns from previous trials</span>
+    <span class="c1"># It&#39;s like a smart grid search: tries promising regions more than bad ones</span>
+    <span class="c1"># Much better than grid search (exhaustive) or random search (no learning)</span>
+    <span class="n">sampler</span><span class="o">=</span><span class="n">optuna</span><span class="o">.</span><span class="n">samplers</span><span class="o">.</span><span class="n">TPESampler</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="c1"># n_trials=50: run 50 experiments; timeout=3600: stop after 1 hour even if not done</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best F1: </span><span class="si">{</span><span class="n">study</span><span class="o">.</span><span class="n">best_value</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best params: </span><span class="si">{</span><span class="n">study</span><span class="o">.</span><span class="n">best_params</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="c1"># The best params combine to minimize validation loss based on what worked in previous trials</span>
+<span class="c1"># → Best F1: 0.9143</span>
+<span class="c1"># → Best params: {&#39;lr&#39;: 2.3e-5, &#39;batch_size&#39;: 32, &#39;warmup_ratio&#39;: 0.06, &#39;num_epochs&#39;: 4}</span>
+</code></pre></div>
+
+<hr />
+<h2>6.6 Understanding Transformers (Conceptual)</h2>
+<p><strong>Tutor's framing:</strong> Transformers (attention, encoder-decoder) explain <em>why</em> LLMs work — essential for architecture discussions and debugging.</p>
+<div class="codehilite"><pre><span></span><code>Input: &quot;The cat sat on the mat&quot;
+
+1. TOKENIZATION: split into tokens
+   → [&quot;The&quot;, &quot;cat&quot;, &quot;sat&quot;, &quot;on&quot;, &quot;the&quot;, &quot;mat&quot;]
+
+2. EMBEDDING: each token → dense vector (768 dims for BERT-base)
+   → [[0.1, 0.5, ...], [0.3, 0.2, ...], ...]
+
+3. POSITIONAL ENCODING: add position info (order matters!)
+   → embedding + position_vector
+
+4. SELF-ATTENTION: each token &quot;attends&quot; to all others
+   → &quot;sat&quot; attends heavily to &quot;cat&quot; (subject) and &quot;mat&quot; (object)
+
+   Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V
+
+   Q = query: &quot;what am I looking for?&quot;
+   K = key: &quot;what do I contain?&quot;
+   V = value: &quot;what information do I carry?&quot;
+
+5. FEED-FORWARD: per-token transformation
+6. LAYER NORM + RESIDUAL CONNECTIONS: stability
+
+7. OUTPUT: contextual representations
+   → &quot;bank&quot; in &quot;river bank&quot; vs &quot;bank account&quot; → different vectors ✓
+</code></pre></div>
+
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: Explain backpropagation in simple terms.</strong></p>
+<blockquote>
+<p>During training, we measure how wrong the model is (forward pass → loss). Backpropagation then calculates how much each weight contributed to the error, working backwards from output to input using the chain rule of calculus. The gradient tells us in which direction to nudge each weight to reduce the error. The optimizer (e.g., Adam) uses these gradients to update all weights simultaneously.</p>
+</blockquote>
+<p><strong>Q: What is overfitting and how do you prevent it?</strong></p>
+<blockquote>
+<p>Overfitting occurs when the model memorizes training data instead of learning generalizable patterns (high train accuracy, low validation accuracy). Prevention strategies: (1) <strong>Dropout</strong>: randomly zero out neurons during training, forcing redundancy. (2) <strong>Early stopping</strong>: stop training when validation loss stops improving. (3) <strong>Weight decay (L2)</strong>: penalize large weights in the loss function. (4) <strong>Data augmentation</strong>: artificially increase training set size. (5) <strong>Reduce model complexity</strong>: fewer layers or parameters.</p>
+</blockquote>
+<p><strong>Q: Why use LoRA instead of full fine-tuning for LLMs?</strong></p>
+<blockquote>
+<p>A 7B parameter LLM needs ~28GB GPU RAM for full fine-tuning (4 bytes/parameter). Most teams don't have this hardware. LoRA trains only tiny "adapter" matrices (rank 16 ≈ 0.1% of parameters), reducing GPU RAM to ~8GB while achieving similar task performance. The original weights are frozen (don't change), so you can easily switch between LoRA adapters for different tasks on the same base model.</p>
+</blockquote>
+<p><strong>Q: What's the difference between cross-entropy loss and MSE loss?</strong></p>
+<blockquote>
+<p>MSE (Mean Squared Error) measures squared difference between prediction and target — used for regression (predicting a number). Cross-entropy measures the difference between two probability distributions — used for classification (predicting a class). For sentiment analysis, cross-entropy is correct: it penalizes confidently wrong predictions much more than uncertain ones.</p>
+</blockquote>
+<p><strong>Q: How would you fine-tune a model for a domain-specific task with only 500 labeled examples?</strong></p>
+<blockquote>
+<p>With only 500 examples, full fine-tuning risks overfitting. Strategy: (1) Use a smaller pretrained model (DistilBERT, not BERT-large). (2) Freeze most layers — only train the last 2 transformer blocks + classifier head. (3) Use aggressive regularization: dropout 0.4, weight decay 0.1. (4) Data augmentation: paraphrase with back-translation, synonym replacement. (5) Consider few-shot prompting with GPT-4o — might outperform fine-tuning on 500 examples with zero GPU cost.</p>
+</blockquote>
+<p><strong>See also:</strong> Ch. 5 "RAG vs Fine-tuning vs Prompt Engineering decision framework" — use that table before deciding to fine-tune.</p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>6.7 GenAI build-vs-buy &amp; alignment (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Most AI engineers orchestrate API models — fine-tuning is for specific niches.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>When in 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RAG + prompt</strong></td>
+<td>Company knowledge, policies, docs — default</td>
+</tr>
+<tr>
+<td><strong>API model (GPT-4o, Claude)</strong></td>
+<td>General reasoning, fast iteration</td>
+</tr>
+<tr>
+<td><strong>LoRA/QLoRA fine-tune</strong></td>
+<td>Domain tone, classification, specialized jargon — when you have 1k+ quality examples</td>
+</tr>
+<tr>
+<td><strong>DPO / preference tuning</strong></td>
+<td>Align model to human feedback at scale — usually ML team territory</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Evaluate fine-tune vs RAG baseline:</strong> Before shipping a fine-tuned model, run the same golden eval set against RAG + base model. Fine-tuning must beat the baseline on your metrics to justify maintenance cost.</p>
+<p><strong>Next:</strong> <a href="07_model_evaluation.html">Chapter 7 — Model Evaluation Frameworks &amp; LLM Metrics →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="05_rag_architectures.html">← Ch 5</a>
+      <a class="nav-btn nav-next" href="07_model_evaluation.html">Ch 7 →</a>
+      <span class="nav-current">Chapter 6</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

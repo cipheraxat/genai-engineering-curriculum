@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 5: RAG Architectures &amp; Embedding Techniques</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="04_model_context_protocol.html">← Ch 4</a>
+      <a class="nav-btn nav-next" href="06_ml_deep_learning.html">Ch 6 →</a>
+      <span class="nav-current">Chapter 5</span>
+    </div>
+  </nav>
+<h1>Chapter 5: RAG Architectures &amp; Embedding Techniques</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> RAG (Retrieval-Augmented Generation) is the backbone of enterprise GenAI in 2026. Instead of baking company knowledge into model weights, you retrieve fresh documents at query time and inject them into the prompt. This chapter teaches indexing, chunking, embeddings, advanced retrieval patterns, and the production issues that separate demos from shipped systems.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§5.1</td>
+<td>Why RAG?</td>
+<td>The core problem RAG solves — and why fine-tuning is not the answer for company knowledge</td>
+</tr>
+<tr>
+<td>§5.2</td>
+<td>RAG Pipeline Flow</td>
+<td>Indexing vs query pipelines, reranking, and the production stages beyond basic vector search</td>
+</tr>
+<tr>
+<td>§5.3</td>
+<td>Basic RAG Pipeline</td>
+<td>End-to-end LangChain example — your first working RAG</td>
+</tr>
+<tr>
+<td>§5.4</td>
+<td>Production RAG with Citations</td>
+<td>Source citations and confidence scores for enterprise trust</td>
+</tr>
+<tr>
+<td>§5.5</td>
+<td>Advanced RAG Patterns</td>
+<td>Hybrid search, multi-query, parent-doc, CRAG, and agentic routing</td>
+</tr>
+<tr>
+<td>§5.6</td>
+<td>Embedding Techniques</td>
+<td>Models, cosine similarity, fine-tuning, and Matryoshka dimensions</td>
+</tr>
+<tr>
+<td>§5.7</td>
+<td>Chunking Strategies</td>
+<td>Fixed, recursive, semantic, and structure-aware splitting</td>
+</tr>
+<tr>
+<td>§5.8</td>
+<td>RAG Evaluation Metrics</td>
+<td>Precision@k, recall, and end-to-end accuracy before you ship</td>
+</tr>
+<tr>
+<td>§5.9</td>
+<td>Production Issues</td>
+<td>Stale indexes, bad retrieval, latency, security, and monitoring</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapter 1 (Python async/Pydantic), Chapter 3 (LangChain LCEL), Chapter 4 (MCP for tool-connected RAG).</p>
+<p><strong>In production today:</strong> RAG is the default operating mode for enterprise AI — not an experiment. Teams combine hybrid retrieval (semantic + keyword), cross-encoder reranking, metadata ACL filters, and eval frameworks (RAGAS) before shipping. GraphRAG and agentic RAG extend the pattern for complex knowledge bases. Provenance and citations are table stakes, not premium features.</p>
+<p><strong>Checkpoint:</strong> Build a RAG pipeline that indexes 10 documents, retrieves with hybrid search, reranks to top-3, and returns an answer with source citations. Then break it on purpose — wrong chunk size, no reranking — and observe the quality drop.</p>
+<hr />
+<h2>5.1 Why RAG? (The Core Problem)</h2>
+<p><strong>Tutor's framing:</strong> RAG is the default enterprise pattern in 2026 — not fine-tuning — because company knowledge changes daily and must be traceable. If the model wasn't trained on your data, retrieval is how you give it access.</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">Without</span><span class="w"> </span><span class="nv">RAG</span>:
+<span class="nv">User</span>:<span class="w"> </span><span class="s2">&quot;What is our Q4 refund policy?&quot;</span>
+<span class="nv">LLM</span>:<span class="w"> </span><span class="s2">&quot;I don&#39;t have access to your company&#39;s refund policy.&quot;</span><span class="w"> </span>✗
+
+<span class="nv">With</span><span class="w"> </span><span class="nv">RAG</span>:
+<span class="mi">1</span>.<span class="w"> </span><span class="nv">Embed</span><span class="w"> </span><span class="s2">&quot;What is our Q4 refund policy?&quot;</span>
+<span class="mi">2</span>.<span class="w"> </span><span class="nv">Search</span><span class="w"> </span><span class="nv">vector</span><span class="w"> </span><span class="nv">DB</span><span class="w"> </span>→<span class="w"> </span><span class="nv">finds</span><span class="w"> </span><span class="nv">your</span><span class="w"> </span><span class="nv">policy</span><span class="w"> </span><span class="nv">doc</span><span class="w"> </span><span class="nv">chunk</span>
+<span class="mi">3</span>.<span class="w"> </span><span class="k">Send</span>:<span class="w"> </span><span class="s2">&quot;Context: [refund policy text]\n\nQuestion: What is the Q4 refund policy?&quot;</span>
+<span class="mi">4</span>.<span class="w"> </span><span class="nv">LLM</span>:<span class="w"> </span><span class="s2">&quot;Based on your policy, refunds must be requested within 30 days...&quot;</span><span class="w"> </span>✓
+</code></pre></div>
+
+<h2>5.2 RAG Pipeline Flow</h2>
+<p><strong>Tutor's framing:</strong> Think of RAG as two pipelines sharing one vector store: indexing (offline, when docs change) and querying (online, every request). Production teams add hybrid search, reranking, and ACL filters after the basic loop works.</p>
+<p>A production RAG system has <strong>two pipelines</strong> that share the same embedding model and metadata schema.</p>
+<h3>Indexing pipeline (offline / on document change)</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">Raw</span><span class="w"> </span><span class="n">sources</span><span class="w"> </span><span class="p">(</span><span class="n">PDF</span><span class="p">,</span><span class="w"> </span><span class="n">HTML</span><span class="p">,</span><span class="w"> </span><span class="n">DB</span><span class="p">,</span><span class="w"> </span><span class="n">Slack</span><span class="p">,</span><span class="w"> </span><span class="err">…</span><span class="p">)</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">Load &amp; parse</span><span class="o">]</span><span class="w">        </span><span class="k">extract</span><span class="w"> </span><span class="nc">text</span><span class="p">;</span><span class="w"> </span><span class="n">OCR</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">scans</span><span class="p">;</span><span class="w"> </span><span class="k">preserve</span><span class="w"> </span><span class="k">structure</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">Clean &amp; normalize</span><span class="o">]</span><span class="w">   </span><span class="n">strip</span><span class="w"> </span><span class="n">boilerplate</span><span class="p">,</span><span class="w"> </span><span class="n">fix</span><span class="w"> </span><span class="n">encoding</span><span class="p">,</span><span class="w"> </span><span class="n">dedupe</span><span class="w"> </span><span class="n">near</span><span class="o">-</span><span class="n">identical</span><span class="w"> </span><span class="n">pages</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">Chunk</span><span class="o">]</span><span class="w">               </span><span class="n">split</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">retrieval</span><span class="w"> </span><span class="n">units</span><span class="p">;</span><span class="w"> </span><span class="n">attach</span><span class="w"> </span><span class="n">metadata</span><span class="w"> </span><span class="p">(</span><span class="n">source</span><span class="p">,</span><span class="w"> </span><span class="n">page</span><span class="p">,</span><span class="w"> </span><span class="n">ACL</span><span class="p">)</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">Embed</span><span class="o">]</span><span class="w">               </span><span class="n">batch</span><span class="w"> </span><span class="n">API</span><span class="w"> </span><span class="n">calls</span><span class="p">;</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dimensions</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="nc">time</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">Upsert vector DB</span><span class="o">]</span><span class="w">    </span><span class="n">store</span><span class="w"> </span><span class="n">vector</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">payload</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">metadata</span><span class="w"> </span><span class="n">filters</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">Optional: sparse index</span><span class="o">]</span><span class="w">  </span><span class="n">BM25</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Elasticsearch</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">hybrid</span><span class="w"> </span><span class="k">search</span>
+</code></pre></div>
+
+<p>Run indexing when documents are added, updated, or deleted. For large corpora, use <strong>incremental updates</strong> (hash each source file; re-embed only changed chunks) instead of full rebuilds.</p>
+<h3>Query pipeline (every user request)</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">User</span><span class="w"> </span><span class="n">question</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Optional</span><span class="o">:</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="n">rewrite</span><span class="p">]</span><span class="w">     </span><span class="n">Multi</span><span class="o">-</span><span class="n">Query</span><span class="p">,</span><span class="w"> </span><span class="n">HyDE</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">conversational</span><span class="w"> </span><span class="n">history</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">standalone</span><span class="w"> </span><span class="n">query</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Embed</span><span class="w"> </span><span class="n">query</span><span class="p">]</span><span class="w">                 </span><span class="n">MUST</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">indexing</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Retrieve</span><span class="w"> </span><span class="n">Top</span><span class="o">-</span><span class="n">K</span><span class="p">]</span><span class="w">              </span><span class="n">dense</span><span class="p">,</span><span class="w"> </span><span class="n">sparse</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">hybrid</span><span class="p">;</span><span class="w"> </span><span class="n">metadata</span><span class="w"> </span><span class="n">filters</span><span class="w"> </span><span class="p">(</span><span class="n">team</span><span class="p">,</span><span class="w"> </span><span class="n">date</span><span class="p">,</span><span class="w"> </span><span class="n">ACL</span><span class="p">)</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Optional</span><span class="o">:</span><span class="w"> </span><span class="n">rerank</span><span class="p">]</span><span class="w">            </span><span class="n">cross</span><span class="o">-</span><span class="n">encoder</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="n">query</span><span class="w"> </span><span class="n">vs</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">candidate</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">keep</span><span class="w"> </span><span class="n">top</span><span class="w"> </span><span class="mi">3</span><span class="err">–</span><span class="mi">5</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Optional</span><span class="o">:</span><span class="w"> </span><span class="n">grade</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">CRAG</span><span class="p">]</span><span class="w">      </span><span class="n">LLM</span><span class="w"> </span><span class="n">judges</span><span class="w"> </span><span class="n">relevance</span><span class="p">;</span><span class="w"> </span><span class="n">drop</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="n">chunks</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">trigger</span><span class="w"> </span><span class="n">web</span><span class="w"> </span><span class="n">fallback</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Assemble</span><span class="w"> </span><span class="n">context</span><span class="p">]</span><span class="w">            </span><span class="n">format</span><span class="w"> </span><span class="n">chunks</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">citations</span><span class="p">;</span><span class="w"> </span><span class="n">respect</span><span class="w"> </span><span class="n">LLM</span><span class="w"> </span><span class="n">context</span><span class="w"> </span><span class="n">budget</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Generate</span><span class="w"> </span><span class="n">answer</span><span class="p">]</span><span class="w">             </span><span class="n">grounded</span><span class="w"> </span><span class="n">prompt</span><span class="p">,</span><span class="w"> </span><span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">cite</span><span class="w"> </span><span class="n">sources</span>
+<span class="w">  </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">Optional</span><span class="o">:</span><span class="w"> </span><span class="n">validate</span><span class="p">]</span><span class="w">          </span><span class="n">faithfulness</span><span class="w"> </span><span class="n">check</span><span class="p">,</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="n">supported</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="n">context</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># Minimal mental model — two entry points, one vector store</span>
+<span class="n">INDEXING</span><span class="p">:</span>  <span class="n">documents</span> <span class="err">→</span> <span class="n">chunk</span> <span class="err">→</span> <span class="n">embed</span> <span class="err">→</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+<span class="n">QUERYING</span><span class="p">:</span>  <span class="n">question</span> <span class="err">→</span> <span class="n">embed</span> <span class="err">→</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="err">→</span> <span class="n">prompt</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">question</span><span class="p">)</span> <span class="err">→</span> <span class="n">LLM</span>
+</code></pre></div>
+
+<p><strong>Production additions</strong> most teams add after the basic loop: hybrid retrieval, reranking, access-control filters on metadata, and logging of query + retrieved chunk IDs for debugging.</p>
+<h3>Reranking (recommended in production)</h3>
+<p>Vector search is fast but approximate. A <strong>cross-encoder reranker</strong> scores each <code>(query, chunk)</code> pair jointly and often improves precision@3 more than raising <code>k</code> alone.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.retrievers</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextualCompressionRetriever</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.retrievers.document_compressors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrossEncoderReranker</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.cross_encoders</span><span class="w"> </span><span class="kn">import</span> <span class="n">HuggingFaceCrossEncoder</span>
+
+<span class="c1"># Step 1: retrieve more candidates than you will send to the LLM (recall)</span>
+<span class="n">base_retriever</span> <span class="o">=</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="mi">20</span><span class="p">})</span>
+
+<span class="c1"># Step 2: rerank down to the best few (precision)</span>
+<span class="n">reranker</span> <span class="o">=</span> <span class="n">CrossEncoderReranker</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">HuggingFaceCrossEncoder</span><span class="p">(</span><span class="n">model_name</span><span class="o">=</span><span class="s2">&quot;cross-encoder/ms-marco-MiniLM-L-6-v2&quot;</span><span class="p">),</span>
+    <span class="n">top_n</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>  <span class="c1"># Only these 3 chunks go into the prompt</span>
+<span class="p">)</span>
+<span class="n">retriever</span> <span class="o">=</span> <span class="n">ContextualCompressionRetriever</span><span class="p">(</span>
+    <span class="n">base_compressor</span><span class="o">=</span><span class="n">reranker</span><span class="p">,</span>
+    <span class="n">base_retriever</span><span class="o">=</span><span class="n">base_retriever</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># Query &quot;premium member return window&quot; might rank a vague chunk at #8 in vector search</span>
+<span class="c1"># but reranker pushes the exact &quot;60-day returns&quot; chunk into the top 3</span>
+</code></pre></div>
+
+<hr />
+<h2>5.3 Basic RAG Pipeline (End-to-End)</h2>
+<p><strong>Tutor's framing:</strong> This is your first working RAG — index once, query many times. Study the LCEL pipe syntax (<code>retriever | format | prompt | llm</code>); you'll see this pattern everywhere in LangChain codebases.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAIEmbeddings</span><span class="p">,</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.vectorstores</span><span class="w"> </span><span class="kn">import</span> <span class="n">FAISS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_text_splitters</span><span class="w"> </span><span class="kn">import</span> <span class="n">RecursiveCharacterTextSplitter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnablePassthrough</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.output_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrOutputParser</span>
+
+<span class="c1"># ════════════════════════════════════════════════════════════════════</span>
+<span class="c1"># STEP 1: INDEXING — happens ONCE when the app starts (or when docs change)</span>
+<span class="c1"># ════════════════════════════════════════════════════════════════════</span>
+
+<span class="n">documents</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">&quot;Our Q4 refund policy allows returns within 30 days with receipt.&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Premium members get 60-day returns with no questions asked.&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Refunds are processed within 5-7 business days to original payment method.&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Items marked &#39;Final Sale&#39; cannot be returned or exchanged.&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Digital products (software licenses, downloads) are non-refundable.&quot;</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1"># RecursiveCharacterTextSplitter splits text by trying paragraph breaks (\n\n)</span>
+<span class="c1"># first, then sentence breaks (\n), then words — ensuring semantic coherence</span>
+<span class="c1"># chunk_overlap=50: last 50 chars of one chunk repeat at the start of the next</span>
+<span class="c1"># This prevents losing context that spans chunk boundaries</span>
+<span class="n">splitter</span> <span class="o">=</span> <span class="n">RecursiveCharacterTextSplitter</span><span class="p">(</span><span class="n">chunk_size</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="c1"># create_documents() wraps each text string in a Document object with metadata</span>
+<span class="n">chunks</span> <span class="o">=</span> <span class="n">splitter</span><span class="o">.</span><span class="n">create_documents</span><span class="p">(</span><span class="n">documents</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Created </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span><span class="si">}</span><span class="s2"> chunks&quot;</span><span class="p">)</span>  <span class="c1"># → 5 chunks (small docs = 1 chunk each)</span>
+
+<span class="c1"># OpenAIEmbeddings calls the API to convert each chunk to a 1536-dim vector</span>
+<span class="n">embeddings</span> <span class="o">=</span> <span class="n">OpenAIEmbeddings</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">)</span>
+
+<span class="c1"># FAISS.from_documents: embeds all chunks AND stores them in a FAISS index</span>
+<span class="c1"># FAISS is a local in-memory vector store (no external DB needed for small datasets)</span>
+<span class="n">vectorstore</span> <span class="o">=</span> <span class="n">FAISS</span><span class="o">.</span><span class="n">from_documents</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">embeddings</span><span class="p">)</span>
+
+<span class="c1"># as_retriever() wraps the vectorstore in LangChain&#39;s Retriever interface</span>
+<span class="c1"># k=3: return the 3 most similar documents for each query</span>
+<span class="n">retriever</span> <span class="o">=</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">})</span>
+
+<span class="c1"># ════════════════════════════════════════════════════════════════════</span>
+<span class="c1"># STEP 2: QUERYING — happens for EVERY user request</span>
+<span class="c1"># ════════════════════════════════════════════════════════════════════</span>
+
+<span class="c1"># Grounding prompt: tells the LLM to ONLY use the retrieved context</span>
+<span class="c1"># &quot;I don&#39;t have that information&quot; prevents hallucination when docs don&#39;t cover the topic</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">You are a helpful customer service assistant. Answer based ONLY on the context below.</span>
+<span class="s2">If the answer isn&#39;t in the context, say &quot;I don&#39;t have that information.&quot;</span>
+
+<span class="s2">Context:</span>
+<span class="si">{context}</span>
+
+<span class="s2">Question: </span><span class="si">{question}</span>
+
+<span class="s2">Answer:&quot;&quot;&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">format_docs</span><span class="p">(</span><span class="n">docs</span><span class="p">):</span>
+    <span class="c1"># Convert list of Document objects → a single formatted string</span>
+    <span class="c1"># The LLM sees this as the &quot;context&quot; in the prompt</span>
+    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;- </span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span>
+
+<span class="c1"># Build the RAG chain using LCEL (pipe syntax):</span>
+<span class="c1"># 1. Dict creates a RunnableParallel — both keys computed in parallel</span>
+<span class="c1">#    &quot;context&quot;: invoke() → retriever retrieves docs → format_docs formats them</span>
+<span class="c1">#    &quot;question&quot;: RunnablePassthrough() passes the original question through unchanged</span>
+<span class="c1"># 2. | prompt — fills {context} and {question} in the template</span>
+<span class="c1"># 3. | ChatOpenAI — sends filled prompt to GPT-4o</span>
+<span class="c1"># 4. | StrOutputParser — extracts the text string from the response</span>
+<span class="n">rag_chain</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">{</span><span class="s2">&quot;context&quot;</span><span class="p">:</span> <span class="n">retriever</span> <span class="o">|</span> <span class="n">format_docs</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="n">RunnablePassthrough</span><span class="p">()}</span>
+    <span class="o">|</span> <span class="n">prompt</span>
+    <span class="o">|</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># temperature=0: deterministic answers</span>
+    <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>
+<span class="p">)</span>
+
+<span class="c1"># Test it — the question is embedded, matched to docs, injected into prompt, then answered</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="n">rag_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;How long do premium members have to return items?&quot;</span><span class="p">)</span>
+<span class="c1"># Retrieval finds: &quot;Premium members get 60-day returns with no questions asked.&quot;</span>
+<span class="c1"># → &quot;Premium members get 60 days to return items, with no questions asked.&quot;</span>
+
+<span class="n">answer2</span> <span class="o">=</span> <span class="n">rag_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;Can I return a software license?&quot;</span><span class="p">)</span>
+<span class="c1"># Retrieval finds: &quot;Digital products (software licenses, downloads) are non-refundable.&quot;</span>
+<span class="c1"># → &quot;No, digital products including software licenses are non-refundable.&quot;</span>
+
+<span class="n">answer3</span> <span class="o">=</span> <span class="n">rag_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;What&#39;s your shipping policy?&quot;</span><span class="p">)</span>
+<span class="c1"># No relevant docs found (shipping not in our knowledge base)</span>
+<span class="c1"># → &quot;I don&#39;t have that information.&quot;  (Grounding prompt prevents hallucination)</span>
+</code></pre></div>
+
+<hr />
+<h2>5.4 Production RAG with Source Citations</h2>
+<p><strong>Tutor's framing:</strong> Enterprise users and auditors ask "where did this answer come from?" Citations and confidence scores turn a demo chatbot into a trustworthy knowledge assistant.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.documents</span><span class="w"> </span><span class="kn">import</span> <span class="n">Document</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="c1"># Structured response: makes it easy to display sources in the UI</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RagResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">sources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>           <span class="c1"># List of document sources cited</span>
+    <span class="n">confidence</span><span class="p">:</span> <span class="nb">str</span>              <span class="c1"># &quot;high&quot; | &quot;medium&quot; | &quot;low&quot; based on retrieval score</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rag_with_citations</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">retriever</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RagResponse</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;RAG that returns answer WITH source citations.&quot;&quot;&quot;</span>
+    <span class="c1"># retriever.invoke() performs the embedding + vector search</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">question</span><span class="p">)</span>
+
+    <span class="c1"># If no relevant documents found, return a safe &quot;don&#39;t know&quot; response</span>
+    <span class="c1"># Never generate an answer without any grounding context</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">docs</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">RagResponse</span><span class="p">(</span>
+            <span class="n">answer</span><span class="o">=</span><span class="s2">&quot;I couldn&#39;t find relevant information in the knowledge base.&quot;</span><span class="p">,</span>
+            <span class="n">sources</span><span class="o">=</span><span class="p">[],</span>
+            <span class="n">confidence</span><span class="o">=</span><span class="s2">&quot;low&quot;</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Build labeled context: tell the LLM which source each piece comes from</span>
+    <span class="n">context_parts</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">sources</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">doc</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">docs</span><span class="p">):</span>
+        <span class="c1"># .get(&quot;source&quot;, f&quot;Document {i+1}&quot;) — use fallback if metadata missing</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;source&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;Document </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="c1"># Label each chunk: [Source 1: policy.pdf]\nContent here...</span>
+        <span class="n">context_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[Source </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">]</span><span class="se">\n</span><span class="si">{</span><span class="n">doc</span><span class="o">.</span><span class="n">page_content</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">sources</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">context_parts</span><span class="p">)</span>  <span class="c1"># Combine all labeled chunks</span>
+
+    <span class="c1"># Generate the answer, instructing the LLM to cite source numbers</span>
+    <span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">([{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Answer the question based ONLY on the provided sources. Cite source numbers.&quot;</span>
+        <span class="c1"># &quot;Cite source numbers&quot; → LLM will say &quot;According to [Source 1]...&quot; making it traceable</span>
+    <span class="p">},</span> <span class="p">{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Sources:</span><span class="se">\n</span><span class="si">{</span><span class="n">context</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">Question: </span><span class="si">{</span><span class="n">question</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="p">}])</span>
+
+    <span class="c1"># Assess confidence from retrieval similarity scores</span>
+    <span class="c1"># doc.metadata[&quot;score&quot;] = cosine similarity (0-1) from the vector search</span>
+    <span class="c1"># .get(&quot;score&quot;, 0.5) uses 0.5 as default if score wasn&#39;t stored in metadata</span>
+    <span class="n">avg_score</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;score&quot;</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span> <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+    <span class="n">confidence</span> <span class="o">=</span> <span class="s2">&quot;high&quot;</span> <span class="k">if</span> <span class="n">avg_score</span> <span class="o">&gt;</span> <span class="mf">0.8</span> <span class="k">else</span> <span class="s2">&quot;medium&quot;</span> <span class="k">if</span> <span class="n">avg_score</span> <span class="o">&gt;</span> <span class="mf">0.6</span> <span class="k">else</span> <span class="s2">&quot;low&quot;</span>
+
+    <span class="k">return</span> <span class="n">RagResponse</span><span class="p">(</span>
+        <span class="n">answer</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">content</span><span class="p">,</span>
+        <span class="n">sources</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">sources</span><span class="p">)),</span>  <span class="c1"># set() deduplicates — same doc cited twice → appears once</span>
+        <span class="n">confidence</span><span class="o">=</span><span class="n">confidence</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>5.5 Advanced RAG Patterns</h2>
+<p><strong>Tutor's framing:</strong> Basic vector search fails on real queries — ambiguous phrasing, exact SKU matches, or questions spanning multiple sections. These patterns (hybrid, multi-query, parent-doc, CRAG, agentic) are how teams fix that in production.</p>
+<h3>a) Hybrid Search (Dense + Sparse) — Best of Both Worlds</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.retrievers</span><span class="w"> </span><span class="kn">import</span> <span class="n">BM25Retriever</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.retrievers</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnsembleRetriever</span>
+
+<span class="c1"># Dense retriever: uses embedding similarity — understands meaning/semantics</span>
+<span class="c1"># &quot;car&quot; and &quot;automobile&quot; are close in vector space even though they&#39;re different words</span>
+<span class="n">dense_retriever</span> <span class="o">=</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">})</span>
+
+<span class="c1"># BM25 (Sparse) retriever: classic keyword-based ranking</span>
+<span class="c1"># Great for exact matches: product codes (LAP-001), names, technical terms</span>
+<span class="c1"># Uses term frequency to score — how many times does &quot;refund&quot; appear in this doc?</span>
+<span class="n">bm25_retriever</span> <span class="o">=</span> <span class="n">BM25Retriever</span><span class="o">.</span><span class="n">from_documents</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="c1"># EnsembleRetriever: runs BOTH retrievers, then merges results using Reciprocal Rank Fusion</span>
+<span class="c1"># weights=[0.4, 0.6] means: 40% contribution from BM25 + 60% from dense</span>
+<span class="c1"># The final ranking combines both signals: exact keyword match AND semantic similarity</span>
+<span class="n">hybrid_retriever</span> <span class="o">=</span> <span class="n">EnsembleRetriever</span><span class="p">(</span>
+    <span class="n">retrievers</span><span class="o">=</span><span class="p">[</span><span class="n">bm25_retriever</span><span class="p">,</span> <span class="n">dense_retriever</span><span class="p">],</span>
+    <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">]</span>  <span class="c1"># Tune these based on your domain&#39;s needs</span>
+<span class="p">)</span>
+
+<span class="c1"># Why hybrid beats either alone:</span>
+<span class="c1"># Query: &quot;Q4 2024 refund policy&quot;</span>
+<span class="c1">#   BM25: finds docs with &quot;Q4&quot;, &quot;2024&quot;, &quot;refund&quot;, &quot;policy&quot; (exact words)</span>
+<span class="c1">#   Dense: finds docs about &quot;returns&quot;, &quot;money back&quot;, &quot;quarter 4&quot; (semantic matches)</span>
+<span class="c1">#   Hybrid: gets BOTH the exact-match AND the semantic results</span>
+<span class="n">docs</span> <span class="o">=</span> <span class="n">hybrid_retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;Q4 refund policy for software products&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>b) Multi-Query RAG — Combat Query Ambiguity</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.retrievers.multi_query</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiQueryRetriever</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+
+<span class="c1"># Problem: A single query embedding may miss relevant documents that use different phrasing</span>
+<span class="c1"># Example: &quot;How do cells make energy?&quot; vs &quot;ATP synthesis in mitochondria&quot; — same topic, different words</span>
+<span class="c1"># Solution: Use an LLM to generate MULTIPLE phrasings of the query, search with all of them</span>
+
+<span class="n">multi_retriever</span> <span class="o">=</span> <span class="n">MultiQueryRetriever</span><span class="o">.</span><span class="n">from_llm</span><span class="p">(</span>
+    <span class="n">retriever</span><span class="o">=</span><span class="n">vectorstore</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">}),</span>
+    <span class="c1"># temperature=0.5: some creativity to generate diverse query variants</span>
+    <span class="c1"># (temperature=0 would generate nearly identical variants — defeats the purpose)</span>
+    <span class="n">llm</span><span class="o">=</span><span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># When you invoke, MultiQueryRetriever:</span>
+<span class="c1"># 1. Uses the LLM to rewrite &quot;How do cells make energy?&quot; into 3 variants</span>
+<span class="c1"># 2. Runs each variant as a separate embedding search</span>
+<span class="c1"># 3. Takes the UNION of all results (deduplicates by content)</span>
+<span class="c1"># Generated variants for &quot;How do cells make energy?&quot;:</span>
+<span class="c1"># → &quot;ATP production process in cells&quot;</span>
+<span class="c1"># → &quot;cellular respiration and energy metabolism&quot;</span>
+<span class="c1"># → &quot;mitochondria energy generation mechanism&quot;</span>
+<span class="c1"># Each searches k=3 docs → union → up to 9 unique docs (minus duplicates)</span>
+
+<span class="n">docs</span> <span class="o">=</span> <span class="n">multi_retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;How do cells make energy?&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span><span class="si">}</span><span class="s2"> unique documents across all query variants&quot;</span><span class="p">)</span>
+<span class="c1"># Typically finds more relevant docs than a single query would</span>
+</code></pre></div>
+
+<h3>c) Parent Document Retriever — Precise Search, Full Context</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.retrievers</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParentDocumentRetriever</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">InMemoryStore</span>
+
+<span class="c1"># Core insight: there&#39;s a tension between chunk size for search vs. chunk size for reading</span>
+<span class="c1"># SMALL chunks: better embedding quality (focused meaning) → better search precision</span>
+<span class="c1"># LARGE chunks: more context for the LLM → better answer quality</span>
+<span class="c1"># ParentDocumentRetriever gives you BOTH by storing two sizes and linking them</span>
+
+<span class="c1"># Large chunks (2000 chars): these become the &quot;parents&quot; — full context for the LLM</span>
+<span class="n">parent_splitter</span> <span class="o">=</span> <span class="n">RecursiveCharacterTextSplitter</span><span class="p">(</span><span class="n">chunk_size</span><span class="o">=</span><span class="mi">2000</span><span class="p">)</span>
+<span class="c1"># Small chunks (400 chars): these are embedded and searched — more precise matching</span>
+<span class="n">child_splitter</span> <span class="o">=</span> <span class="n">RecursiveCharacterTextSplitter</span><span class="p">(</span><span class="n">chunk_size</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+
+<span class="c1"># docstore: separate key-value store for parent documents (the large chunks)</span>
+<span class="c1"># InMemoryStore: dev only. Production: use RedisStore or MongoDBDocstore</span>
+<span class="n">docstore</span> <span class="o">=</span> <span class="n">InMemoryStore</span><span class="p">()</span>
+<span class="n">retriever</span> <span class="o">=</span> <span class="n">ParentDocumentRetriever</span><span class="p">(</span>
+    <span class="n">vectorstore</span><span class="o">=</span><span class="n">vectorstore</span><span class="p">,</span>         <span class="c1"># Vector DB stores embeddings of SMALL child chunks</span>
+    <span class="n">docstore</span><span class="o">=</span><span class="n">docstore</span><span class="p">,</span>               <span class="c1"># Key-value store holds the LARGE parent chunks</span>
+    <span class="n">child_splitter</span><span class="o">=</span><span class="n">child_splitter</span><span class="p">,</span>   <span class="c1"># Used to create the searchable small chunks</span>
+    <span class="n">parent_splitter</span><span class="o">=</span><span class="n">parent_splitter</span>  <span class="c1"># Used to create the context-rich large chunks</span>
+<span class="p">)</span>
+
+<span class="c1"># add_documents: automatically creates both parent and child chunks and stores them</span>
+<span class="n">retriever</span><span class="o">.</span><span class="n">add_documents</span><span class="p">(</span><span class="n">documents</span><span class="p">)</span>
+
+<span class="c1"># When you invoke:</span>
+<span class="c1"># 1. Query is embedded and matched against CHILD chunk vectors (precise)</span>
+<span class="c1"># 2. LangChain looks up which PARENT document the matching child belongs to</span>
+<span class="c1"># 3. Returns the PARENT document (large, context-rich) — not the child</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;Q4 refund policy&quot;</span><span class="p">)</span>
+<span class="c1"># Returns 2000-char parent even though the 400-char child matched the query</span>
+<span class="c1"># LLM gets much more context → better, more nuanced answers</span>
+</code></pre></div>
+
+<h3>d) Corrective RAG (CRAG) — Validate Before Answering</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+
+<span class="c1"># Enum: strongly-typed set of allowed values</span>
+<span class="c1"># Prevents typos like &quot;relevent&quot; or comparing against wrong strings</span>
+<span class="c1"># str + Enum: each value IS a string, so you can compare directly with string returns</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DocumentRelevance</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+    <span class="n">RELEVANT</span> <span class="o">=</span> <span class="s2">&quot;relevant&quot;</span>
+    <span class="n">IRRELEVANT</span> <span class="o">=</span> <span class="s2">&quot;irrelevant&quot;</span>
+    <span class="n">AMBIGUOUS</span> <span class="o">=</span> <span class="s2">&quot;ambiguous&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">grade_document</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">document</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DocumentRelevance</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Use LLM as a judge to score document relevance.</span>
+<span class="sd">    Returns one of: RELEVANT, IRRELEVANT, AMBIGUOUS</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># gpt-4o-mini: cheaper model for classification tasks (no need for gpt-4o quality)</span>
+    <span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Deterministic: same input → same grade</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">([{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;&quot;Grade if the document is relevant to the question.</span>
+<span class="s2">        Return exactly one word: &#39;relevant&#39;, &#39;irrelevant&#39;, or &#39;ambiguous&#39;&quot;&quot;&quot;</span>
+        <span class="c1"># &quot;exactly one word&quot; minimizes parsing complexity — we just read the response directly</span>
+    <span class="p">},</span> <span class="p">{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Question: </span><span class="si">{</span><span class="n">question</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">Document: </span><span class="si">{</span><span class="n">document</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="p">}])</span>
+    <span class="c1"># .strip() removes any trailing newlines; .lower() normalizes case</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">corrective_rag</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">retriever</span><span class="p">,</span> <span class="n">web_search_tool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;CRAG: retrieve → grade each doc → fallback to web if none are relevant.&quot;&quot;&quot;</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">question</span><span class="p">)</span>  <span class="c1"># Standard vector search</span>
+
+    <span class="n">relevant_docs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">needs_web_search</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="c1"># GRADE each retrieved doc individually — not all retrieved docs are actually relevant</span>
+    <span class="c1"># This is the &quot;corrective&quot; part: we verify before generating</span>
+    <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">:</span>
+        <span class="n">relevance</span> <span class="o">=</span> <span class="n">grade_document</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">doc</span><span class="o">.</span><span class="n">page_content</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">relevance</span> <span class="o">==</span> <span class="n">DocumentRelevance</span><span class="o">.</span><span class="n">RELEVANT</span><span class="p">:</span>
+            <span class="n">relevant_docs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>  <span class="c1"># Keep: this doc will ground the answer</span>
+        <span class="k">elif</span> <span class="n">relevance</span> <span class="o">==</span> <span class="n">DocumentRelevance</span><span class="o">.</span><span class="n">IRRELEVANT</span><span class="p">:</span>
+            <span class="n">needs_web_search</span> <span class="o">=</span> <span class="kc">True</span>    <span class="c1"># At least one irrelevant doc → our KB is insufficient</span>
+
+    <span class="c1"># If our knowledge base doesn&#39;t have good answers, fall back to web search</span>
+    <span class="k">if</span> <span class="n">needs_web_search</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">relevant_docs</span><span class="p">:</span>
+        <span class="c1"># Rewrite the query for web search (removes conversational tone)</span>
+        <span class="n">rewritten_query</span> <span class="o">=</span> <span class="n">rewrite_query_for_web</span><span class="p">(</span><span class="n">question</span><span class="p">)</span>
+        <span class="n">web_docs</span> <span class="o">=</span> <span class="n">web_search_tool</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">rewritten_query</span><span class="p">)</span>   <span class="c1"># Tavily, Bing, etc.</span>
+        <span class="n">relevant_docs</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">web_docs</span><span class="p">)</span>   <span class="c1"># Add web results to the pool</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">relevant_docs</span><span class="p">:</span>
+        <span class="c1"># Even after web search, nothing useful found — don&#39;t hallucinate</span>
+        <span class="k">return</span> <span class="s2">&quot;I couldn&#39;t find reliable information to answer this question.&quot;</span>
+
+    <span class="k">return</span> <span class="n">generate_answer</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">relevant_docs</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rewrite_query_for_web</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Transform conversational question → terse web search query.&quot;&quot;&quot;</span>
+    <span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">([{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span>
+        <span class="c1"># &quot;no question words&quot; converts &quot;How do I reset my password?&quot; → &quot;password reset steps&quot;</span>
+        <span class="c1"># Web search engines prefer keyword-style queries over natural questions</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Convert to a web search query (no question words):</span><span class="se">\n\n</span><span class="si">{</span><span class="n">question</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="p">}])</span><span class="o">.</span><span class="n">content</span>
+</code></pre></div>
+
+<h3>e) Agentic RAG — Router Pattern</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_react_agent</span>
+
+<span class="c1"># Different knowledge sources for different topics</span>
+<span class="n">tech_vectorstore</span> <span class="o">=</span> <span class="n">load_vectorstore</span><span class="p">(</span><span class="s2">&quot;technical_docs&quot;</span><span class="p">)</span>
+<span class="n">hr_vectorstore</span> <span class="o">=</span> <span class="n">load_vectorstore</span><span class="p">(</span><span class="s2">&quot;hr_policies&quot;</span><span class="p">)</span>
+<span class="n">finance_vectorstore</span> <span class="o">=</span> <span class="n">load_vectorstore</span><span class="p">(</span><span class="s2">&quot;financial_reports&quot;</span><span class="p">)</span>
+
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">search_technical_docs</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Search technical documentation, API references, and engineering specs.</span>
+<span class="sd">    Use for: API usage, implementation details, technical specifications.&quot;&quot;&quot;</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">tech_vectorstore</span><span class="o">.</span><span class="n">similarity_search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span>
+
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">search_hr_policies</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Search HR policies, benefits, and workplace guidelines.</span>
+<span class="sd">    Use for: PTO, benefits, code of conduct, performance reviews.&quot;&quot;&quot;</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">hr_vectorstore</span><span class="o">.</span><span class="n">similarity_search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span>
+
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">search_financial_data</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Search financial reports, budgets, and forecasts.</span>
+<span class="sd">    Use for: revenue, costs, budgets, financial KPIs.&quot;&quot;&quot;</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">finance_vectorstore</span><span class="o">.</span><span class="n">similarity_search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span>
+
+<span class="c1"># Agent automatically routes to the right knowledge base</span>
+<span class="n">agent</span> <span class="o">=</span> <span class="n">create_react_agent</span><span class="p">(</span>
+    <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">),</span>
+    <span class="p">[</span><span class="n">search_technical_docs</span><span class="p">,</span> <span class="n">search_hr_policies</span><span class="p">,</span> <span class="n">search_financial_data</span><span class="p">]</span>
+<span class="p">)</span>
+
+<span class="c1"># &quot;What&#39;s the API rate limit?&quot; → agent calls search_technical_docs</span>
+<span class="c1"># &quot;How many vacation days do I get?&quot; → agent calls search_hr_policies</span>
+<span class="c1"># &quot;What was Q3 revenue?&quot; → agent calls search_financial_data</span>
+</code></pre></div>
+
+<hr />
+<h2>5.6 Embedding Techniques</h2>
+<p><strong>Tutor's framing:</strong> Embeddings define what "similar" means in your search. Model choice, dimension size, and domain fine-tuning directly affect retrieval quality — often more than prompt tuning.</p>
+<p><strong>What are embeddings?</strong> Dense vector representations where similar meanings are close in vector space.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="n">texts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Embed a batch of texts — more efficient than embedding one by one.&quot;&quot;&quot;</span>
+    <span class="c1"># Pass the ENTIRE list as &#39;input&#39; — OpenAI processes all in one API call</span>
+    <span class="c1"># This is ~10x cheaper and faster than calling embeddings.create() for each text</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span>   <span class="c1"># 1536-dimensional embedding</span>
+        <span class="nb">input</span><span class="o">=</span><span class="n">texts</span>                        <span class="c1"># List of strings → batch processing</span>
+    <span class="p">)</span>
+    <span class="c1"># response.data is a list of Embedding objects, one per input text</span>
+    <span class="c1"># Each .embedding is a list of 1536 floats (the actual vector)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">embedding</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">data</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cosine_similarity</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">b</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure how similar two embedding vectors are.</span>
+<span class="sd">    Returns: 1.0 = identical, 0.0 = unrelated, -1.0 = opposite</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># np.array converts Python list → numpy array (required for math operations)</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="c1"># Cosine similarity formula: (A · B) / (||A|| × ||B||)</span>
+    <span class="c1"># np.dot: dot product (sum of element-wise products)</span>
+    <span class="c1"># np.linalg.norm: magnitude (length) of the vector</span>
+    <span class="c1"># Dividing by magnitudes normalizes for vector length — only direction matters</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">)))</span>
+
+<span class="c1"># Demonstrate semantic relationships in embedding space</span>
+<span class="n">vecs</span> <span class="o">=</span> <span class="n">embed</span><span class="p">([</span><span class="s2">&quot;king&quot;</span><span class="p">,</span> <span class="s2">&quot;queen&quot;</span><span class="p">,</span> <span class="s2">&quot;bicycle&quot;</span><span class="p">,</span> <span class="s2">&quot;car&quot;</span><span class="p">])</span>
+<span class="c1"># In embedding space, similar concepts cluster together</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;king ↔ queen: </span><span class="si">{</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">vecs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">vecs</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>   <span class="c1"># ~0.85 (both royalty)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;king ↔ bicycle: </span><span class="si">{</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">vecs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">vecs</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="c1"># ~0.15 (unrelated)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;bicycle ↔ car: </span><span class="si">{</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">vecs</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">vecs</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># ~0.75 (both vehicles)</span>
+
+<span class="c1"># For semantic search: query and documents are embedded into the SAME space</span>
+<span class="c1"># &quot;find me information about refund policies&quot; and &quot;return policy allows 30-day returns&quot;</span>
+<span class="c1"># will have high cosine similarity even though they don&#39;t share many words</span>
+<span class="n">query_emb</span> <span class="o">=</span> <span class="n">embed</span><span class="p">([</span><span class="s2">&quot;find me information about refund policies&quot;</span><span class="p">])</span>
+<span class="n">doc_emb</span> <span class="o">=</span> <span class="n">embed</span><span class="p">([</span><span class="s2">&quot;passage: Our return policy allows 30-day returns&quot;</span><span class="p">])</span>
+<span class="c1"># → Vector search finds this document because both embeddings are semantically close</span>
+</code></pre></div>
+
+<h3>When embeddings fail</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Problem 1: Mismatch between query and document style</span>
+<span class="c1"># Query: &quot;What&#39;s the timeout for API calls?&quot; (casual)</span>
+<span class="c1"># Doc: &quot;The HTTP request timeout parameter is configurable&quot; (formal)</span>
+<span class="c1"># Solution: Use instruction-tuned embedding models (e.g., &quot;text-embedding-3-large&quot;)</span>
+
+<span class="c1"># Problem 2: Short queries vs. long documents</span>
+<span class="c1"># Short query → very different vector from long doc</span>
+<span class="c1"># Solution: Parent Document Retriever (search summaries, return full docs)</span>
+
+<span class="c1"># Problem 3: Domain-specific terminology</span>
+<span class="c1"># Medical: &quot;MI&quot; = myocardial infarction, &quot;MI&quot; = machine intelligence elsewhere</span>
+<span class="c1"># Solution: Fine-tune embeddings on domain data using sentence-transformers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span><span class="p">,</span> <span class="n">InputExample</span><span class="p">,</span> <span class="n">losses</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLoader</span>
+
+<span class="c1"># Fine-tune on domain pairs (label = 1 for similar, 0 for dissimilar)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">&quot;all-MiniLM-L6-v2&quot;</span><span class="p">)</span>
+<span class="n">train_examples</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">InputExample</span><span class="p">(</span><span class="n">texts</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;MI treatment&quot;</span><span class="p">,</span> <span class="s2">&quot;myocardial infarction therapy&quot;</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="mf">1.0</span><span class="p">),</span>
+    <span class="n">InputExample</span><span class="p">(</span><span class="n">texts</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;MI treatment&quot;</span><span class="p">,</span> <span class="s2">&quot;machine intelligence training&quot;</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">train_dataloader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">train_examples</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="n">train_loss</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">CosineSimilarityLoss</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_objectives</span><span class="o">=</span><span class="p">[(</span><span class="n">train_dataloader</span><span class="p">,</span> <span class="n">train_loss</span><span class="p">)],</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Model Comparison:</strong>
+| Model | Dims | Speed | Quality | Cost | Best For |
+|---|---|---|---|---|---|
+| <code>text-embedding-3-small</code> | 1536 | Fast | Good | $0.02/1M | General use, cost-conscious |
+| <code>text-embedding-3-large</code> | 3072 | Slower | Best | $0.13/1M | Quality-critical apps |
+| <code>all-MiniLM-L6-v2</code> (local) | 384 | Very fast | OK | Free | Dev/prototyping |
+| <code>bge-large-en-v1.5</code> (local) | 1024 | Fast | Great | Free | Self-hosted production |
+| Cohere <code>embed-v3</code> | 1024 | Fast | Great | $0.10/1M | Multilingual |</p>
+<p><strong>Dimensionality Reduction (Matryoshka embeddings):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># text-embedding-3-large supports truncation without quality loss (Matryoshka training)</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-large&quot;</span><span class="p">,</span>
+    <span class="nb">input</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Hello world&quot;</span><span class="p">],</span>
+    <span class="n">dimensions</span><span class="o">=</span><span class="mi">256</span>  <span class="c1"># Reduce from 3072 → 256 (saves 12x storage, minimal quality loss)</span>
+<span class="p">)</span>
+<span class="c1"># Use smaller dimensions for: faster search, less memory, cheaper storage</span>
+<span class="c1"># Use full dimensions for: maximum quality on challenging semantic tasks</span>
+</code></pre></div>
+
+<hr />
+<h2>5.7 Chunking Strategies</h2>
+<p><strong>Tutor's framing:</strong> Bad chunks = bad retrieval, no matter how good your LLM is. Chunk size, overlap, and structure-aware splitting are the highest-leverage RAG tuning knobs after embedding model selection.</p>
+<p>The chunking strategy has a huge impact on retrieval quality. Poorly chunked docs = irrelevant results.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_text_splitters</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CharacterTextSplitter</span><span class="p">,</span>
+    <span class="n">RecursiveCharacterTextSplitter</span><span class="p">,</span>
+    <span class="n">MarkdownHeaderTextSplitter</span><span class="p">,</span>
+    <span class="n">TokenTextSplitter</span>
+<span class="p">)</span>
+
+<span class="c1"># Strategy 1: Fixed-size character splits — simple but low quality</span>
+<span class="c1"># Blindly splits every 500 characters regardless of sentence/paragraph boundaries</span>
+<span class="c1"># Often cuts mid-sentence: &quot;The return pol&quot; / &quot;icy allows 30 days&quot; → broken context</span>
+<span class="n">splitter</span> <span class="o">=</span> <span class="n">CharacterTextSplitter</span><span class="p">(</span><span class="n">chunk_size</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">separator</span><span class="o">=</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Strategy 2: Recursive splits — ✅ RECOMMENDED default for most use cases</span>
+<span class="c1"># Tries each separator in order until the chunk fits under chunk_size</span>
+<span class="c1"># separators priority: paragraph break → line break → sentence → word → character</span>
+<span class="c1"># This preserves natural text boundaries much better than fixed-size splits</span>
+<span class="n">splitter</span> <span class="o">=</span> <span class="n">RecursiveCharacterTextSplitter</span><span class="p">(</span>
+    <span class="n">chunk_size</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>   <span class="c1"># Max characters per chunk</span>
+    <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="c1"># Last 200 chars of one chunk repeat at start of next (prevents context loss)</span>
+    <span class="n">separators</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;. &quot;</span><span class="p">,</span> <span class="s2">&quot; &quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">]</span>  <span class="c1"># Try these in order</span>
+<span class="p">)</span>
+
+<span class="c1"># Strategy 3: Token-based — use when you need EXACT token budgets</span>
+<span class="c1"># Counts actual tokens (not characters) so you never accidentally exceed model limits</span>
+<span class="c1"># Useful for: embedding models with 512-token limits, or LLM context management</span>
+<span class="n">splitter</span> <span class="o">=</span> <span class="n">TokenTextSplitter</span><span class="p">(</span>
+    <span class="n">model_name</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>  <span class="c1"># Use this model&#39;s tokenizer for counting</span>
+    <span class="n">chunk_size</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>        <span class="c1"># Exactly 512 tokens per chunk (not characters)</span>
+    <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">50</span>       <span class="c1"># 50 token overlap between adjacent chunks</span>
+<span class="p">)</span>
+
+<span class="c1"># Strategy 4: Structure-aware — best for Markdown/HTML documentation</span>
+<span class="c1"># Splits on header boundaries so each chunk represents one logical section</span>
+<span class="c1"># Also stores the header hierarchy as metadata (useful for filtering later)</span>
+<span class="n">md_splitter</span> <span class="o">=</span> <span class="n">MarkdownHeaderTextSplitter</span><span class="p">(</span>
+    <span class="n">headers_to_split_on</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s2">&quot;#&quot;</span><span class="p">,</span> <span class="s2">&quot;h1&quot;</span><span class="p">),</span>    <span class="c1"># H1 headers become metadata: doc.metadata[&quot;h1&quot;] = &quot;Chapter Title&quot;</span>
+        <span class="p">(</span><span class="s2">&quot;##&quot;</span><span class="p">,</span> <span class="s2">&quot;h2&quot;</span><span class="p">),</span>   <span class="c1"># H2: doc.metadata[&quot;h2&quot;] = &quot;Section Name&quot;</span>
+        <span class="p">(</span><span class="s2">&quot;###&quot;</span><span class="p">,</span> <span class="s2">&quot;h3&quot;</span><span class="p">),</span>  <span class="c1"># H3: doc.metadata[&quot;h3&quot;] = &quot;Subsection Name&quot;</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+<span class="n">md_docs</span> <span class="o">=</span> <span class="n">md_splitter</span><span class="o">.</span><span class="n">split_text</span><span class="p">(</span><span class="n">markdown_content</span><span class="p">)</span>
+<span class="c1"># Each chunk preserves header context in metadata:</span>
+<span class="c1"># {&quot;content&quot;: &quot;Install with pip install...&quot;, &quot;metadata&quot;: {&quot;h1&quot;: &quot;Installation&quot;, &quot;h2&quot;: &quot;Quick Start&quot;}}</span>
+<span class="c1"># → Allows filtering: &quot;only search the Installation section&quot;</span>
+
+<span class="c1"># Strategy 5: Semantic chunking — highest quality, highest cost</span>
+<span class="c1"># Uses embeddings to detect where the meaning changes significantly</span>
+<span class="c1"># Each chunk is about ONE topic (no topic mixing within a chunk)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_experimental.text_splitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">SemanticChunker</span>
+
+<span class="n">semantic_splitter</span> <span class="o">=</span> <span class="n">SemanticChunker</span><span class="p">(</span>
+    <span class="n">OpenAIEmbeddings</span><span class="p">(),</span>
+    <span class="c1"># &quot;percentile&quot; mode: compare each sentence&#39;s embedding to its neighbors</span>
+    <span class="c1"># Split when the cosine distance exceeds the Nth percentile of all distances</span>
+    <span class="n">breakpoint_threshold_type</span><span class="o">=</span><span class="s2">&quot;percentile&quot;</span><span class="p">,</span>
+    <span class="n">breakpoint_threshold_amount</span><span class="o">=</span><span class="mi">95</span>  <span class="c1"># Split only at the top 5% most significant meaning shifts</span>
+<span class="p">)</span>
+<span class="c1"># Most expensive (makes many embedding API calls) but produces the cleanest semantic chunks</span>
+
+<span class="c1"># Strategy 6: Agentic chunking — LLM decides where to split</span>
+<span class="c1"># Prompt: &quot;Identify natural section boundaries in this document and split accordingly&quot;</span>
+<span class="c1"># Use when document structure is complex/unusual and other strategies fail</span>
+</code></pre></div>
+
+<p><strong>Chunking Rule of Thumb:</strong>
+- Chunk size &lt; 200 tokens → too fragmented, context is lost
+- Chunk size &gt; 2000 tokens → too large, precision suffers
+- <strong>Sweet spot: 500-1000 tokens</strong> with 10-20% overlap
+- Always inspect your chunks! Read the first and last few to verify quality</p>
+<hr />
+<h2>5.8 RAG Evaluation Metrics</h2>
+<p><strong>Tutor's framing:</strong> Measure retrieval before you measure generation. Precision@k and recall tell you if the right docs reach the LLM — Chapter 7 goes deeper with RAGAS, but these basics are your first sanity check.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Before shipping a RAG system, measure ALL of these metrics</span>
+
+<span class="c1"># 1. Retrieval Precision@K: &quot;Of the top K results, what fraction are actually relevant?&quot;</span>
+<span class="c1"># Retrieved 5 docs, 3 are relevant → precision@5 = 3/5 = 0.6</span>
+<span class="c1"># Higher precision = fewer irrelevant docs injected into the prompt</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">precision_at_k</span><span class="p">(</span><span class="n">retrieved</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">relevant</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="c1"># set(retrieved[:k]): top-K retrieved doc IDs as a set</span>
+    <span class="c1"># &amp; operator: intersection — docs that appear in BOTH sets</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">retrieved</span><span class="p">[:</span><span class="n">k</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">relevant</span><span class="p">)</span> <span class="o">/</span> <span class="n">k</span>  <span class="c1"># Divide by K (not by intersection size)</span>
+
+<span class="c1"># 2. Retrieval Recall@K: &quot;Of all relevant docs, what fraction did we find?&quot;</span>
+<span class="c1"># 5 relevant docs exist, we retrieved 3 → recall = 3/5 = 0.6</span>
+<span class="c1"># Higher recall = fewer relevant docs missed (less information the LLM might need)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">recall</span><span class="p">(</span><span class="n">retrieved</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">relevant</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="c1"># Numerator: how many of the relevant docs we found</span>
+    <span class="c1"># Denominator: total number of relevant docs (the &quot;ground truth&quot;)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">retrieved</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">relevant</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">relevant</span><span class="p">)</span>
+
+<span class="c1"># 3. Answer Faithfulness: does the LLM answer only use retrieved context?</span>
+<span class="c1"># → Use RAGAS framework (covered in detail in Chapter 7)</span>
+
+<span class="c1"># 4. End-to-end accuracy: simple but effective quick test</span>
+<span class="n">test_cases</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="s2">&quot;How long for premium member returns?&quot;</span><span class="p">,</span> <span class="s2">&quot;expected&quot;</span><span class="p">:</span> <span class="s2">&quot;60 days&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="s2">&quot;Are digital downloads refundable?&quot;</span><span class="p">,</span> <span class="s2">&quot;expected&quot;</span><span class="p">:</span> <span class="s2">&quot;no&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="s2">&quot;Shipping policy?&quot;</span><span class="p">,</span> <span class="s2">&quot;expected&quot;</span><span class="p">:</span> <span class="s2">&quot;don&#39;t know&quot;</span><span class="p">},</span>   <span class="c1"># Tests graceful &quot;I don&#39;t know&quot;</span>
+<span class="p">]</span>
+
+<span class="n">correct</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">case</span> <span class="ow">in</span> <span class="n">test_cases</span><span class="p">:</span>
+    <span class="c1"># .lower() for case-insensitive comparison</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="n">rag_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">case</span><span class="p">[</span><span class="s2">&quot;q&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="c1"># Substring check: expected phrase just needs to appear somewhere in the answer</span>
+    <span class="c1"># &quot;60 days&quot; appearing in &quot;Premium members get 60 days to return items&quot; → correct</span>
+    <span class="k">if</span> <span class="n">case</span><span class="p">[</span><span class="s2">&quot;expected&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">answer</span><span class="p">:</span>
+        <span class="n">correct</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Accuracy: </span><span class="si">{</span><span class="n">correct</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test_cases</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">correct</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">test_cases</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>5.9 Production Issues &amp; How to Handle Them</h2>
+<p><strong>Tutor's framing:</strong> This is where RAG demos die — stale indexes, wrong chunks retrieved, hallucinations despite context, and runaway API costs. Bookmark this section; you'll reference it on every production RAG project.</p>
+<p>What works in a notebook often breaks in production. Below are the most common failure modes and practical fixes.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Answers are wrong but sound confident</td>
+<td>Retrieved chunks are irrelevant; LLM fills gaps</td>
+<td>Hybrid search + rerank; lower temperature; grounding + "I don't know"; CRAG grading</td>
+</tr>
+<tr>
+<td>"I don't know" too often</td>
+<td>Chunks too small, wrong overlap, or strict score threshold</td>
+<td>Inspect chunks manually; tune chunk size/overlap; retrieve higher <code>k</code> then rerank</td>
+</tr>
+<tr>
+<td>Same question, different answers</td>
+<td>Non-deterministic LLM or unstable retrieval</td>
+<td><code>temperature=0</code>; fixed <code>k</code>; cache frequent queries</td>
+</tr>
+<tr>
+<td>Slow responses (&gt;3s)</td>
+<td>Serial embed + LLM calls; huge context</td>
+<td>Cache query embeddings; rerank top-20 not top-100; async indexing; smaller embed model</td>
+</tr>
+<tr>
+<td>Stale answers after doc update</td>
+<td>Index not refreshed</td>
+<td>Event-driven re-index on publish; version metadata; TTL + nightly sync job</td>
+</tr>
+<tr>
+<td>Works in dev, fails in prod</td>
+<td>FAISS in memory vs managed DB; different embed model</td>
+<td>Same vector DB + embed model in all envs; integration tests on retrieval</td>
+</tr>
+<tr>
+<td>PII or wrong tenant data returned</td>
+<td>No metadata filters on search</td>
+<td>Store <code>tenant_id</code>, <code>acl</code> in chunk metadata; filter every query</td>
+</tr>
+<tr>
+<td>Costs spike</td>
+<td>Re-embedding full corpus; huge <code>k</code>; large context</td>
+<td>Incremental index; Matryoshka dims; batch embed; cap context tokens</td>
+</tr>
+</tbody>
+</table>
+<h3>1. Poor retrieval quality</h3>
+<p><strong>Signals:</strong> low user thumbs-down, low precision@k on a golden set, answers that ignore obvious policy text.</p>
+<p><strong>Fixes:</strong>
+- <strong>Chunking:</strong> use structure-aware splits for docs (Markdown/PDF headings); 500–1000 tokens with 10–20% overlap (see §5.7).
+- <strong>Hybrid search:</strong> combine BM25 + dense when queries include SKUs, dates, or policy numbers (see §5.5a).
+- <strong>Reranking:</strong> retrieve <code>k=15–20</code>, rerank to top 3–5 (see §5.2).
+- <strong>Metadata:</strong> index <code>source</code>, <code>page</code>, <code>updated_at</code>, <code>product_line</code> — filter before or after vector search.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Metadata-filtered retrieval — only search HR docs for HR questions</span>
+<span class="n">retriever</span> <span class="o">=</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span>
+    <span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+        <span class="s2">&quot;filter&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;department&quot;</span><span class="p">:</span> <span class="s2">&quot;hr&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;published&quot;</span><span class="p">},</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h3>2. Stale or inconsistent knowledge base</h3>
+<p><strong>Signals:</strong> users cite outdated PDFs; answers contradict the live wiki.</p>
+<p><strong>Fixes:</strong>
+- Store <code>content_hash</code> and <code>updated_at</code> on each chunk; on source change, delete old vectors for that <code>doc_id</code> and upsert new ones.
+- Never mix embedding models in one index — plan a <strong>full re-embed</strong> when switching models.
+- Expose document version or "last indexed" in the UI so support can explain mismatches.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upsert_document</span><span class="p">(</span><span class="n">doc_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">vectorstore</span><span class="p">,</span> <span class="n">splitter</span><span class="p">,</span> <span class="n">embeddings</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Replace all chunks for one logical document.&quot;&quot;&quot;</span>
+    <span class="n">vectorstore</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="nb">filter</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;doc_id&quot;</span><span class="p">:</span> <span class="n">doc_id</span><span class="p">})</span>  <span class="c1"># API varies by vendor (Qdrant, Pinecone, pgvector)</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="n">splitter</span><span class="o">.</span><span class="n">create_documents</span><span class="p">([</span><span class="n">text</span><span class="p">],</span> <span class="n">metadatas</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;doc_id&quot;</span><span class="p">:</span> <span class="n">doc_id</span><span class="p">}]</span> <span class="o">*</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">vectorstore</span><span class="o">.</span><span class="n">add_documents</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span>  <span class="c1"># Re-embed and insert fresh vectors</span>
+</code></pre></div>
+
+<h3>3. Latency and cost at scale</h3>
+<p><strong>Signals:</strong> p95 latency grows with corpus size; embedding API bills dominate.</p>
+<p><strong>Fixes:</strong>
+- <strong>Batch indexing:</strong> embed 64–256 chunks per API call, not one-by-one.
+- <strong>Query cache:</strong> cache <code>(normalized_query → embedding)</code> for FAQ-style traffic.
+- <strong>Cheaper embed model</strong> for first-stage retrieval; reserve large models for reranking or generation only.
+- <strong>Matryoshka dimensions:</strong> store 256-dim vectors if quality holds (see §5.6).
+- <strong>Separate read path:</strong> vector DB tuned for search; object store for full document text.</p>
+<h3>4. Hallucination and untraceable answers</h3>
+<p><strong>Signals:</strong> numbers or policies not present in source docs; no citations in UI.</p>
+<p><strong>Fixes:</strong>
+- Grounding prompt + refuse when context is empty (see §5.3).
+- <strong>Citations</strong> in structured output (see §5.4).
+- <strong>CRAG:</strong> grade chunks before generation (see §5.5d).
+- Log <code>retrieved_chunk_ids</code> with every answer for audit.</p>
+<h3>5. Document ingestion failures</h3>
+<p><strong>Signals:</strong> tables become gibberish; footers repeated in every chunk; scanned PDFs empty.</p>
+<p><strong>Fixes:</strong>
+- Use layout-aware parsers (Unstructured, Docling, Azure Document Intelligence) for PDFs.
+- OCR for scanned pages; strip headers/footers in a clean step before chunking.
+- Validate: reject chunks under 50 chars or over max token limit; sample 1% for human QA.</p>
+<h3>6. Security, compliance, and multi-tenancy</h3>
+<p><strong>Signals:</strong> user A sees user B's uploads; regulated data in logs.</p>
+<p><strong>Fixes:</strong>
+- Enforce <strong>ACL filters</strong> on every retrieval query, not only at upload time.
+- Redact PII before embedding if policy requires; never log full retrieved text in production.
+- Separate indexes per tenant for strict isolation, or shared index with mandatory <code>tenant_id</code> filter.</p>
+<h3>7. Monitoring and continuous improvement</h3>
+<p>Log per request (avoid logging secrets/PII):</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">log_rag_request</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">latency_ms</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="n">question</span><span class="p">[:</span><span class="mi">500</span><span class="p">],</span>
+        <span class="s2">&quot;chunk_ids&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;chunk_id&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">],</span>
+        <span class="s2">&quot;scores&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;score&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">],</span>
+        <span class="s2">&quot;answer_len&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">answer</span><span class="p">),</span>
+        <span class="s2">&quot;latency_ms&quot;</span><span class="p">:</span> <span class="n">latency_ms</span><span class="p">,</span>
+        <span class="s2">&quot;had_context&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="c1"># Ship to your observability stack; review low-score / no-context queries weekly</span>
+</code></pre></div>
+
+<p>Build a <strong>golden dataset</strong> (50–200 question–answer–source triples). On each pipeline change, re-run precision@k and end-to-end accuracy (§5.8) before deploy.</p>
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> RAG is the most common enterprise AI interview topic in 2026. Expect questions on chunking trade-offs, hybrid search, production failure modes, and RAG vs fine-tuning.</p>
+<p><strong>Q: What is RAG and why is it preferred over fine-tuning for adding company knowledge?</strong></p>
+<blockquote>
+<p>RAG retrieves relevant documents at query time and injects them into the prompt. Fine-tuning bakes knowledge into model weights. RAG is preferred because: (1) knowledge can be updated without retraining, (2) you can trace exactly what sources the answer came from (citations), (3) significantly cheaper — no GPU training needed, (4) works with any LLM. Fine-tuning is better for changing the model's behavior/style, not for adding factual knowledge.</p>
+</blockquote>
+<p><strong>Q: Walk me through how you would build a RAG system for a 10,000-page PDF library.</strong></p>
+<blockquote>
+<p>(1) <strong>Chunking</strong>: split each PDF by page/section with RecursiveCharacterTextSplitter (1000 tokens, 200 overlap). Add metadata: filename, page number, section. (2) <strong>Embedding</strong>: use text-embedding-3-small for cost, batch 100 chunks per API call. (3) <strong>Storage</strong>: use pgvector (already have Postgres) or Qdrant for hybrid search. (4) <strong>Retrieval</strong>: hybrid retriever (BM25 + dense), retrieve k=10, then cross-encoder rerank to top-3. (5) <strong>Prompting</strong>: instruct LLM to cite sources. (6) <strong>Evaluation</strong>: RAGAS metrics for faithfulness and relevancy. (7) <strong>Monitoring</strong>: log queries, retrieved docs, and user feedback for continuous improvement.</p>
+</blockquote>
+<p><strong>Q: What is the difference between dense and sparse retrieval? When would you use hybrid?</strong></p>
+<blockquote>
+<p>Dense (semantic) uses embeddings to find meaning-similar documents — good for "how do I fix a bug?" matching "debugging techniques". Sparse (BM25) uses keyword frequency — good for exact matches, SKU numbers, names. Hybrid combines both: use when queries mix natural language with exact terms (e.g., "invoice #INV-2024 refund request").</p>
+</blockquote>
+<p><strong>Q: How do you prevent hallucination in RAG?</strong></p>
+<blockquote>
+<p>(1) Strict grounding prompt: "Answer ONLY from the provided context. If uncertain, say 'I don't know'." (2) Corrective RAG: grade retrieved docs before generating — if none are relevant, don't answer. (3) Citations: require the model to cite specific sources, making hallucinations detectable. (4) RAGAS evaluation: measure faithfulness score — high faithfulness means claims are supported by context. (5) Temperature = 0: deterministic output is less likely to invent facts.</p>
+</blockquote>
+<p><strong>Q: What production issues have you seen with RAG and how did you fix them?</strong></p>
+<blockquote>
+<p>Common issues: irrelevant retrieval (fix chunking, hybrid search, reranking), stale indexes (incremental upsert on doc change, version metadata), latency (cache query embeddings, smaller context, batch indexing offline), and hallucination (grounding prompt, CRAG, citations, logging retrieved chunk IDs). Always maintain a golden eval set and monitor precision@k plus user feedback on low-confidence answers.</p>
+</blockquote>
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Design RAG for 10M documents — what breaks first?</strong></p>
+<blockquote>
+<p>Naive flat vector index (recall/latency), duplicate chunks across versions, stale metadata, and unbounded context. Fixes: hierarchical retrieval, hybrid search, reranking, index sharding, incremental ingest with content hashes, and confidence-gated generation.</p>
+</blockquote>
+<p><strong>Q: What is HyDE and when does it help?</strong></p>
+<blockquote>
+<p>Hypothetical Document Embeddings: LLM generates a fake answer, embed that for retrieval. Helps short/vague queries match document wording — adds latency and cost; A/B on your golden set before enabling.</p>
+</blockquote>
+<hr />
+<h3>RAG vs Fine-tuning vs Prompt Engineering (2026 interview decision framework)</h3>
+<p><strong>Tutor's framing:</strong> Interviewers love this question because it shows you understand trade-offs across the stack. Memorize the table, then narrate one real scenario from your work.</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>When it wins</th>
+<th>Cost / Latency</th>
+<th>Freshness</th>
+<th>When it loses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompt engineering</strong></td>
+<td>Simple tasks, clear instructions, few examples</td>
+<td>Lowest</td>
+<td>Instant</td>
+<td>Ambiguous domain knowledge, long context needed</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>Company knowledge, changing facts, citations required</td>
+<td>Medium</td>
+<td>Real-time (if index fresh)</td>
+<td>Style/behavior change, very specific domain (needs 1000s of examples)</td>
+</tr>
+<tr>
+<td><strong>Fine-tuning (LoRA)</strong></td>
+<td>Consistent style, domain vocabulary, output format</td>
+<td>High (GPU)</td>
+<td>Static until retrained</td>
+<td>Rapidly changing knowledge, one-off tasks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb (say this in interviews):</strong>
+1. Start with <strong>prompt + RAG</strong> (cheapest, most flexible).
+2. Add <strong>few-shot examples</strong> or <strong>CoT</strong> if accuracy is still low.
+3. Only <strong>fine-tune</strong> when you have 500–5000 high-quality labeled examples <strong>and</strong> the task is repetitive (support tone, legal clause extraction, code style).
+4. Never fine-tune to "teach facts" — that's what RAG is for.</p>
+<p><strong>Portfolio tip:</strong> Show a golden-set eval where RAG alone beat a fine-tuned baseline, or where LoRA + RAG hybrid won on both quality and cost.</p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>5.10 Advanced retrieval topics (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Production RAG teams layer these on top of the basics in §5.2–5.9.</p>
+<h3>Contextual retrieval (Anthropic-style)</h3>
+<p>Embed chunks <strong>with surrounding document context</strong> prepended — reduces "lost context" when chunks are small.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">contextualize_chunk</span><span class="p">(</span><span class="n">doc_title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">section</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chunk</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">llm</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># Prepend generated context before embedding</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Document: </span><span class="si">{</span><span class="n">doc_title</span><span class="si">}</span><span class="se">\n</span><span class="s2">Section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="se">\n</span><span class="s2">Chunk: </span><span class="si">{</span><span class="n">chunk</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+                         <span class="s2">&quot;Write 1-2 sentences situating this chunk in the document.&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">chunk</span><span class="si">}</span><span class="s2">&quot;</span>
+</code></pre></div>
+
+<h3>GraphRAG (when to use)</h3>
+<p>Use when answers require <strong>relationships across many documents</strong> (org charts, supply chains, legal citations). Pipeline: extract entities → build knowledge graph → community summaries → retrieve subgraph + text chunks. Tools: Microsoft GraphRAG, Neo4j + LLM extraction. Overkill for simple FAQ RAG.</p>
+<h3>Embedding index versioning</h3>
+<p>Never mix embedding models in one index. On model change: (1) version index name (<code>docs_v2_3small</code>), (2) dual-write during migration, (3) A/B retrieval quality, (4) cutover and delete old index.</p>
+<p><strong>Next:</strong> <a href="06_ml_deep_learning.html">Chapter 6 — ML &amp; Deep Learning: PyTorch &amp; GenAI Fine-Tuning →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="04_model_context_protocol.html">← Ch 4</a>
+      <a class="nav-btn nav-next" href="06_ml_deep_learning.html">Ch 6 →</a>
+      <span class="nav-current">Chapter 5</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

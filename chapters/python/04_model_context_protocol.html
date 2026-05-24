@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 4: Model Context Protocol (MCP)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="03_langchain_langgraph.html">← Ch 3</a>
+      <a class="nav-btn nav-next" href="05_rag_architectures.html">Ch 5 →</a>
+      <span class="nav-current">Chapter 4</span>
+    </div>
+  </nav>
+<h1>Chapter 4: Model Context Protocol (MCP)</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> MCP is the USB-C standard for AI tools. Instead of every framework inventing its own connector format, MCP lets any LLM talk to any data source or API through a uniform protocol.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§4.1</td>
+<td>Architecture</td>
+<td>MCP has three primitives — Tools, Resources, Prompts — and a client-server architecture.</td>
+</tr>
+<tr>
+<td>§4.2</td>
+<td>Building an MCP Server</td>
+<td>You'll implement MCP servers in Python using FastMCP.</td>
+</tr>
+<tr>
+<td>§4.3</td>
+<td>Connecting to an MCP Server Programmatically</td>
+<td>Programmatic clients let your orchestration code discover and invoke MCP tools dynamically — no hard-coded integrations.</td>
+</tr>
+<tr>
+<td>§4.4</td>
+<td>Context Window Management</td>
+<td>Context window management is engineering, not magic — summarize, trim, and prioritize what the model actually sees.</td>
+</tr>
+<tr>
+<td>§4.5</td>
+<td>Map-Reduce for Large Documents</td>
+<td>Map-Reduce splits huge documents into chunks the model can process, then synthesizes — essential for enterprise PDF libraries.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapter 3 (LangChain tools). MCP replaces ad-hoc tool wiring in modern agent stacks.</p>
+<p><strong>In production today:</strong> Anthropic's Model Context Protocol is rapidly becoming how agents connect to Slack, GitHub, databases, and internal services. Building MCP servers in Python is a high-value skill for 2026 AI engineering teams.</p>
+<p><strong>Checkpoint:</strong> Build a FastMCP server with one tool and one resource, then connect to it from a LangChain or Claude client.</p>
+<hr />
+<h2>4.1 Architecture</h2>
+<p><strong>Tutor's framing:</strong> MCP has three primitives — Tools, Resources, Prompts — and a client-server architecture. Memorize this diagram for interviews.</p>
+<div class="codehilite"><pre><span></span><code>┌─────────────┐     MCP      ┌─────────────┐     ┌──────────┐
+│  LLM / Host │◄────────────►│  MCP Server  │────►│ Database │
+│  (Client)   │  JSON-RPC    │  (Adapter)   │     │ API, FS  │
+└─────────────┘              └─────────────┘     └──────────┘
+</code></pre></div>
+
+<p><strong>The 3 Primitives:</strong>
+| Primitive | Who Controls | Description | Example |
+|---|---|---|---|
+| <strong>Tools</strong> | Model-controlled | Functions the LLM can call | <code>query_db(sql)</code>, <code>search_web(query)</code> |
+| <strong>Resources</strong> | Application-controlled | Data the app feeds to LLM | File contents, DB records |
+| <strong>Prompts</strong> | User-controlled | Reusable prompt templates | "Analyze sales for {region}" |</p>
+<p><strong>Why MCP vs. just OpenAI function calling?</strong>
+- MCP is <strong>provider-agnostic</strong>: same server works with Claude, GPT, Gemini
+- MCP servers are <strong>independent processes</strong>: no tight coupling to your app
+- MCP supports <strong>streaming, pagination</strong>, and <strong>authentication</strong> natively
+- Claude Desktop, Cursor, and other IDEs have native MCP support</p>
+<hr />
+<h2>4.2 Building an MCP Server</h2>
+<p><strong>Tutor's framing:</strong> You'll implement MCP servers in Python using FastMCP. This is how you expose company APIs to any MCP-compatible agent.</p>
+<h3>Basic sales data server</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server.fastmcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="c1"># FastMCP is a high-level MCP server builder — like FastAPI but for AI tools</span>
+<span class="c1"># The string &quot;sales-data-server&quot; is the server&#39;s name (shown in MCP client UIs)</span>
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span><span class="s2">&quot;sales-data-server&quot;</span><span class="p">)</span>
+
+<span class="c1"># ─── TOOLS: Functions the LLM can call on demand ─────────────────────────────</span>
+<span class="c1"># @mcp.tool() registers the function as an MCP tool</span>
+<span class="c1"># The LLM reads the function name + docstring + type hints to understand what it does</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">query_sales</span><span class="p">(</span><span class="n">region</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">year</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Query sales data by region and year.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        region: One of APAC, EMEA, AMERICAS</span>
+<span class="sd">        year: Year as 4-digit integer (e.g., 2024)</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        JSON string with revenue data</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Simulated data — in production this would query a real database</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;APAC&quot;</span><span class="p">:</span>     <span class="p">{</span><span class="s2">&quot;2023&quot;</span><span class="p">:</span> <span class="s2">&quot;$4.8M&quot;</span><span class="p">,</span> <span class="s2">&quot;2024&quot;</span><span class="p">:</span> <span class="s2">&quot;$5.2M&quot;</span><span class="p">},</span>
+        <span class="s2">&quot;EMEA&quot;</span><span class="p">:</span>     <span class="p">{</span><span class="s2">&quot;2023&quot;</span><span class="p">:</span> <span class="s2">&quot;$3.5M&quot;</span><span class="p">,</span> <span class="s2">&quot;2024&quot;</span><span class="p">:</span> <span class="s2">&quot;$3.8M&quot;</span><span class="p">},</span>
+        <span class="s2">&quot;AMERICAS&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;2023&quot;</span><span class="p">:</span> <span class="s2">&quot;$6.1M&quot;</span><span class="p">,</span> <span class="s2">&quot;2024&quot;</span><span class="p">:</span> <span class="s2">&quot;$7.2M&quot;</span><span class="p">}</span>
+    <span class="p">}</span>
+    <span class="c1"># .get(region, {}) — returns {} if region not found (avoids KeyError)</span>
+    <span class="c1"># .get(str(year)) — year must be a string key since JSON keys are strings</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">region</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">year</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">result</span><span class="p">:</span>
+        <span class="c1"># Always return JSON strings from tools — LLM reads text, not Python objects</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="n">region</span><span class="p">,</span> <span class="s2">&quot;year&quot;</span><span class="p">:</span> <span class="n">year</span><span class="p">,</span> <span class="s2">&quot;revenue&quot;</span><span class="p">:</span> <span class="n">result</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;No data for </span><span class="si">{</span><span class="n">region</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">})</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_top_products</span><span class="p">(</span><span class="n">region</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get top-selling products for a region.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        region: Geographic region (APAC, EMEA, AMERICAS)</span>
+<span class="sd">        limit: Number of products to return (default: 5)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># In production: query your actual database with: SELECT ... FROM products WHERE region=?</span>
+    <span class="n">products</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">&quot;rank&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Enterprise Suite&quot;</span><span class="p">,</span> <span class="s2">&quot;units&quot;</span><span class="p">:</span> <span class="mi">450</span><span class="p">,</span> <span class="s2">&quot;revenue&quot;</span><span class="p">:</span> <span class="s2">&quot;$2.1M&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;rank&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Basic Package&quot;</span><span class="p">,</span>    <span class="s2">&quot;units&quot;</span><span class="p">:</span> <span class="mi">1200</span><span class="p">,</span> <span class="s2">&quot;revenue&quot;</span><span class="p">:</span> <span class="s2">&quot;$1.4M&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;rank&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Pro License&quot;</span><span class="p">,</span>      <span class="s2">&quot;units&quot;</span><span class="p">:</span> <span class="mi">890</span><span class="p">,</span>  <span class="s2">&quot;revenue&quot;</span><span class="p">:</span> <span class="s2">&quot;$0.9M&quot;</span><span class="p">},</span>
+    <span class="p">]</span>
+    <span class="c1"># products[:limit] slices the list — returns first &#39;limit&#39; items</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="n">region</span><span class="p">,</span> <span class="s2">&quot;top_products&quot;</span><span class="p">:</span> <span class="n">products</span><span class="p">[:</span><span class="n">limit</span><span class="p">]})</span>
+
+<span class="c1"># ─── RESOURCES: Data the APP proactively pushes into the LLM context ─────────</span>
+<span class="c1"># Resources are different from tools: the APP decides to include them, not the LLM</span>
+<span class="c1"># Use URI format &quot;scheme://path&quot; to identify each resource</span>
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">resource</span><span class="p">(</span><span class="s2">&quot;config://app-settings&quot;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Expose app configuration as a resource.&quot;&quot;&quot;</span>
+    <span class="c1"># This is fetched automatically when the LLM client requests config://app-settings</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span>
+        <span class="s2">&quot;max_tokens&quot;</span><span class="p">:</span> <span class="mi">4096</span><span class="p">,</span>
+        <span class="s2">&quot;temperature&quot;</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">,</span>
+        <span class="s2">&quot;supported_regions&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;APAC&quot;</span><span class="p">,</span> <span class="s2">&quot;EMEA&quot;</span><span class="p">,</span> <span class="s2">&quot;AMERICAS&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;fiscal_year_start&quot;</span><span class="p">:</span> <span class="s2">&quot;January&quot;</span>
+    <span class="p">})</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">resource</span><span class="p">(</span><span class="s2">&quot;data://current-quarter-summary&quot;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_quarter_summary</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Current quarter performance snapshot.&quot;&quot;&quot;</span>
+    <span class="c1"># In production: fetch from live database or cache</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span>
+        <span class="s2">&quot;quarter&quot;</span><span class="p">:</span> <span class="s2">&quot;Q4 2024&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;total_revenue&quot;</span><span class="p">:</span> <span class="s2">&quot;$16.2M&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;vs_last_quarter&quot;</span><span class="p">:</span> <span class="s2">&quot;+8%&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;top_region&quot;</span><span class="p">:</span> <span class="s2">&quot;AMERICAS&quot;</span>
+    <span class="p">})</span>
+
+<span class="c1"># ─── PROMPTS: Reusable prompt templates the USER can select ──────────────────</span>
+<span class="c1"># Users pick a prompt template from the MCP client UI (e.g., Claude Desktop)</span>
+<span class="c1"># The template is then used as the starting point for their conversation</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">prompt</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze_sales</span><span class="p">(</span><span class="n">region</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">time_period</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Q4 2024&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reusable prompt for sales analysis.&quot;&quot;&quot;</span>
+    <span class="c1"># f-string creates a complete, ready-to-send prompt with the user&#39;s parameters</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;Analyze sales trends for the </span><span class="si">{</span><span class="n">region</span><span class="si">}</span><span class="s2"> region in </span><span class="si">{</span><span class="n">time_period</span><span class="si">}</span><span class="s2">.</span>
+
+<span class="s2">Please include:</span>
+<span class="s2">1. Revenue performance vs. prior period</span>
+<span class="s2">2. Top-performing products</span>
+<span class="s2">3. Growth opportunities</span>
+<span class="s2">4. Risk factors</span>
+
+<span class="s2">Be data-driven and concise. Highlight actionable insights.&quot;&quot;&quot;</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">prompt</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">executive_summary</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert raw data into an executive summary.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;Convert this sales data into a 3-paragraph executive summary:</span>
+
+<span class="si">{</span><span class="n">data</span><span class="si">}</span>
+
+<span class="s2">Format:</span>
+<span class="s2">- Paragraph 1: Key achievements</span>
+<span class="s2">- Paragraph 2: Challenges and risks</span>
+<span class="s2">- Paragraph 3: Recommendations</span>
+
+<span class="s2">Audience: C-suite executives. Tone: Professional, confident, data-driven.&quot;&quot;&quot;</span>
+
+<span class="c1"># Start the server using stdio transport (standard input/output)</span>
+<span class="c1"># This is how Claude Desktop, Cursor, and other MCP clients launch the server as a subprocess</span>
+<span class="n">mcp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="s2">&quot;stdio&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Client config (e.g., Claude Desktop, Cursor):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;mcpServers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;sales-data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;command&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;python&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;sales_mcp_server.py&quot;</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;env&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;DATABASE_URL&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;postgresql://...&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3>MCP Server with database access</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server.fastmcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncpg</span>     <span class="c1"># Async PostgreSQL driver</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>          <span class="c1"># os.environ to read environment variables (secrets never hardcoded)</span>
+
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span><span class="s2">&quot;database-server&quot;</span><span class="p">)</span>
+
+<span class="c1"># Helper function — creates a new DB connection</span>
+<span class="c1"># In production: use asyncpg.create_pool() for connection pooling (reuse connections)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_db</span><span class="p">():</span>
+    <span class="c1"># os.environ[&quot;DATABASE_URL&quot;] reads from environment — e.g., &quot;postgresql:// user:pass@host/db&quot;</span>
+    <span class="c1"># Raises KeyError if not set (fail-fast: better than silently using wrong DB)</span>
+    <span class="k">return</span> <span class="k">await</span> <span class="n">asyncpg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;DATABASE_URL&quot;</span><span class="p">])</span>
+
+<span class="c1"># &#39;async def&#39; + @mcp.tool() = async MCP tool</span>
+<span class="c1"># The LLM can call this tool but won&#39;t wait synchronously — MCP handles the async execution</span>
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_sql_query</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Execute a read-only SQL query against the database.</span>
+
+<span class="sd">    ONLY SELECT statements are allowed. No INSERT, UPDATE, DELETE.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        query: SQL SELECT query</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        JSON array of results (max 100 rows)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># SECURITY: reject any non-SELECT query to prevent data modification</span>
+    <span class="c1"># .strip() removes leading whitespace (e.g., &quot;  SELECT&quot; → &quot;SELECT&quot;)</span>
+    <span class="c1"># .upper() makes the check case-insensitive</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">query</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;SELECT&quot;</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="s2">&quot;Only SELECT queries are allowed&quot;</span><span class="p">})</span>
+
+    <span class="c1"># SAFETY: cap results to avoid flooding the LLM&#39;s context window</span>
+    <span class="c1"># A 10,000-row result would consume ~50K tokens — way too much</span>
+    <span class="k">if</span> <span class="s2">&quot;LIMIT&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">query</span><span class="o">.</span><span class="n">upper</span><span class="p">():</span>
+        <span class="n">query</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;;&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot; LIMIT 100&quot;</span>   <span class="c1"># Remove trailing semicolon first, then add limit</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">db</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_db</span><span class="p">()</span>                  <span class="c1"># Open connection</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>         <span class="c1"># Execute query — returns list of Record objects</span>
+        <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>                     <span class="c1"># Always close the connection</span>
+        <span class="c1"># dict(row) converts asyncpg Record → regular Python dict</span>
+        <span class="c1"># default=str handles non-JSON-serializable types like datetime, Decimal</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)})</span>  <span class="c1"># Return error as JSON — LLM can read it</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_schema</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get the database schema — table names and column definitions.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        JSON with all tables and their columns/types</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">db</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_db</span><span class="p">()</span>
+    <span class="c1"># information_schema.columns is a standard PostgreSQL system view</span>
+    <span class="c1"># It lists every column in every table with its data type</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        SELECT table_name, column_name, data_type</span>
+<span class="s2">        FROM information_schema.columns</span>
+<span class="s2">        WHERE table_schema = &#39;public&#39;       -- Only user tables, not system tables</span>
+<span class="s2">        ORDER BY table_name, ordinal_position  -- ordinal_position = column order in the table</span>
+<span class="s2">    &quot;&quot;&quot;</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="c1"># Transform flat list of rows → nested dict: {table_name: [{column, type}, ...]}</span>
+    <span class="n">schema</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;table_name&quot;</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">table</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">schema</span><span class="p">:</span>
+            <span class="n">schema</span><span class="p">[</span><span class="n">table</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Initialize empty list for this table</span>
+        <span class="c1"># Append column info to the table&#39;s column list</span>
+        <span class="n">schema</span><span class="p">[</span><span class="n">table</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;column&quot;</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;column_name&quot;</span><span class="p">],</span> <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">&quot;data_type&quot;</span><span class="p">]})</span>
+
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span>  <span class="c1"># Return the complete schema as JSON</span>
+</code></pre></div>
+
+<h3>MCP server over HTTP (SSE transport)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># For remote servers, use SSE transport instead of stdio</span>
+<span class="n">mcp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="s2">&quot;sse&quot;</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8080</span><span class="p">)</span>
+
+<span class="c1"># Client config for remote server:</span>
+<span class="c1"># {</span>
+<span class="c1">#   &quot;mcpServers&quot;: {</span>
+<span class="c1">#     &quot;remote-tools&quot;: {</span>
+<span class="c1">#       &quot;url&quot;: &quot;http://my-server:8080/sse&quot;</span>
+<span class="c1">#     }</span>
+<span class="c1">#   }</span>
+<span class="c1"># }</span>
+</code></pre></div>
+
+<hr />
+<h2>4.3 Connecting to an MCP Server Programmatically</h2>
+<p><strong>Tutor's framing:</strong> Programmatic clients let your orchestration code discover and invoke MCP tools dynamically — no hard-coded integrations.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span><span class="p">,</span> <span class="n">StdioServerParameters</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.stdio</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdio_client</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">use_mcp_tools</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Programmatically call an MCP server from your Python code.&quot;&quot;&quot;</span>
+    <span class="c1"># StdioServerParameters: tells the client HOW to launch the server as a subprocess</span>
+    <span class="c1"># command=&quot;python&quot; + args=[&quot;sales_mcp_server.py&quot;] → runs: python sales_mcp_server.py</span>
+    <span class="n">server_params</span> <span class="o">=</span> <span class="n">StdioServerParameters</span><span class="p">(</span>
+        <span class="n">command</span><span class="o">=</span><span class="s2">&quot;python&quot;</span><span class="p">,</span>
+        <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;sales_mcp_server.py&quot;</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="c1"># stdio_client launches the server process and gives us (read, write) pipes</span>
+    <span class="c1"># &#39;async with&#39; ensures the subprocess is terminated when we&#39;re done</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">stdio_client</span><span class="p">(</span><span class="n">server_params</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">):</span>
+        <span class="c1"># ClientSession wraps the read/write pipes with the MCP protocol</span>
+        <span class="c1"># Handles serialization, request/response matching, and error handling</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="c1"># initialize() performs the MCP handshake — must be called first</span>
+            <span class="c1"># Exchanges capabilities and protocol version between client and server</span>
+            <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+
+            <span class="c1"># list_tools() asks the server for all registered @mcp.tool() functions</span>
+            <span class="n">tools_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">list_tools</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Available tools:&quot;</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">tool</span> <span class="ow">in</span> <span class="n">tools_result</span><span class="o">.</span><span class="n">tools</span><span class="p">:</span>
+                <span class="c1"># tool.name and tool.description come from the function name + docstring</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  - </span><span class="si">{</span><span class="n">tool</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">tool</span><span class="o">.</span><span class="n">description</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+            <span class="c1"># call_tool() invokes a specific tool with arguments</span>
+            <span class="c1"># Arguments are validated against the tool&#39;s type hints on the server side</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span>
+                <span class="s2">&quot;query_sales&quot;</span><span class="p">,</span>                  <span class="c1"># Tool name (must match @mcp.tool() function name)</span>
+                <span class="p">{</span><span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="s2">&quot;APAC&quot;</span><span class="p">,</span> <span class="s2">&quot;year&quot;</span><span class="p">:</span> <span class="mi">2024</span><span class="p">}</span>  <span class="c1"># Arguments as a dict</span>
+            <span class="p">)</span>
+            <span class="c1"># result.content is a list of content items; [0] is the first (usually only) result</span>
+            <span class="c1"># .text is the raw string returned by the tool function</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Result:&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">content</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+
+            <span class="c1"># list_resources() discovers all @mcp.resource() endpoints</span>
+            <span class="n">resources</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">list_resources</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">resource</span> <span class="ow">in</span> <span class="n">resources</span><span class="o">.</span><span class="n">resources</span><span class="p">:</span>
+                <span class="c1"># read_resource() fetches the resource content by its URI</span>
+                <span class="n">content</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">read_resource</span><span class="p">(</span><span class="n">resource</span><span class="o">.</span><span class="n">uri</span><span class="p">)</span>
+                <span class="c1"># content.contents[0].text is the string returned by the resource function</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Resource </span><span class="si">{</span><span class="n">resource</span><span class="o">.</span><span class="n">uri</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">content</span><span class="o">.</span><span class="n">contents</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">100</span><span class="p">]</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>4.4 Context Window Management</h2>
+<p><strong>Tutor's framing:</strong> Context window management is engineering, not magic — summarize, trim, and prioritize what the model actually sees.</p>
+<p><strong>The Fundamental Constraint:</strong> Every LLM has a fixed context window (e.g., GPT-4o = 128K tokens, Claude 3.5 = 200K tokens).</p>
+<h3>Token counting</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tiktoken</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Count tokens for a text string.&quot;&quot;&quot;</span>
+    <span class="c1"># tiktoken is OpenAI&#39;s official tokenizer library</span>
+    <span class="c1"># encoding_for_model returns the EXACT tokenizer used by that model</span>
+    <span class="c1"># (Different models use different tokenizers — don&#39;t mix them up!)</span>
+    <span class="n">encoding</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">encoding_for_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="c1"># encode() converts text → list of integer token IDs</span>
+    <span class="c1"># len() counts how many tokens (NOT characters or words)</span>
+    <span class="c1"># &quot;hello world&quot; → [15339, 1917] → 2 tokens</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">encoding</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_message_tokens</span><span class="p">(</span><span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Count tokens for a complete messages array (includes formatting overhead).&quot;&quot;&quot;</span>
+    <span class="n">encoding</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">encoding_for_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">:</span>
+        <span class="c1"># OpenAI adds 4 tokens of overhead per message (for the role tag, separators, etc.)</span>
+        <span class="c1"># This is documented in OpenAI&#39;s token counting guide</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="mi">4</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># Tokenize both the key (&quot;role&quot;, &quot;content&quot;) and the value (&quot;user&quot;, &quot;Hello...&quot;)</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">encoding</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)))</span>
+    <span class="n">total</span> <span class="o">+=</span> <span class="mi">2</span>  <span class="c1"># 2 extra tokens for reply priming (&quot;&lt;|start|&gt;assistant&lt;|message|&gt;&quot;)</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="c1"># Best practice: always check token count BEFORE sending to avoid API errors</span>
+<span class="n">messages</span> <span class="o">=</span> <span class="n">build_messages</span><span class="p">(</span><span class="n">conversation_history</span><span class="p">,</span> <span class="n">new_question</span><span class="p">)</span>
+<span class="n">tokens</span> <span class="o">=</span> <span class="n">count_message_tokens</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Request will use ~</span><span class="si">{</span><span class="n">tokens</span><span class="si">}</span><span class="s2"> tokens (max: 128,000)&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">tokens</span> <span class="o">&gt;</span> <span class="mi">120_000</span><span class="p">:</span>
+    <span class="c1"># 120K threshold: leave 8K buffer for the model&#39;s response</span>
+    <span class="n">messages</span> <span class="o">=</span> <span class="n">trim_messages</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>  <span class="c1"># See sliding window below</span>
+</code></pre></div>
+
+<h3>Sliding window — drop oldest messages</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">manage_context_window</span><span class="p">(</span>
+    <span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span>
+    <span class="n">max_tokens</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">120_000</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sliding window: drop oldest messages when context is full.</span>
+<span class="sd">    Always preserves the system message (index 0) — never drops it.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">messages</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">messages</span>
+
+    <span class="c1"># Separate the system message (always keep it — it defines the AI&#39;s behavior)</span>
+    <span class="c1"># from the conversation history (can be trimmed)</span>
+    <span class="c1"># If first message has role &quot;system&quot;, it goes into [system]; otherwise system=[]</span>
+    <span class="n">system</span> <span class="o">=</span> <span class="p">[</span><span class="n">messages</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="k">if</span> <span class="n">messages</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;role&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;system&quot;</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="n">conversation</span> <span class="o">=</span> <span class="n">messages</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">):]</span>  <span class="c1"># Everything after the system message</span>
+
+    <span class="n">total</span> <span class="o">=</span> <span class="n">count_message_tokens</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+
+    <span class="c1"># Keep dropping the OLDEST conversation message until we fit in max_tokens</span>
+    <span class="c1"># len(conversation) &gt; 1 ensures we keep at LEAST the most recent message</span>
+    <span class="k">while</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="n">max_tokens</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">conversation</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="c1"># pop(0) removes AND returns the first element (oldest message)</span>
+        <span class="n">removed</span> <span class="o">=</span> <span class="n">conversation</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="c1"># Subtract the removed message&#39;s token count from our running total</span>
+        <span class="n">total</span> <span class="o">-=</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">removed</span><span class="p">[</span><span class="s2">&quot;content&quot;</span><span class="p">],</span> <span class="n">model</span><span class="p">)</span>
+
+    <span class="c1"># Reassemble: system prompt + trimmed conversation history</span>
+    <span class="k">return</span> <span class="n">system</span> <span class="o">+</span> <span class="n">conversation</span>
+
+<span class="c1"># Example: 20-turn conversation that exceeds context window</span>
+<span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;You are a helpful assistant.&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;What is RAG?&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;assistant&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;RAG stands for...&quot;</span><span class="p">},</span>
+    <span class="c1"># ... many more messages ...</span>
+    <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Now tell me about transformers.&quot;</span><span class="p">}</span>
+<span class="p">]</span>
+<span class="c1"># safe_messages: system message always present + recent conversation that fits</span>
+<span class="n">safe_messages</span> <span class="o">=</span> <span class="n">manage_context_window</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">120_000</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Summarization — compress old context</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compress_history</span><span class="p">(</span>
+    <span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span>
+    <span class="n">keep_recent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span>       <span class="c1"># How many recent messages to keep verbatim</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o-mini&quot;</span>  <span class="c1"># Use a cheaper model for compression (not gpt-4o)</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Replace old messages with a summary, keep recent messages verbatim.</span>
+<span class="sd">    Trade-off: loses some detail but maintains the most important context.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># If the conversation is short enough, no compression needed</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">keep_recent</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">messages</span>
+
+    <span class="c1"># Separate system message (keep intact) from conversation turns</span>
+    <span class="n">system</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">messages</span> <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="s2">&quot;role&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;system&quot;</span><span class="p">]</span>
+    <span class="n">conversation</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">messages</span> <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="s2">&quot;role&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;system&quot;</span><span class="p">]</span>
+
+    <span class="c1"># Partition conversation: old (to be summarized) vs recent (to be kept)</span>
+    <span class="c1"># conversation[:-6] = everything except the last 6</span>
+    <span class="n">old_messages</span> <span class="o">=</span> <span class="n">conversation</span><span class="p">[:</span><span class="o">-</span><span class="n">keep_recent</span><span class="p">]</span>
+    <span class="c1"># conversation[-6:] = the last 6 messages (negative index = from end)</span>
+    <span class="n">recent_messages</span> <span class="o">=</span> <span class="n">conversation</span><span class="p">[</span><span class="o">-</span><span class="n">keep_recent</span><span class="p">:]</span>
+
+    <span class="c1"># Format old messages as readable text for the summarizer</span>
+    <span class="n">old_text</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">&#39;role&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">&#39;content&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">old_messages</span><span class="p">)</span>
+
+    <span class="c1"># Use a cheaper LLM to summarize old conversation (saves cost)</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Summarize this conversation in 3-5 sentences, preserving key facts:</span><span class="se">\n\n</span><span class="si">{</span><span class="n">old_text</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">}]</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>   <span class="c1"># Extract the text</span>
+
+    <span class="c1"># Inject summary as a SYSTEM message so it has high weight in the context</span>
+    <span class="c1"># The LLM treats system messages as background knowledge</span>
+    <span class="n">summary_message</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;[CONVERSATION SUMMARY: </span><span class="si">{</span><span class="n">summary</span><span class="si">}</span><span class="s2">]&quot;</span>
+    <span class="p">}</span>
+
+    <span class="c1"># Final order: original system prompt + summary of old chat + recent verbatim messages</span>
+    <span class="k">return</span> <span class="n">system</span> <span class="o">+</span> <span class="p">[</span><span class="n">summary_message</span><span class="p">]</span> <span class="o">+</span> <span class="n">recent_messages</span>
+</code></pre></div>
+
+<p><strong>Context management strategies:</strong>
+| Strategy | When to Use | Trade-off |
+|---|---|---|
+| <strong>Sliding Window</strong> | Chat apps — drop oldest messages | Simple; may lose context |
+| <strong>Summarization</strong> | Long conversations — compress history | Costs extra tokens to summarize |
+| <strong>RAG</strong> | Large knowledge bases — retrieve only relevant chunks | Best quality, more infra |
+| <strong>Map-Reduce</strong> | Process documents too large for one call | Slow (multiple LLM calls) |</p>
+<hr />
+<h2>4.5 Map-Reduce for Large Documents</h2>
+<p><strong>Tutor's framing:</strong> Map-Reduce splits huge documents into chunks the model can process, then synthesizes — essential for enterprise PDF libraries.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.chains.combine_documents</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_stuff_documents_chain</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.chains.summarize</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_summarize_chain</span>  <span class="c1"># map-reduce helper; prefer LCEL in greenfield apps</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_text_splitters</span><span class="w"> </span><span class="kn">import</span> <span class="n">RecursiveCharacterTextSplitter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.documents</span><span class="w"> </span><span class="kn">import</span> <span class="n">Document</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+
+<span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">summarize_large_document</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Summarize a document too large for one context window.&quot;&quot;&quot;</span>
+    <span class="c1"># Split into chunks that fit</span>
+    <span class="n">splitter</span> <span class="o">=</span> <span class="n">RecursiveCharacterTextSplitter</span><span class="p">(</span>
+        <span class="n">chunk_size</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span>  <span class="c1"># tokens</span>
+        <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">500</span>
+    <span class="p">)</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="n">splitter</span><span class="o">.</span><span class="n">create_documents</span><span class="p">([</span><span class="n">text</span><span class="p">])</span>
+
+    <span class="c1"># Map: summarize each chunk</span>
+    <span class="c1"># Reduce: combine all summaries into one final summary</span>
+    <span class="n">chain</span> <span class="o">=</span> <span class="n">load_summarize_chain</span><span class="p">(</span>
+        <span class="n">llm</span><span class="p">,</span>
+        <span class="n">chain_type</span><span class="o">=</span><span class="s2">&quot;map_reduce&quot;</span><span class="p">,</span>
+        <span class="n">map_prompt</span><span class="o">=</span><span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span>
+            <span class="s2">&quot;Summarize the following section concisely:</span><span class="se">\n\n</span><span class="si">{text}</span><span class="s2">&quot;</span>
+        <span class="p">),</span>
+        <span class="n">combine_prompt</span><span class="o">=</span><span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span>
+            <span class="s2">&quot;Synthesize these section summaries into a comprehensive overview:</span><span class="se">\n\n</span><span class="si">{text}</span><span class="s2">&quot;</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;input_documents&quot;</span><span class="p">:</span> <span class="n">chunks</span><span class="p">})[</span><span class="s2">&quot;output_text&quot;</span><span class="p">]</span>
+
+<span class="c1"># Real use case: 500-page legal contract</span>
+<span class="n">long_contract</span> <span class="o">=</span> <span class="n">load_pdf</span><span class="p">(</span><span class="s2">&quot;merger_agreement.pdf&quot;</span><span class="p">)</span>  <span class="c1"># 150K+ tokens</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">summarize_large_document</span><span class="p">(</span><span class="n">long_contract</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What is MCP and how does it differ from regular function calling?</strong></p>
+<blockquote>
+<p>MCP (Model Context Protocol) is a transport-level standard for connecting LLMs to external tools and data. Regular function/tool calling (OpenAI tools, LangChain tools) is model-specific and embedded in your code. MCP runs as a separate process, is provider-agnostic, and allows IDE tools like Claude Desktop to connect to your server without any code changes.</p>
+</blockquote>
+<p><strong>Q: What are the 3 MCP primitives and who controls each?</strong></p>
+<blockquote>
+<p>(1) <strong>Tools</strong> — model-controlled; the LLM decides when to call them (e.g., search, query DB). (2) <strong>Resources</strong> — application-controlled; the host app decides what data to expose in the context (e.g., opened file, current document). (3) <strong>Prompts</strong> — user-controlled; reusable templates that users select (e.g., "analyze this in style X").</p>
+</blockquote>
+<p><strong>Q: How do you handle context window limits in a production chatbot?</strong></p>
+<blockquote>
+<p>Use a combination of strategies: (1) sliding window — always keep the system prompt + last N messages, (2) periodic summarization — after N turns, compress old messages into a summary, (3) RAG — instead of putting all company docs in the context, only retrieve the relevant 3-5 chunks per question. Also use <code>tiktoken</code> to count tokens before sending to catch edge cases.</p>
+</blockquote>
+<p><strong>Q: How would you make an MCP server that's accessible to multiple team members?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Run with SSE transport (HTTP-based, shareable over network)</span>
+<span class="c1"># mcp_server.py</span>
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span><span class="s2">&quot;company-tools&quot;</span><span class="p">)</span>
+
+<span class="c1"># Add authentication</span>
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">middleware</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">auth_check</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">call_next</span><span class="p">):</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;X-API-Key&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">verify_api_key</span><span class="p">(</span><span class="n">token</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">PermissionError</span><span class="p">(</span><span class="s2">&quot;Invalid API key&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">await</span> <span class="n">call_next</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+<span class="n">mcp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="s2">&quot;sse&quot;</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8080</span><span class="p">)</span>
+
+<span class="c1"># Run: python mcp_server.py</span>
+<span class="c1"># Team members configure: {&quot;url&quot;: &quot;http://your-server:8080/sse&quot;}</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Interview must-say:</strong> MCP servers are isolated processes with their own IAM scope — never combine read-only file tools and write/admin DB tools on one server.</p>
+<p><strong>Q: MCP vs OpenAI function calling — when do you choose MCP?</strong></p>
+<blockquote>
+<p>Function calling is in-process and vendor-specific. MCP is out-of-process, provider-agnostic, and reusable across Claude Desktop, Cursor, and your agent runtime. Choose MCP when multiple clients share tools, when you need network-deployable adapters, or when blast-radius isolation matters.</p>
+</blockquote>
+<p><strong>Q: How do you secure a remote MCP server?</strong></p>
+<blockquote>
+<p>API keys or OAuth 2.1 on the transport, least-privilege tool scopes, no secrets in prompts, audit tool invocations, and separate servers per sensitivity tier (read vs write).</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>4.6 Remote MCP &amp; security (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Stdio MCP suits local dev; production agents connect to remote servers over streamable HTTP with auth.</p>
+<table>
+<thead>
+<tr>
+<th>Transport</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>stdio</strong></td>
+<td>Local tools, Claude Desktop, dev servers</td>
+</tr>
+<tr>
+<td><strong>SSE / streamable HTTP</strong></td>
+<td>Remote shared MCP services in K8s or SaaS</td>
+</tr>
+<tr>
+<td><strong>OAuth 2.1</strong></td>
+<td>User-delegated access (GitHub, Google) without embedding long-lived secrets in prompts</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Remote MCP client (conceptual — check mcp SDK version for exact API)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.sse</span><span class="w"> </span><span class="kn">import</span> <span class="n">sse_client</span>
+
+<span class="k">async</span> <span class="k">with</span> <span class="n">sse_client</span><span class="p">(</span><span class="s2">&quot;https://mcp.internal.corp/sse&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+        <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">list_tools</span><span class="p">()</span>
+</code></pre></div>
+
+<p><strong>Security boundaries:</strong> MCP servers run with least privilege — a <code>read_files</code> server should not also hold DB admin credentials. Treat each MCP server like a microservice with its own IAM scope.</p>
+<p><strong>Next:</strong> <a href="05_rag_architectures.html">Chapter 5 — RAG Architectures &amp; Embedding Techniques →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="03_langchain_langgraph.html">← Ch 3</a>
+      <a class="nav-btn nav-next" href="05_rag_architectures.html">Ch 5 →</a>
+      <span class="nav-current">Chapter 4</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

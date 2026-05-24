@@ -1,0 +1,5 @@
+Refund Policy (ACME Corp)
+
+Customers may request a full refund within 30 days of purchase if the product is unused and in original packaging.
+Digital subscriptions can be cancelled anytime; refunds are prorated for the unused portion of the billing period.
+Enterprise contracts follow the SLA in the signed order form — contact account-manager@acme.example for exceptions.

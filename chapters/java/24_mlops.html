@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 24: MLOps for LLM Applications (Java Edition)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="23_performance_cost.html">← Ch 23</a>
+      <a class="nav-btn nav-next" href="25_security.html">Ch 25 →</a>
+      <span class="nav-current">Chapter 24</span>
+    </div>
+  </nav>
+<h1>Chapter 24: MLOps for LLM Applications (Java Edition)</h1>
+<blockquote>
+<p>Traditional MLOps + LLM-specific concerns: prompt versioning, evaluation pipelines, drift detection, and experiment tracking.</p>
+</blockquote>
+<hr />
+<h2>24.1 LLMOps Lifecycle</h2>
+<div class="codehilite"><pre><span></span><code>┌─────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐
+│  Data    │───►│  Train/  │───►│ Evaluate │───►│  Deploy  │
+│  Prep    │    │ Fine-tune│    │  &amp; Test  │    │          │
+└─────────┘    └──────────┘    └──────────┘    └──────┬───┘
+     ▲                                                │
+     │          ┌──────────┐    ┌──────────┐         │
+     └──────────│ Retrain  │◄───│ Monitor  │◄────────┘
+                └──────────┘    └──────────┘
+</code></pre></div>
+
+<hr />
+<h2>24.2 Experiment Tracking (MLflow via REST API)</h2>
+<p>MLflow provides a REST API that Java applications can use directly, or use the MLflow Java client.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// MLOps: Lifecycle management of ML models in production</span>
+<span class="c1">// MLflow experiment tracker: record model configs, hyperparameters, and evaluation metrics</span>
+<span class="c1">// PURPOSE: Track all model experiments; compare performance across versions; reproducibility</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.net.URI</span><span class="p">;</span><span class="w">  </span><span class="c1">// URI for HTTP requests</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.net.http.HttpClient</span><span class="p">;</span><span class="w">  </span><span class="c1">// Native Java HTTP client</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.net.http.HttpRequest</span><span class="p">;</span><span class="w">  </span><span class="c1">// HTTP request builder</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.net.http.HttpResponse</span><span class="p">;</span><span class="w">  </span><span class="c1">// HTTP response handler</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.databind.ObjectMapper</span><span class="p">;</span><span class="w">  </span><span class="c1">// JSON (de)serialization</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span><span class="w">  </span><span class="c1">// Map for key-value data</span>
+
+<span class="cm">/**</span>
+<span class="cm"> * MLflow experiment tracker using the REST API from Java.</span>
+<span class="cm"> * ARCHITECTURE: Java app → HTTP → MLflow server → database (stores experiments)</span>
+<span class="cm"> * WHY: Track all RAG/LLM experiments; compare approaches; find best configuration</span>
+<span class="cm"> * </span>
+<span class="cm"> * MLflow terms:</span>
+<span class="cm"> * - Experiment: logical grouping of runs (e.g., &quot;rag-optimization&quot;)</span>
+<span class="cm"> * - Run: single execution (config + metrics); each experiment has multiple runs</span>
+<span class="cm"> * - Parameter: hyperparameter (chunk_size, model_name, etc.); logged once per run</span>
+<span class="cm"> * - Metric: evaluation result (faithfulness, latency, cost); logged with timestamp</span>
+<span class="cm"> */</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MLflowExperimentTracker</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">HttpClient</span><span class="w"> </span><span class="n">httpClient</span><span class="p">;</span><span class="w">  </span><span class="c1">// Reusable HTTP client for requests</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">;</span><span class="w">  </span><span class="c1">// JSON serialization/deserialization</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">mlflowBaseUrl</span><span class="p">;</span><span class="w">  </span><span class="c1">// MLflow server URL (e.g., &quot;http://localhost:5000&quot;)</span>
+
+<span class="w">    </span><span class="c1">// Constructor: initialize tracker with MLflow server URL</span>
+<span class="w">    </span><span class="c1">// @param mlflowBaseUrl: MLflow server endpoint (local or remote)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">MLflowExperimentTracker</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">mlflowBaseUrl</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">httpClient</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpClient</span><span class="p">.</span><span class="na">newHttpClient</span><span class="p">();</span><span class="w">  </span><span class="c1">// New reusable HTTP client</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">objectMapper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">();</span><span class="w">  </span><span class="c1">// Jackson ObjectMapper for JSON</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">mlflowBaseUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mlflowBaseUrl</span><span class="p">;</span><span class="w">  </span><span class="c1">// Store base URL</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Create or get experiment by name (idempotent)</span>
+<span class="w">    </span><span class="c1">// FUNCTION: Experiment groups related runs; multiple runs per experiment</span>
+<span class="w">    </span><span class="c1">// @param name: experiment identifier (e.g., &quot;rag-pipeline-optimization&quot;)</span>
+<span class="w">    </span><span class="c1">// @return: experiment ID (UUID or integer); used in subsequent calls</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getOrCreateExperiment</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Construct request body: {&quot;name&quot;: &quot;rag-pipeline-optimization&quot;}</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;name&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// Build HTTP POST request to MLflow experiments endpoint</span>
+<span class="w">        </span><span class="n">HttpRequest</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">uri</span><span class="p">(</span><span class="n">URI</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">mlflowBaseUrl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/api/2.0/mlflow/experiments/create&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// MLflow API endpoint</span>
+<span class="w">            </span><span class="p">.</span><span class="na">header</span><span class="p">(</span><span class="s">&quot;Content-Type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// JSON payload</span>
+<span class="w">            </span><span class="p">.</span><span class="na">POST</span><span class="p">(</span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">BodyPublishers</span><span class="p">.</span><span class="na">ofString</span><span class="p">(</span><span class="n">body</span><span class="p">))</span><span class="w">  </span><span class="c1">// Request body</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Send request and get response</span>
+<span class="w">        </span><span class="n">HttpResponse</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">httpClient</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">request</span><span class="p">,</span>
+<span class="w">            </span><span class="n">HttpResponse</span><span class="p">.</span><span class="na">BodyHandlers</span><span class="p">.</span><span class="na">ofString</span><span class="p">());</span>
+
+<span class="w">        </span><span class="c1">// Parse response JSON: {&quot;experiment_id&quot;: &quot;123&quot;}</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">readTree</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">body</span><span class="p">());</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;experiment_id&quot;</span><span class="p">).</span><span class="na">asText</span><span class="p">();</span><span class="w">  </span><span class="c1">// Extract experiment ID</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Start a new run (recording session) within an experiment</span>
+<span class="w">    </span><span class="c1">// FUNCTION: Create a new run to track one model experiment</span>
+<span class="w">    </span><span class="c1">// @param experimentId: ID of parent experiment (from getOrCreateExperiment)</span>
+<span class="w">    </span><span class="c1">// @param runName: descriptive name for this run (e.g., &quot;hybrid-search-v2&quot;)</span>
+<span class="w">    </span><span class="c1">// @return: run ID; used for logging params/metrics</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">startRun</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">experimentId</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">runName</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Construct request body with experiment ID and run name</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;experiment_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">experimentId</span><span class="p">,</span>
+<span class="w">            </span><span class="s">&quot;run_name&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">runName</span>
+<span class="w">        </span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// Build HTTP POST request to MLflow runs endpoint</span>
+<span class="w">        </span><span class="n">HttpRequest</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">uri</span><span class="p">(</span><span class="n">URI</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">mlflowBaseUrl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/api/2.0/mlflow/runs/create&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Create run endpoint</span>
+<span class="w">            </span><span class="p">.</span><span class="na">header</span><span class="p">(</span><span class="s">&quot;Content-Type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">POST</span><span class="p">(</span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">BodyPublishers</span><span class="p">.</span><span class="na">ofString</span><span class="p">(</span><span class="n">body</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Send request and parse response</span>
+<span class="w">        </span><span class="n">HttpResponse</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">httpClient</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">request</span><span class="p">,</span>
+<span class="w">            </span><span class="n">HttpResponse</span><span class="p">.</span><span class="na">BodyHandlers</span><span class="p">.</span><span class="na">ofString</span><span class="p">());</span>
+
+<span class="w">        </span><span class="c1">// Extract run ID from nested response: {&quot;run&quot;: {&quot;info&quot;: {&quot;run_id&quot;: &quot;abc123&quot;}}}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">readTree</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">body</span><span class="p">())</span>
+<span class="w">            </span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;run&quot;</span><span class="p">).</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;info&quot;</span><span class="p">).</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;run_id&quot;</span><span class="p">).</span><span class="na">asText</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Log hyperparameters for a run (one-time recording)</span>
+<span class="w">    </span><span class="c1">// FUNCTION: Record configuration choices (chunk_size, model name, etc.)</span>
+<span class="w">    </span><span class="c1">// @param runId: run identifier (from startRun)</span>
+<span class="w">    </span><span class="c1">// @param params: key-value pairs (e.g., {&quot;embedding_model&quot;: &quot;text-embedding-3-small&quot;})</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">logParams</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">runId</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">params</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Log each parameter individually</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Construct request body for each parameter</span>
+<span class="w">            </span><span class="n">String</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">                </span><span class="s">&quot;run_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">runId</span><span class="p">,</span>
+<span class="w">                </span><span class="s">&quot;key&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">(),</span><span class="w">  </span><span class="c1">// Parameter name</span>
+<span class="w">                </span><span class="s">&quot;value&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">()</span><span class="w">  </span><span class="c1">// Parameter value</span>
+<span class="w">            </span><span class="p">));</span>
+
+<span class="w">            </span><span class="c1">// Build HTTP POST request to log-parameter endpoint</span>
+<span class="w">            </span><span class="n">HttpRequest</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">()</span>
+<span class="w">                </span><span class="p">.</span><span class="na">uri</span><span class="p">(</span><span class="n">URI</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">mlflowBaseUrl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/api/2.0/mlflow/runs/log-parameter&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Log parameter endpoint</span>
+<span class="w">                </span><span class="p">.</span><span class="na">header</span><span class="p">(</span><span class="s">&quot;Content-Type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="na">POST</span><span class="p">(</span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">BodyPublishers</span><span class="p">.</span><span class="na">ofString</span><span class="p">(</span><span class="n">body</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">            </span><span class="c1">// Send request (fire-and-forget; log all params)</span>
+<span class="w">            </span><span class="n">httpClient</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">HttpResponse</span><span class="p">.</span><span class="na">BodyHandlers</span><span class="p">.</span><span class="na">ofString</span><span class="p">());</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Log metrics for a run (timestamped measurements)</span>
+<span class="w">    </span><span class="c1">// FUNCTION: Record evaluation results (faithfulness score, latency, cost, etc.)</span>
+<span class="w">    </span><span class="c1">// @param runId: run identifier</span>
+<span class="w">    </span><span class="c1">// @param metrics: key-value pairs of metric name → value (e.g., {&quot;faithfulness&quot;: 0.95})</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">logMetrics</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">runId</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">metrics</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Log each metric individually</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">metrics</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Construct request body with timestamp</span>
+<span class="w">            </span><span class="n">String</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectMapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">                </span><span class="s">&quot;run_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">runId</span><span class="p">,</span>
+<span class="w">                </span><span class="s">&quot;key&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">(),</span><span class="w">  </span><span class="c1">// Metric name</span>
+<span class="w">                </span><span class="s">&quot;value&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">(),</span><span class="w">  </span><span class="c1">// Metric value</span>
+<span class="w">                </span><span class="s">&quot;timestamp&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="na">currentTimeMillis</span><span class="p">()</span><span class="w">  </span><span class="c1">// Current time (milliseconds since epoch)</span>
+<span class="w">            </span><span class="p">));</span>
+
+<span class="w">            </span><span class="c1">// Build HTTP POST request to log-metric endpoint</span>
+<span class="w">            </span><span class="n">HttpRequest</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">()</span>
+<span class="w">                </span><span class="p">.</span><span class="na">uri</span><span class="p">(</span><span class="n">URI</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">mlflowBaseUrl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/api/2.0/mlflow/runs/log-metric&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Log metric endpoint</span>
+<span class="w">                </span><span class="p">.</span><span class="na">header</span><span class="p">(</span><span class="s">&quot;Content-Type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="na">POST</span><span class="p">(</span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">BodyPublishers</span><span class="p">.</span><span class="na">ofString</span><span class="p">(</span><span class="n">body</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">            </span><span class="c1">// Send request</span>
+<span class="w">            </span><span class="n">httpClient</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">HttpResponse</span><span class="p">.</span><span class="na">BodyHandlers</span><span class="p">.</span><span class="na">ofString</span><span class="p">());</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Usage: Track RAG pipeline optimization experiment</span>
+<span class="c1">// WORKFLOW: Create experiment → start run → log configs → evaluate → log results</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">tracker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MLflowExperimentTracker</span><span class="p">(</span><span class="s">&quot;http://localhost:5000&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// Connect to MLflow server</span>
+
+<span class="c1">// Step 1: Create/get experiment for RAG optimization</span>
+<span class="n">String</span><span class="w"> </span><span class="n">expId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracker</span><span class="p">.</span><span class="na">getOrCreateExperiment</span><span class="p">(</span><span class="s">&quot;rag-pipeline-optimization&quot;</span><span class="p">);</span>
+
+<span class="c1">// Step 2: Start a new run for hybrid search variant</span>
+<span class="n">String</span><span class="w"> </span><span class="n">runId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracker</span><span class="p">.</span><span class="na">startRun</span><span class="p">(</span><span class="n">expId</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;hybrid-search-v2&quot;</span><span class="p">);</span>
+
+<span class="c1">// Step 3: Log hyperparameters (configuration choices for this run)</span>
+<span class="c1">// These remain static throughout the run; captured once</span>
+<span class="n">tracker</span><span class="p">.</span><span class="na">logParams</span><span class="p">(</span><span class="n">runId</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;embedding_model&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;text-embedding-3-small&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Which embedding model</span>
+<span class="w">    </span><span class="s">&quot;chunk_size&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;1000&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Document chunk size (characters)</span>
+<span class="w">    </span><span class="s">&quot;chunk_overlap&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;200&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Overlap between chunks</span>
+<span class="w">    </span><span class="s">&quot;retriever_k&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;5&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Top-K results to retrieve</span>
+<span class="w">    </span><span class="s">&quot;reranker&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;cross-encoder/ms-marco-MiniLM-L-6-v2&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Reranking model</span>
+<span class="w">    </span><span class="s">&quot;llm_model&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;gpt-4o&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Which LLM for generation</span>
+<span class="w">    </span><span class="s">&quot;temperature&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;0&quot;</span><span class="w">  </span><span class="c1">// Deterministic generation</span>
+<span class="p">));</span>
+
+<span class="c1">// Step 4: Evaluate RAG pipeline on test dataset</span>
+<span class="c1">// evaluateRagPipeline() runs tests, collects metrics (faithfulness, latency, cost, etc.)</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">evalResults</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evaluateRagPipeline</span><span class="p">(</span><span class="n">testDataset</span><span class="p">);</span>
+
+<span class="c1">// Step 5: Log evaluation results (metrics)</span>
+<span class="c1">// MLflow timestamps these; multiple log calls create metric history (tracking improvement over time)</span>
+<span class="n">tracker</span><span class="p">.</span><span class="na">logMetrics</span><span class="p">(</span><span class="n">runId</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;faithfulness&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evalResults</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;faithfulness&quot;</span><span class="p">),</span><span class="w">  </span><span class="c1">// Fraction of claims supported by context</span>
+<span class="w">    </span><span class="s">&quot;answer_relevancy&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evalResults</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;answer_relevancy&quot;</span><span class="p">),</span><span class="w">  </span><span class="c1">// Answer relevance to question</span>
+<span class="w">    </span><span class="s">&quot;context_precision&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evalResults</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;context_precision&quot;</span><span class="p">),</span><span class="w">  </span><span class="c1">// Precision of retrieved context</span>
+<span class="w">    </span><span class="s">&quot;avg_latency_ms&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evalResults</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;avg_latency_ms&quot;</span><span class="p">),</span><span class="w">  </span><span class="c1">// Average response time</span>
+<span class="w">    </span><span class="s">&quot;avg_cost_per_query&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evalResults</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;avg_cost_per_query&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Cost per query</span>
+<span class="p">));</span>
+</code></pre></div>
+
+<hr />
+<h2>24.3 Monitoring in Production</h2>
+<p>Using <strong>Micrometer</strong> (Spring Boot Actuator) — the Java equivalent of <code>prometheus_client</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// MLOps: Lifecycle management of ML models in production</span>
+<span class="c1">// Micrometer metrics: Monitor LLM performance in production (distributed system observability)</span>
+<span class="c1">// PURPOSE: Export metrics to Prometheus/Grafana for real-time dashboards and alerting</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io.micrometer.core.instrument.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Micrometer abstractions (Counter, Timer, Gauge, DistributionSummary)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io.micrometer.prometheusmetrics.PrometheusMeterRegistry</span><span class="p">;</span><span class="w">  </span><span class="c1">// Prometheus registry</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Service</span><span class="p">;</span><span class="w">  </span><span class="c1">// Spring service annotation</span>
+
+<span class="c1">// Spring-managed service: monitors all LLM calls</span>
+<span class="c1">// MeterRegistry injected automatically by Spring; collects metrics</span>
+<span class="nd">@Service</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LLMMonitoringService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="n">llmRequests</span><span class="p">;</span><span class="w">  </span><span class="c1">// Total requests (cumulative counter)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Timer</span><span class="w"> </span><span class="n">llmLatency</span><span class="p">;</span><span class="w">  </span><span class="c1">// Response time distribution with percentiles</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="n">llmTokens</span><span class="p">;</span><span class="w">  </span><span class="c1">// Total tokens consumed (for billing)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">DistributionSummary</span><span class="w"> </span><span class="n">hallucinationScore</span><span class="p">;</span><span class="w">  </span><span class="c1">// Hallucination detection scores</span>
+
+<span class="w">    </span><span class="c1">// Constructor: initialize metrics (called by Spring once)</span>
+<span class="w">    </span><span class="c1">// MeterRegistry injected by Spring; persistence handled automatically</span>
+<span class="w">    </span><span class="c1">// @param registry: global MeterRegistry (auto-wired by Spring)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">LLMMonitoringService</span><span class="p">(</span><span class="n">MeterRegistry</span><span class="w"> </span><span class="n">registry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Counter: total LLM requests (incremental only)</span>
+<span class="w">        </span><span class="c1">// Tags allow filtering in Grafana: filter by model, status (success/error)</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">llmRequests</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.requests.total&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;Total LLM requests&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Metric documentation</span>
+<span class="w">            </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;model&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;unknown&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Tag dimension: model name</span>
+<span class="w">            </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;status&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;unknown&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Tag dimension: success/failure status</span>
+<span class="w">            </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">);</span><span class="w">  </span><span class="c1">// Register with MeterRegistry</span>
+
+<span class="w">        </span><span class="c1">// Timer: response latency distribution</span>
+<span class="w">        </span><span class="c1">// Automatically records: duration, count, min, max, P50, P95, P99</span>
+<span class="w">        </span><span class="c1">// Used for SLA monitoring (e.g., &quot;P95 latency &lt; 5 seconds&quot;)</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">llmLatency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Timer</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.latency&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;LLM response latency&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Metric documentation</span>
+<span class="w">            </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">);</span><span class="w">  </span><span class="c1">// Register with MeterRegistry</span>
+
+<span class="w">        </span><span class="c1">// Counter: total tokens (for cost tracking)</span>
+<span class="w">        </span><span class="c1">// Tags distinguish prompt tokens (input) vs completion tokens (output)</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">llmTokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.tokens.total&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;Total tokens used&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Metric documentation</span>
+<span class="w">            </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">);</span><span class="w">  </span><span class="c1">// Register with MeterRegistry</span>
+
+<span class="w">        </span><span class="c1">// DistributionSummary: hallucination detection scores</span>
+<span class="w">        </span><span class="c1">// Tracks: average, min, max, percentiles of hallucination scores across all requests</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">hallucinationScore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DistributionSummary</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.hallucination.score&quot;</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;Hallucination detection score&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Metric documentation</span>
+<span class="w">            </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">registry</span><span class="p">);</span><span class="w">  </span><span class="c1">// Register with MeterRegistry</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Monitored LLM call: wraps LLM invocation with performance metrics</span>
+<span class="w">    </span><span class="c1">// PATTERN: measure latency, track tokens, record success/failure</span>
+<span class="w">    </span><span class="c1">// @param model: ChatLanguageModel instance (OpenAI, Claude, etc.)</span>
+<span class="w">    </span><span class="c1">// @param prompt: input prompt text</span>
+<span class="w">    </span><span class="c1">// @param modelName: model identifier (e.g., &quot;gpt-4o&quot;, &quot;claude-opus&quot;) for tagging</span>
+<span class="w">    </span><span class="c1">// @return: LLM response text</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">monitoredLlmCall</span><span class="p">(</span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">prompt</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">modelName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Timer.record(): executes lambda, measures wall-clock time, records in histogram</span>
+<span class="w">        </span><span class="c1">// If exception thrown, timer still records time before propagating</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">llmLatency</span><span class="p">.</span><span class="na">record</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Call LLM (this is where latency accrues: network, inference, etc.)</span>
+<span class="w">                </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">);</span>
+
+<span class="w">                </span><span class="c1">// Success path: increment success counter</span>
+<span class="w">                </span><span class="c1">// Tags: model name + status=success</span>
+<span class="w">                </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.requests.total&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;model&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">modelName</span><span class="p">).</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;status&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;success&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">Metrics</span><span class="p">.</span><span class="na">globalRegistry</span><span class="p">).</span><span class="na">increment</span><span class="p">();</span><span class="w">  </span><span class="c1">// Increment counter</span>
+
+<span class="w">                </span><span class="c1">// Track prompt tokens (input)</span>
+<span class="w">                </span><span class="c1">// Approximation: 4 characters ≈ 1 token (rough heuristic)</span>
+<span class="w">                </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.tokens.total&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;model&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">modelName</span><span class="p">).</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;prompt&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Distinguish input vs output</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">Metrics</span><span class="p">.</span><span class="na">globalRegistry</span><span class="p">).</span><span class="na">increment</span><span class="p">(</span><span class="n">prompt</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">4.0</span><span class="p">);</span>
+
+<span class="w">                </span><span class="c1">// Track completion tokens (output)</span>
+<span class="w">                </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.tokens.total&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;model&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">modelName</span><span class="p">).</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;completion&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">Metrics</span><span class="p">.</span><span class="na">globalRegistry</span><span class="p">).</span><span class="na">increment</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">4.0</span><span class="p">);</span>
+
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">response</span><span class="p">;</span><span class="w">  </span><span class="c1">// Return LLM response to caller</span>
+
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// Error path: increment error counter</span>
+<span class="w">                </span><span class="c1">// Tags: model name + status=error</span>
+<span class="w">                </span><span class="c1">// INSIGHT: Error spikes → potential LLM provider issues</span>
+<span class="w">                </span><span class="n">Counter</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">&quot;llm.requests.total&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;model&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">modelName</span><span class="p">).</span><span class="na">tag</span><span class="p">(</span><span class="s">&quot;status&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;error&quot;</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">Metrics</span><span class="p">.</span><span class="na">globalRegistry</span><span class="p">).</span><span class="na">increment</span><span class="p">();</span><span class="w">  </span><span class="c1">// Increment error counter</span>
+<span class="w">                </span><span class="k">throw</span><span class="w"> </span><span class="n">e</span><span class="p">;</span><span class="w">  </span><span class="c1">// Re-throw exception (don&#39;t swallow)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Spring Boot Actuator config</strong> (<code>application.yml</code>):</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">management</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">endpoints</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">web</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">exposure</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prometheus, health, metrics</span>
+<span class="w">  </span><span class="nt">metrics</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">export</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">prometheus</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+
+<p>Prometheus scrapes <code>/actuator/prometheus</code> automatically.</p>
+<hr />
+<h2>24.4 A/B Testing LLM Versions</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// MLOps: Lifecycle management of ML models in production</span>
+<span class="c1">// A/B Testing for LLM versions: route users to different models/prompts, measure outcomes</span>
+<span class="c1">// PURPOSE: Compare model versions in production (e.g., GPT-4o vs GPT-4o-mini, v1 vs v2 prompt)</span>
+<span class="c1">// BENEFIT: Data-driven decisions on which version to promote to 100%</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.chat.ChatLanguageModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// LLM interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiChatModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// OpenAI implementation</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span><span class="w">  </span><span class="c1">// Map interface</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LLMABTest</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// Record: configuration for one experiment variant (A or B)</span>
+<span class="w">    </span><span class="c1">// FIELDS:</span>
+<span class="w">    </span><span class="c1">// - model: LLM model identifier (e.g., &quot;gpt-4o&quot;, &quot;gpt-4o-mini&quot;)</span>
+<span class="w">    </span><span class="c1">// - promptVersion: prompt template version (e.g., &quot;v1&quot;, &quot;v2&quot;) for testing improvements</span>
+<span class="w">    </span><span class="c1">// - weight: traffic split (0.5 = 50% of users get this variant)</span>
+<span class="w">    </span><span class="kd">record</span> <span class="nc">ExperimentConfig</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">promptVersion</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">weight</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">ExperimentConfig</span><span class="o">&gt;</span><span class="w"> </span><span class="n">experiments</span><span class="p">;</span><span class="w">  </span><span class="c1">// Variant configs: &quot;control&quot; → config, &quot;treatment&quot; → config</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">models</span><span class="p">;</span><span class="w">  </span><span class="c1">// Initialized LLM clients per variant</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * Initialize A/B test with experiment configurations.</span>
+<span class="cm">     * @param experiments: map of variant name → config</span>
+<span class="cm">     * EXAMPLE:</span>
+<span class="cm">     * {</span>
+<span class="cm">     *   &quot;control&quot;:   { model: &quot;gpt-4o-mini&quot;, promptVersion: &quot;v1&quot;, weight: 0.5 },</span>
+<span class="cm">     *   &quot;treatment&quot;: { model: &quot;gpt-4o&quot;,      promptVersion: &quot;v2&quot;, weight: 0.5 }</span>
+<span class="cm">     * }</span>
+<span class="cm">     * Traffic split: 50% control, 50% treatment</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">LLMABTest</span><span class="p">(</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">ExperimentConfig</span><span class="o">&gt;</span><span class="w"> </span><span class="n">experiments</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">experiments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">experiments</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">models</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Initialize LLM client for each variant</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">experiments</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Key: variant name (e.g., &quot;control&quot;, &quot;treatment&quot;)</span>
+<span class="w">            </span><span class="c1">// Value: ExperimentConfig with model name and prompt version</span>
+<span class="w">            </span><span class="n">models</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">(),</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">                </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Load API key from env</span>
+<span class="w">                </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">().</span><span class="na">model</span><span class="p">())</span><span class="w">  </span><span class="c1">// Use specified model (e.g., gpt-4o-mini or gpt-4o)</span>
+<span class="w">                </span><span class="p">.</span><span class="na">build</span><span class="p">());</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Deterministically assign user to variant based on user ID</span>
+<span class="w">    </span><span class="c1">// LOGIC: Hash user ID → assign to variant based on weight proportions</span>
+<span class="w">    </span><span class="c1">// BENEFIT: Same user always gets same variant (consistent experience)</span>
+<span class="w">    </span><span class="c1">// METHODOLOGY: Hash to 0-99, use cumulative weights to map to variant</span>
+<span class="w">    </span><span class="c1">// EXAMPLE: control=0.5 (0-49), treatment=0.5 (50-99) → hash % 100 determines assignment</span>
+<span class="w">    </span><span class="c1">// @param userId: unique user identifier (email, UUID, etc.)</span>
+<span class="w">    </span><span class="c1">// @return: variant name (e.g., &quot;control&quot; or &quot;treatment&quot;)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getVariant</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">userId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Hash user ID to 0-99 range (deterministic bucketing)</span>
+<span class="w">        </span><span class="c1">// Math.abs(): ensure non-negative; % 100: buckete into 0-99 range</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">hashVal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">abs</span><span class="p">(</span><span class="n">userId</span><span class="p">.</span><span class="na">hashCode</span><span class="p">())</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Cumulate weights to determine bucket boundaries</span>
+<span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">cumulative</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">experiments</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Add variant weight to cumulative: control (0.5) → 50, then treatment (0.5) → 100</span>
+<span class="w">            </span><span class="n">cumulative</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">().</span><span class="na">weight</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+
+<span class="w">            </span><span class="c1">// If hashVal falls in this bucket, return variant name</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hashVal</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">cumulative</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">();</span><span class="w">  </span><span class="c1">// Return variant (e.g., &quot;control&quot;)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Fallback (should not happen if weights sum to 1.0)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">experiments</span><span class="p">.</span><span class="na">keySet</span><span class="p">().</span><span class="na">stream</span><span class="p">().</span><span class="na">reduce</span><span class="p">((</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">).</span><span class="na">orElseThrow</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Run A/B test: get variant for user, call LLM, log experiment</span>
+<span class="w">    </span><span class="c1">// @param userId: user identifier (determines A/B assignment)</span>
+<span class="w">    </span><span class="c1">// @param prompt: user query/prompt</span>
+<span class="w">    </span><span class="c1">// @return: LLM response</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">userId</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">prompt</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Step 1: Determine which variant this user gets</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">variant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getVariant</span><span class="p">(</span><span class="n">userId</span><span class="p">);</span><span class="w">  </span><span class="c1">// &quot;control&quot; or &quot;treatment&quot; (deterministic)</span>
+
+<span class="w">        </span><span class="c1">// Step 2: Get variant configuration</span>
+<span class="w">        </span><span class="n">ExperimentConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">experiments</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">variant</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Step 3: Get LLM client for this variant</span>
+<span class="w">        </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">models</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">variant</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Step 4: Call LLM with selected model</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Step 5: Log experiment (for analytics dashboard)</span>
+<span class="w">        </span><span class="n">logExperiment</span><span class="p">(</span><span class="n">userId</span><span class="p">,</span><span class="w"> </span><span class="n">variant</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">response</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Log experiment: record which variant user received and response</span>
+<span class="w">    </span><span class="c1">// DATA: Used for analytics (measuring impact of variant on user satisfaction, cost, latency)</span>
+<span class="w">    </span><span class="c1">// @param userId: user identifier</span>
+<span class="w">    </span><span class="c1">// @param variant: which variant (&quot;control&quot; or &quot;treatment&quot;)</span>
+<span class="w">    </span><span class="c1">// @param config: variant configuration (model, prompt version)</span>
+<span class="w">    </span><span class="c1">// @param response: LLM response (text)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">logExperiment</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">userId</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">variant</span><span class="p">,</span>
+<span class="w">                                </span><span class="n">ExperimentConfig</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Structured log: userId | variant (which version) | model used | prompt version | response length</span>
+<span class="w">        </span><span class="c1">// ANALYSIS: Can compute per-variant metrics (latency, cost, user satisfaction) from logs</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;A/B Test | user=%s variant=%s model=%s prompt=%s response_len=%d%n&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">userId</span><span class="p">,</span><span class="w"> </span><span class="n">variant</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="na">model</span><span class="p">(),</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="na">promptVersion</span><span class="p">(),</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Usage: A/B test GPT-4o-mini (cheaper) vs GPT-4o (better quality)</span>
+<span class="c1">// QUESTION: Can we save money with cheaper model without hurting quality?</span>
+<span class="c1">// EXPERIMENT: 50/50 split for 1 week; measure user satisfaction, latency, cost</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">abTest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LLMABTest</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;control&quot;</span><span class="p">,</span><span class="w">   </span><span class="k">new</span><span class="w"> </span><span class="n">LLMABTest</span><span class="p">.</span><span class="na">ExperimentConfig</span><span class="p">(</span><span class="s">&quot;gpt-4o-mini&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;v1&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">),</span><span class="w">  </span><span class="c1">// Cheap baseline</span>
+<span class="w">    </span><span class="s">&quot;treatment&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LLMABTest</span><span class="p">.</span><span class="na">ExperimentConfig</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;v2&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w">  </span><span class="c1">// Better quality variant</span>
+<span class="p">));</span>
+
+<span class="c1">// Route user through A/B test: determines variant → calls LLM → logs result</span>
+<span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">abTest</span><span class="p">.</span><span class="na">run</span><span class="p">(</span><span class="s">&quot;user-12345&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Explain quantum computing&quot;</span><span class="p">);</span>
+</code></pre></div>
+
+<hr />
+<p><strong>Next:</strong> <a href="25_security.html">Chapter 25 — Security Best Practices →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="23_performance_cost.html">← Ch 23</a>
+      <a class="nav-btn nav-next" href="25_security.html">Ch 25 →</a>
+      <span class="nav-current">Chapter 24</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

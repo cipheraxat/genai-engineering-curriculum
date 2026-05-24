@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 19: LLM Inferencing (vLLM)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="18_cloud_platforms.html">← Ch 18</a>
+      <a class="nav-btn nav-next" href="20_adk_autogen_openai.html">Ch 20 →</a>
+      <span class="nav-current">Chapter 19</span>
+    </div>
+  </nav>
+<h1>Chapter 19: LLM Inferencing (vLLM)</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> Self-hosted inference with vLLM cuts API costs at scale. PagedAttention and continuous batching are the engineering breakthroughs behind high-throughput LLM serving.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§19.1</td>
+<td>What is vLLM?</td>
+<td>vLLM overview: why it's faster than naive HuggingFace inference for serving many concurrent users.</td>
+</tr>
+<tr>
+<td>§19.2</td>
+<td>Setting Up vLLM</td>
+<td>Setup: model download, GPU requirements, and OpenAI-compatible API server configuration.</td>
+</tr>
+<tr>
+<td>§19.3</td>
+<td>Optimization Knobs</td>
+<td>Optimization knobs: max batch size, tensor parallelism, quantization — tune for your hardware.</td>
+</tr>
+<tr>
+<td>§19.4</td>
+<td>Key Inferencing Concepts</td>
+<td>Key concepts: PagedAttention, continuous batching, KV cache — know these for system design interviews.</td>
+</tr>
+<tr>
+<td>§19.5</td>
+<td>Benchmarking Inference</td>
+<td>Benchmarking: tokens/sec, time-to-first-token, and concurrent user capacity.</td>
+</tr>
+<tr>
+<td>§19.6</td>
+<td>Docker Deployment</td>
+<td>Docker deployment for reproducible inference environments in staging and production.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapters 6 and 15 (ML basics + API layer). Add Chapter 13 after you containerize.</p>
+<p><strong>In production today:</strong> When API bills exceed infrastructure costs, teams deploy vLLM or TGI on GPU clusters. Quantization (AWQ, GPTQ) and batching knobs determine throughput vs quality trade-offs.</p>
+<p><strong>Checkpoint:</strong> Run vLLM locally or in Docker, hit the OpenAI-compatible endpoint, and explain one optimization knob.</p>
+<hr />
+<h2>19.1 What is vLLM?</h2>
+<p><strong>Tutor's framing:</strong> vLLM overview: why it's faster than naive HuggingFace inference for serving many concurrent users.</p>
+<p>vLLM is a <strong>high-throughput LLM serving engine</strong> that makes self-hosted models fast via:
+- <strong>PagedAttention</strong> — Efficient memory management (like OS virtual memory for KV cache)
+- <strong>Continuous Batching</strong> — Don't wait for all requests to finish; process new ones as slots free up
+- <strong>Tensor Parallelism</strong> — Split model across multiple GPUs</p>
+<hr />
+<h2>19.2 Setting Up vLLM</h2>
+<p><strong>Tutor's framing:</strong> Setup: model download, GPU requirements, and OpenAI-compatible API server configuration.</p>
+<div class="codehilite"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>vllm
+
+<span class="c1"># Serve a model (OpenAI-compatible API)</span>
+<span class="c1"># vllm serve: launches the vLLM server with the specified model</span>
+vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-8B-Instruct<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--port<span class="w"> </span><span class="m">8000</span><span class="w"> </span><span class="se">\ </span><span class="w">                   </span><span class="c1"># Port to listen on (default: 8000)</span>
+<span class="w">    </span>--tensor-parallel-size<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\ </span><span class="w">      </span><span class="c1"># Number of GPUs to split the model across (1 = single GPU)</span>
+<span class="w">    </span>--max-model-len<span class="w"> </span><span class="m">8192</span><span class="w"> </span><span class="se">\ </span><span class="w">          </span><span class="c1"># Maximum context length (prompt + response tokens)</span>
+<span class="w">    </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.9<span class="w">     </span><span class="c1"># Use 90% of GPU memory for KV cache (leave 10% for overhead)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># ── vLLM exposes an OpenAI-compatible API ────────────────────────────────────</span>
+<span class="c1"># This means ANY code written for OpenAI&#39;s API works with vLLM by just changing base_url!</span>
+<span class="c1"># No code changes needed — same SDK, same method signatures</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="c1"># base_url: point to your LOCAL vLLM server instead of OpenAI&#39;s cloud API</span>
+<span class="c1"># api_key: vLLM doesn&#39;t require authentication — but the SDK still needs a value</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">&quot;http://localhost:8000/v1&quot;</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">&quot;not-needed&quot;</span><span class="p">)</span>
+
+<span class="c1"># Same chat.completions.create() call as with OpenAI — the API is identical</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;meta-llama/Llama-3.1-8B-Instruct&quot;</span><span class="p">,</span>  <span class="c1"># Model name must match the served model</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;What is vLLM?&quot;</span><span class="p">}],</span>
+    <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>        <span class="c1"># Controls randomness (0=deterministic, 1=creative)</span>
+    <span class="n">max_tokens</span><span class="o">=</span><span class="mi">256</span>          <span class="c1"># Cap response length to 256 tokens</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>  <span class="c1"># Same response format as OpenAI</span>
+</code></pre></div>
+
+<hr />
+<h2>19.3 Optimization Knobs</h2>
+<p><strong>Tutor's framing:</strong> Optimization knobs: max batch size, tensor parallelism, quantization — tune for your hardware.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ── Multi-GPU: Tensor Parallelism ────────────────────────────────────────────</span>
+<span class="c1"># --tensor-parallel-size 4: splits the model across 4 GPUs</span>
+<span class="c1"># Each GPU holds 1/4 of the model&#39;s weights — they work together as one big GPU</span>
+<span class="c1"># Required for large models (70B+ won&#39;t fit on a single GPU)</span>
+vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-70B-Instruct<span class="w"> </span>--tensor-parallel-size<span class="w"> </span><span class="m">4</span>
+
+<span class="c1"># ── Quantization: reduce model precision ─────────────────────────────────────</span>
+<span class="c1"># --quantization awq: use AWQ (Activation-aware Weight Quantization) to 4-bit</span>
+<span class="c1"># Effect: model uses ~1/4 the VRAM, slight quality loss (~1-2% accuracy drop)</span>
+<span class="c1"># Trade-off: smaller model = can fit on cheaper hardware, runs faster</span>
+vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-8B-Instruct<span class="w"> </span>--quantization<span class="w"> </span>awq
+
+<span class="c1"># ── Speculative Decoding: faster token generation ────────────────────────────</span>
+<span class="c1"># How it works: a small &quot;draft&quot; model (Llama-3.1-8B) guesses next 5 tokens</span>
+<span class="c1"># The big &quot;target&quot; model (Llama-3.1-70B) verifies/corrects them in one pass</span>
+<span class="c1"># Instead of generating 1 token per pass → generates ~3-5 tokens per pass</span>
+<span class="c1"># Speed-up: 2-3x faster generation with minimal quality loss</span>
+vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-70B-Instruct<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--speculative-model<span class="w"> </span>meta-llama/Llama-3.1-8B-Instruct<span class="w"> </span><span class="se">\ </span><span class="w"> </span><span class="c1"># Small draft model</span>
+<span class="w">    </span>--num-speculative-tokens<span class="w"> </span><span class="m">5</span><span class="w">                               </span><span class="c1"># How many tokens to guess</span>
+</code></pre></div>
+
+<hr />
+<h2>19.4 Key Inferencing Concepts</h2>
+<p><strong>Tutor's framing:</strong> Key concepts: PagedAttention, continuous batching, KV cache — know these for system design interviews.</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Description</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>KV Cache</strong></td>
+<td>Stores computed key-value pairs to avoid re-computing them for each generated token</td>
+<td>Without it, each new token would re-process all previous tokens — O(n²) instead of O(n)</td>
+</tr>
+<tr>
+<td><strong>Prefill</strong></td>
+<td>Processing the input prompt — computing attention over all prompt tokens at once</td>
+<td>This is the slowest part for long prompts — compute-bound (uses GPU math)</td>
+</tr>
+<tr>
+<td><strong>Decode</strong></td>
+<td>Generating tokens one by one after the prompt is processed</td>
+<td>Memory-bound (limited by GPU memory bandwidth, not compute)</td>
+</tr>
+<tr>
+<td><strong>TTFT</strong></td>
+<td>Time to First Token — how long until the user sees ANY output</td>
+<td>Critical for user experience — long TTFT feels like the app is frozen</td>
+</tr>
+<tr>
+<td><strong>TPS</strong></td>
+<td>Tokens Per Second — how fast tokens are generated after the first one</td>
+<td>Determines throughput — how many concurrent users you can serve</td>
+</tr>
+<tr>
+<td><strong>Batching</strong></td>
+<td>Processing multiple requests' prefill/decode steps together</td>
+<td>Increases GPU utilization — processes many users per GPU cycle</td>
+</tr>
+<tr>
+<td><strong>Quantization</strong></td>
+<td>Reducing precision (FP16→INT8→INT4) to save memory</td>
+<td>Lets you run bigger models on smaller GPUs; slight quality trade-off</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>19.5 Benchmarking Inference</h2>
+<p><strong>Tutor's framing:</strong> Benchmarking: tokens/sec, time-to-first-token, and concurrent user capacity.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">&quot;http://localhost:8000/v1&quot;</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">&quot;na&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">benchmark</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure TTFT (Time to First Token) and TPS (Tokens Per Second).&quot;&quot;&quot;</span>
+    <span class="n">ttfts</span><span class="p">,</span> <span class="n">tps_list</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_runs</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">first_token_time</span> <span class="o">=</span> <span class="kc">None</span>   <span class="c1"># Will capture the timestamp when first token arrives</span>
+        <span class="n">total_tokens</span> <span class="o">=</span> <span class="mi">0</span>          <span class="c1"># Count all tokens received in the response</span>
+
+        <span class="c1"># Stream=True: receive tokens as they&#39;re generated (not wait for full response)</span>
+        <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;meta-llama/Llama-3.1-8B-Instruct&quot;</span><span class="p">,</span>
+            <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+            <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>           <span class="c1"># Essential for measuring TTFT</span>
+            <span class="n">max_tokens</span><span class="o">=</span><span class="mi">200</span>         <span class="c1"># Cap length to keep benchmark consistent</span>
+        <span class="p">):</span>
+            <span class="c1"># The FIRST chunk that has actual text content = first token received</span>
+            <span class="k">if</span> <span class="n">first_token_time</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+                <span class="n">first_token_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>   <span class="c1"># Time from request to first token</span>
+            <span class="c1"># Count each token chunk received (for TPS calculation)</span>
+            <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+                <span class="n">total_tokens</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>   <span class="c1"># Total time for the full response</span>
+        <span class="n">ttfts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">first_token_time</span><span class="p">)</span>           <span class="c1"># Track TTFT for this run</span>
+        <span class="n">tps_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">total_tokens</span> <span class="o">/</span> <span class="n">elapsed</span><span class="p">)</span>  <span class="c1"># TPS = tokens / total_seconds</span>
+
+    <span class="c1"># Average TTFT across all runs — converted to milliseconds for readability</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Avg TTFT: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">ttfts</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">ttfts</span><span class="p">)</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">ms&quot;</span><span class="p">)</span>
+    <span class="c1"># Average TPS across all runs — higher = faster generation</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Avg TPS: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">tps_list</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">tps_list</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> tokens/sec&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>19.6 Docker Deployment</h2>
+<p><strong>Tutor's framing:</strong> Docker deployment for reproducible inference environments in staging and production.</p>
+<div class="codehilite"><pre><span></span><code><span class="c"># Use the official vLLM image — comes with vLLM + CUDA + all dependencies pre-installed</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">vllm/vllm-openai:latest</span>
+
+<span class="c"># Environment variables for the Docker container</span>
+<span class="k">ENV</span><span class="w"> </span><span class="nv">MODEL_NAME</span><span class="o">=</span>meta-llama/Llama-3.1-8B-Instruct
+<span class="k">ENV</span><span class="w"> </span><span class="nv">MAX_MODEL_LEN</span><span class="o">=</span><span class="m">8192</span>
+
+<span class="c"># Launch vLLM&#39;s OpenAI-compatible API server</span>
+<span class="c"># -m vllm.entrypoints.openai.api_server: runs vLLM as a module (same as `vllm serve`)</span>
+<span class="k">CMD</span><span class="w"> </span><span class="o">[</span><span class="s2">&quot;python&quot;</span>,<span class="w"> </span><span class="s2">&quot;-m&quot;</span>,<span class="w"> </span><span class="s2">&quot;vllm.entrypoints.openai.api_server&quot;</span>,<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span><span class="s2">&quot;--model&quot;</span>,<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">MODEL_NAME</span><span class="si">}</span><span class="s2">&quot;</span>,<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span><span class="s2">&quot;--max-model-len&quot;</span>,<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">MAX_MODEL_LEN</span><span class="si">}</span><span class="s2">&quot;</span>,<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span><span class="s2">&quot;--port&quot;</span>,<span class="w"> </span><span class="s2">&quot;8000&quot;</span><span class="o">]</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># ── Kubernetes deployment with GPU ────────────────────────────────────────────</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vllm-server</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">                   </span><span class="c1"># Number of pod replicas (increase for load balancing)</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vllm</span>
+<span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vllm/vllm-openai:latest</span>
+<span class="w">          </span><span class="nt">args</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--model=meta-llama/Llama-3.1-8B-Instruct</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--tensor-parallel-size=1</span><span class="w">   </span><span class="c1"># 1 GPU per replica</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--gpu-memory-utilization=0.9</span><span class="w">  </span><span class="c1"># Use 90% of GPU VRAM</span>
+<span class="w">          </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">nvidia.com/gpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">   </span><span class="c1"># Request 1 NVIDIA GPU from Kubernetes</span>
+<span class="w">              </span><span class="c1"># K8s needs the NVIDIA device plugin installed to schedule GPUs</span>
+<span class="w">          </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">      </span><span class="c1"># nodeSelector: only schedule this pod on nodes that have A100 GPUs</span>
+<span class="w">      </span><span class="c1"># This prevents the pod from being placed on CPU-only nodes</span>
+<span class="w">      </span><span class="nt">nodeSelector</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">gpu-type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">a100</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Self-hosting questions test PagedAttention, batching, and cost/latency trade-offs — common in senior system design.</p>
+<p><strong>Q: What is PagedAttention and why does vLLM use it?</strong></p>
+<blockquote>
+<p>KV cache memory is fragmented across requests like OS virtual memory. PagedAttention stores KV blocks in non-contiguous pages, reducing waste and allowing more concurrent requests on the same GPU — higher throughput vs naive HF serving.</p>
+</blockquote>
+<p><strong>Q: Explain continuous batching vs static batching.</strong></p>
+<blockquote>
+<p><strong>Static:</strong> wait until batch full, process, wait again — GPU idle between batches. <strong>Continuous:</strong> new requests join mid-batch as others finish — keeps GPU utilized. Critical for variable-length chat workloads.</p>
+</blockquote>
+<p><strong>Q: When does self-hosted inference beat API pricing?</strong></p>
+<blockquote>
+<p>High stable volume (millions tokens/day), data can't leave VPC, or need custom LoRA adapters at scale. Break-even depends on GPU cost, utilization, and ops headcount — always run total cost of ownership vs API quote.</p>
+</blockquote>
+<p><strong>Q: What metrics do you benchmark on an inference server?</strong></p>
+<blockquote>
+<p>Tokens/sec (throughput), time-to-first-token (TTFT), p95 latency under concurrent load, GPU memory utilization, and cost per 1M tokens. Compare at target concurrency (e.g., 50 simultaneous chats).</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>19.7 Inference server landscape (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> vLLM is the default but not the only option.</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vLLM</strong></td>
+<td>Highest throughput, PagedAttention, OpenAI-compatible</td>
+</tr>
+<tr>
+<td><strong>TGI (Hugging Face)</strong></td>
+<td>Tight HF model integration, production-ready on AWS/GCP</td>
+</tr>
+<tr>
+<td><strong>SGLang</strong></td>
+<td>Strong multi-modal and structured generation throughput</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Speculative decoding:</strong> Draft model proposes tokens; target model verifies — ~1.5–2× speedup with compatible model pairs.</p>
+<p><strong>Multi-LoRA serving:</strong> vLLM can serve multiple LoRA adapters on one base model — route by <code>model</code> name in request header.</p>
+<hr />
+<h2>19.8 Quantization &amp; load testing (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Senior interviews ask for numbers — VRAM, quality trade-off, and break-even vs API.</p>
+<h3>Quantization trade-off matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>VRAM (8B model)</th>
+<th>Quality vs FP16</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FP16</strong></td>
+<td>~16 GB</td>
+<td>Baseline</td>
+<td>Max quality, plenty of VRAM</td>
+</tr>
+<tr>
+<td><strong>AWQ / GPTQ (4-bit)</strong></td>
+<td>~5–6 GB</td>
+<td>~1–2% eval drop</td>
+<td>Production default on single GPU</td>
+</tr>
+<tr>
+<td><strong>INT8</strong></td>
+<td>~8 GB</td>
+<td>Minimal drop</td>
+<td>Middle ground if 4-bit too lossy</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="c1"># AWQ — common production choice</span>
+vllm<span class="w"> </span>serve<span class="w"> </span>meta-llama/Llama-3.1-8B-Instruct<span class="w"> </span>--quantization<span class="w"> </span>awq<span class="w"> </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.9
+</code></pre></div>
+
+<h3>Break-even vs API (rough TCO)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Monthly cost comparison — adjust for your region and utilization</span>
+<span class="n">API_COST_PER_1M_TOKENS</span> <span class="o">=</span> <span class="mf">0.60</span>   <span class="c1"># e.g. gpt-4o-mini blended in/out</span>
+<span class="n">MONTHLY_TOKENS</span> <span class="o">=</span> <span class="mi">500_000_000</span>    <span class="c1"># 500M tokens/month</span>
+
+<span class="n">api_monthly</span> <span class="o">=</span> <span class="p">(</span><span class="n">MONTHLY_TOKENS</span> <span class="o">/</span> <span class="mi">1_000_000</span><span class="p">)</span> <span class="o">*</span> <span class="n">API_COST_PER_1M_TOKENS</span>  <span class="c1"># ~$300</span>
+
+<span class="n">GPU_HOUR</span> <span class="o">=</span> <span class="mf">2.50</span>                 <span class="c1"># e.g. A10G on-demand</span>
+<span class="n">GPU_UTILIZATION</span> <span class="o">=</span> <span class="mf">0.65</span>          <span class="c1"># realistic avg — not 100%</span>
+<span class="n">TOKENS_PER_GPU_HOUR</span> <span class="o">=</span> <span class="mi">2_000_000</span> <span class="c1"># measure with your benchmark below</span>
+<span class="n">gpu_hours_needed</span> <span class="o">=</span> <span class="n">MONTHLY_TOKENS</span> <span class="o">/</span> <span class="n">TOKENS_PER_GPU_HOUR</span>
+<span class="n">gpu_monthly</span> <span class="o">=</span> <span class="n">gpu_hours_needed</span> <span class="o">*</span> <span class="n">GPU_HOUR</span> <span class="o">/</span> <span class="n">GPU_UTILIZATION</span>  <span class="c1"># ~$480 + ops</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;API: $</span><span class="si">{</span><span class="n">api_monthly</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">/mo | Self-host: $</span><span class="si">{</span><span class="n">gpu_monthly</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">/mo + engineer time&quot;</span><span class="p">)</span>
+<span class="c1"># Self-host wins at higher volume, VPC-only data, or multi-LoRA — not always at 500M</span>
+</code></pre></div>
+
+<h3>Concurrent load test (locust)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># locustfile.py — run: locust -f locustfile.py --host http://localhost:8000</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">locust</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUser</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">between</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ChatUser</span><span class="p">(</span><span class="n">HttpUser</span><span class="p">):</span>
+    <span class="n">wait_time</span> <span class="o">=</span> <span class="n">between</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+            <span class="s2">&quot;/v1/chat/completions&quot;</span><span class="p">,</span>
+            <span class="n">json</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="s2">&quot;meta-llama/Llama-3.1-8B-Instruct&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Summarize RAG in 2 sentences.&quot;</span><span class="p">}],</span>
+                <span class="s2">&quot;max_tokens&quot;</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="p">},</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Authorization&quot;</span><span class="p">:</span> <span class="s2">&quot;Bearer not-needed&quot;</span><span class="p">},</span>
+        <span class="p">)</span>
+<span class="c1"># Watch: p95 latency, error rate, GPU util — target concurrency = expected peak users</span>
+</code></pre></div>
+
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: FP16 vs AWQ — how do you decide?</strong></p>
+<blockquote>
+<p>Run your golden eval set on both; if faithfulness drops &lt;2%, use AWQ for 3× VRAM savings. If domain is legal/medical, test on domain-specific golden set — generic benchmarks lie.</p>
+</blockquote>
+<p><strong>Q: What concurrency breaks vLLM first?</strong></p>
+<blockquote>
+<p>KV cache exhaustion (OOM) or queue latency spike — scale replicas before single-GPU max batch. Monitor TTFT p95, not just average TPS.</p>
+</blockquote>
+<p><strong>Next:</strong> <a href="20_adk_autogen_openai.html">Chapter 20 — Google ADK, A2A, AutoGen &amp; OpenAI APIs →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="18_cloud_platforms.html">← Ch 18</a>
+      <a class="nav-btn nav-next" href="20_adk_autogen_openai.html">Ch 20 →</a>
+      <span class="nav-current">Chapter 19</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

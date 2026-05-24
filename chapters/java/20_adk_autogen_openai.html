@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 20: Google ADK, A2A, AutoGen &amp; OpenAI APIs</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="19_llm_inferencing.html">← Ch 19</a>
+      <a class="nav-btn nav-next" href="21_enterprise_usecases.html">Ch 21 →</a>
+      <span class="nav-current">Chapter 20</span>
+    </div>
+  </nav>
+<h1>Chapter 20: Google ADK, A2A, AutoGen &amp; OpenAI APIs</h1>
+<blockquote>
+<p>Multi-agent frameworks and API integrations — the building blocks for orchestrating complex GenAI workflows.</p>
+</blockquote>
+<hr />
+<h2>20.1 Google ADK — Java Equivalent with LangChain4j</h2>
+<p>Google ADK is Python-first. In Java, use <strong>LangChain4j AiServices</strong> for equivalent agent orchestration:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// AutoGen/OpenAI: Build autonomous agents with tool calling</span>
+<span class="c1">// Simulates Google ADK pattern: agents with tools that can autonomously solve problems</span>
+<span class="c1">// Agents decide which tools to use based on problem requirements</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// AiServices for building AI-powered services</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.agent.tool.Tool</span><span class="p">;</span><span class="w">  </span><span class="c1">// @Tool decorator for exposing methods to LLM</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.CompletableFuture</span><span class="p">;</span><span class="w">  </span><span class="c1">// For parallel agent execution</span>
+
+<span class="c1">// Define an agent class with tools — LLM can call these methods to solve tasks</span>
+<span class="c1">// The @Tool annotation exposes methods as capabilities the agent can discover and use</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SearchTools</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// @Tool exposes method to LLM: LLM can decide to call this when it needs current information</span>
+<span class="w">    </span><span class="c1">// Tool description helps LLM understand when to use this capability</span>
+<span class="w">    </span><span class="nd">@Tool</span><span class="p">(</span><span class="s">&quot;Search the web for current information on a topic&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">googleSearch</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Implementation: integrate with Google Custom Search API or SerpAPI</span>
+<span class="w">        </span><span class="c1">// This returns live search results that augment LLM&#39;s knowledge</span>
+<span class="w">        </span><span class="c1">// Returns search results that LLM uses to augment its response with current data</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">callSearchApi</span><span class="p">(</span><span class="n">query</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Define AI service interface for research agent</span>
+<span class="c1">// LangChain4j will auto-implement this interface with tool discovery</span>
+<span class="kd">interface</span> <span class="nc">ResearchAgent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// System message: sets agent role and capabilities/constraints</span>
+<span class="w">    </span><span class="c1">// Defines the persona and guardrails for how the agent should behave</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;You are a research assistant. Search the web for current information.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="c1">// User message: the task/question for the agent to research</span>
+<span class="w">    </span><span class="c1">// This parameter is filled with the actual research query</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">research</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Create research agent with tools: LLM can decide to call SearchTools methods</span>
+<span class="c1">// AiServices discovers all @Tool methods in SearchTools and makes them available to LLM</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">researchAgent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">ResearchAgent</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chatLanguageModel</span><span class="p">(</span><span class="n">chatModel</span><span class="p">)</span><span class="w">  </span><span class="c1">// Use gpt-4o or equivalent LLM for decision-making</span>
+<span class="w">    </span><span class="p">.</span><span class="na">tools</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SearchTools</span><span class="p">())</span><span class="w">  </span><span class="c1">// Attach tool class (LLM discovers @Tool methods via reflection)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">  </span><span class="c1">// Generate proxy implementation</span>
+
+<span class="c1">// Execute research: agent decides whether to use web search based on query</span>
+<span class="c1">// LLM reasons: &quot;Do I need current information? Yes → call googleSearch()&quot;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">researchAgent</span><span class="p">.</span><span class="na">research</span><span class="p">(</span><span class="s">&quot;Latest developments in quantum computing?&quot;</span><span class="p">);</span>
+
+<span class="c1">// Sequential pipeline: chain multiple agents where each uses output from previous agent</span>
+<span class="c1">// Pattern: research → analyze → summarize (output of each feeds into next)</span>
+<span class="kd">interface</span> <span class="nc">AnalysisAgent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Specialized agent for analyzing findings and identifying patterns</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;You analyze research findings and identify key insights.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">findings</span><span class="p">);</span><span class="w">  </span><span class="c1">// Takes research output as input</span>
+<span class="p">}</span>
+
+<span class="kd">interface</span> <span class="nc">SummaryAgent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Specialized agent for creating concise summaries</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;You summarize analysis into concise executive summaries.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">analysis</span><span class="p">);</span><span class="w">  </span><span class="c1">// Takes analysis output as input</span>
+<span class="p">}</span>
+
+<span class="c1">// Chain agents: research → analyze → summarize</span>
+<span class="c1">// Each agent processes output from previous agent, adding value at each step</span>
+<span class="n">String</span><span class="w"> </span><span class="n">research</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">researchAgent</span><span class="p">.</span><span class="na">research</span><span class="p">(</span><span class="n">query</span><span class="p">);</span><span class="w">  </span><span class="c1">// Step 1: Gather information</span>
+<span class="n">String</span><span class="w"> </span><span class="n">analysis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">analysisAgent</span><span class="p">.</span><span class="na">analyze</span><span class="p">(</span><span class="n">research</span><span class="p">);</span><span class="w">  </span><span class="c1">// Step 2: Analyze findings (takes research as input)</span>
+<span class="n">String</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">summaryAgent</span><span class="p">.</span><span class="na">summarize</span><span class="p">(</span><span class="n">analysis</span><span class="p">);</span><span class="w">  </span><span class="c1">// Step 3: Summarize insights (takes analysis as input)</span>
+
+<span class="c1">// Parallel execution: run multiple independent research tasks simultaneously</span>
+<span class="c1">// Useful for gathering data from different perspectives before consolidation</span>
+<span class="c1">// Each future runs independently in a thread pool</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">techFuture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">techAgent</span><span class="p">.</span><span class="na">research</span><span class="p">(</span><span class="n">query</span><span class="p">));</span><span class="w">  </span><span class="c1">// Tech perspective async</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">marketFuture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">marketAgent</span><span class="p">.</span><span class="na">research</span><span class="p">(</span><span class="n">query</span><span class="p">));</span><span class="w">  </span><span class="c1">// Market perspective async</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">competitorFuture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">competitorAgent</span><span class="p">.</span><span class="na">research</span><span class="p">(</span><span class="n">query</span><span class="p">));</span><span class="w">  </span><span class="c1">// Competitor perspective async</span>
+
+<span class="c1">// Wait for all tasks to complete before proceeding</span>
+<span class="c1">// Blocks until all three agents finish their research</span>
+<span class="n">CompletableFuture</span><span class="p">.</span><span class="na">allOf</span><span class="p">(</span><span class="n">techFuture</span><span class="p">,</span><span class="w"> </span><span class="n">marketFuture</span><span class="p">,</span><span class="w"> </span><span class="n">competitorFuture</span><span class="p">).</span><span class="na">join</span><span class="p">();</span>
+<span class="c1">// After join(), all three futures are complete and results can be extracted</span>
+</code></pre></div>
+
+<hr />
+<h2>20.2 A2A (Agent-to-Agent) Protocol</h2>
+<p>Google's open protocol for agents to <strong>discover and communicate</strong> with each other — across organizations and frameworks.</p>
+<p><strong>Key Concepts:</strong>
+- <strong>Agent Card</strong> — JSON metadata describing what an agent can do (like an API spec)
+- <strong>Task</strong> — A unit of work sent between agents
+- <strong>Message</strong> — Communication within a task
+- <strong>Artifact</strong> — Files/data produced by a task</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Agent Card (published at /.well-known/agent.json)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Invoice Processor&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Extracts data from invoices and enters into ERP&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://invoices.example.com&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;capabilities&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;streaming&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;pushNotifications&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;skills&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;process_invoice&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Process Invoice&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Extract fields from an invoice PDF&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3>A2A Client in Java</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// AutoGen/OpenAI: Build autonomous agents with tool calling</span>
+<span class="c1">// A2A Client implements Google&#39;s Agent-to-Agent protocol for inter-agent communication</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.net.http.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Native Java HTTP client for REST calls</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.databind.ObjectMapper</span><span class="p">;</span><span class="w">  </span><span class="c1">// JSON serialization/deserialization</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">A2AClient</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">HttpClient</span><span class="w"> </span><span class="n">http</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpClient</span><span class="p">.</span><span class="na">newHttpClient</span><span class="p">();</span><span class="w">  </span><span class="c1">// Reusable HTTP client</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="w"> </span><span class="n">mapper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">();</span><span class="w">  </span><span class="c1">// JSON mapper</span>
+
+<span class="w">    </span><span class="c1">// Send a task to a remote agent via HTTP, wait for result</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">sendTask</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">agentUrl</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">taskMessage</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Step 1: Discover what capabilities the agent exposes</span>
+<span class="w">        </span><span class="c1">// Agent publishes /.well-known/agent.json with metadata about skills and capabilities</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">cardReq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">uri</span><span class="p">(</span><span class="n">URI</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">agentUrl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/.well-known/agent.json&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Standard A2A discovery endpoint</span>
+<span class="w">            </span><span class="p">.</span><span class="na">GET</span><span class="p">().</span><span class="na">build</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">cardResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">cardReq</span><span class="p">,</span><span class="w"> </span><span class="n">HttpResponse</span><span class="p">.</span><span class="na">BodyHandlers</span><span class="p">.</span><span class="na">ofString</span><span class="p">());</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">agentCard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">readTree</span><span class="p">(</span><span class="n">cardResponse</span><span class="p">.</span><span class="na">body</span><span class="p">());</span><span class="w">  </span><span class="c1">// Parse agent metadata</span>
+
+<span class="w">        </span><span class="c1">// Step 2: Build task request payload</span>
+<span class="w">        </span><span class="c1">// Task structure: unique ID, message with role and text parts (standard A2A format)</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">taskBody</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;id&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;task-&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">UUID</span><span class="p">.</span><span class="na">randomUUID</span><span class="p">(),</span><span class="w">  </span><span class="c1">// Generate unique task ID for tracking</span>
+<span class="w">            </span><span class="s">&quot;message&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">                </span><span class="s">&quot;role&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;user&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Sender role: user sending task to agent</span>
+<span class="w">                </span><span class="s">&quot;parts&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;text&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">taskMessage</span><span class="p">))</span><span class="w">  </span><span class="c1">// Message parts: text content</span>
+<span class="w">            </span><span class="p">)</span>
+<span class="w">        </span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// Step 3: Send task to agent&#39;s /tasks endpoint</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">taskReq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">uri</span><span class="p">(</span><span class="n">URI</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">agentUrl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/tasks&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// Agent&#39;s task submission endpoint</span>
+<span class="w">            </span><span class="p">.</span><span class="na">header</span><span class="p">(</span><span class="s">&quot;Content-Type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Declare request format</span>
+<span class="w">            </span><span class="p">.</span><span class="na">POST</span><span class="p">(</span><span class="n">HttpRequest</span><span class="p">.</span><span class="na">BodyPublishers</span><span class="p">.</span><span class="na">ofString</span><span class="p">(</span><span class="n">taskBody</span><span class="p">))</span><span class="w">  </span><span class="c1">// Send serialized task</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Execute request and get response</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">taskReq</span><span class="p">,</span><span class="w"> </span><span class="n">HttpResponse</span><span class="p">.</span><span class="na">BodyHandlers</span><span class="p">.</span><span class="na">ofString</span><span class="p">());</span>
+
+<span class="w">        </span><span class="c1">// Parse and return result as Map: agent returns task status, results, artifacts</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">readValue</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">body</span><span class="p">(),</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>20.3 Multi-Agent Collaboration (AutoGen Pattern in Java)</h2>
+<p>AutoGen (Python) enables multi-agent conversations. Implement the same pattern in Java:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// AutoGen/OpenAI: Build autonomous agents with tool calling</span>
+<span class="c1">// Multi-agent collaboration: specialized agents work together to solve complex problems</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// AI service builder and annotations</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.memory.chat.MessageWindowChatMemory</span><span class="p">;</span><span class="w">  </span><span class="c1">// Maintains conversation history</span>
+
+<span class="c1">// Define specialized agent: Coder writes Java code with quality standards</span>
+<span class="kd">interface</span> <span class="nc">Coder</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// System message defines role and output constraints</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;You write Java code. Always include type annotations and Javadoc.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">writeCode</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">task</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns generated Java code</span>
+<span class="p">}</span>
+
+<span class="c1">// Define specialized agent: Reviewer examines code for quality/security issues</span>
+<span class="kd">interface</span> <span class="nc">Reviewer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">        You review code for bugs, security issues, and best practices.</span>
+<span class="s">        Reply with APPROVED if code is production-ready, or list issues to fix.</span>
+<span class="s">        &quot;&quot;&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">reviewCode</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns review verdict or issues</span>
+<span class="p">}</span>
+
+<span class="c1">// Define specialized agent: Tester creates test suite for code</span>
+<span class="kd">interface</span> <span class="nc">Tester</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;You write comprehensive JUnit 5 tests for the given code.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">writeTests</span><span class="p">(</span><span class="nd">@UserMessage</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns JUnit test code</span>
+<span class="p">}</span>
+
+<span class="c1">// Create agent instances (each backed by same LLM but different system prompts)</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">coder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">Coder</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">chatModel</span><span class="p">);</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">reviewer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">Reviewer</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">chatModel</span><span class="p">);</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">tester</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">Tester</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">chatModel</span><span class="p">);</span>
+
+<span class="c1">// Multi-agent collaboration loop: iteratively improve code through review and feedback</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">collaborativeCodeGeneration</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">task</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">maxRounds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Step 1: Initial code generation</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">coder</span><span class="p">.</span><span class="na">writeCode</span><span class="p">(</span><span class="n">task</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Step 2: Iterative improvement loop: code → review → fix → repeat</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">round</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">round</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">maxRounds</span><span class="p">;</span><span class="w"> </span><span class="n">round</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Get code review from reviewer agent</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">review</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reviewer</span><span class="p">.</span><span class="na">reviewCode</span><span class="p">(</span><span class="n">code</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">printf</span><span class="p">(</span><span class="s">&quot;Round %d review: %s%n&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">review</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Check if code is approved (contains APPROVED keyword)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">review</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">().</span><span class="na">contains</span><span class="p">(</span><span class="s">&quot;APPROVED&quot;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span><span class="w">  </span><span class="c1">// Exit loop: code is ready for testing</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Code not approved: ask coder to fix issues based on review feedback</span>
+<span class="w">        </span><span class="c1">// Provide both the review issues and original code for context</span>
+<span class="w">        </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">coder</span><span class="p">.</span><span class="na">writeCode</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;Fix the following issues:\n&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">review</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;\n\nOriginal code:\n&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">code</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Step 3: After approval, generate comprehensive tests</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tester</span><span class="p">.</span><span class="na">writeTests</span><span class="p">(</span><span class="n">code</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Return final result: both approved code and its test suite</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;// === Code ===\n&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;\n\n// === Tests ===\n&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tests</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>20.4 OpenAI APIs (Java SDK)</h2>
+<h3>Chat Completions</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// AutoGen/OpenAI: Build autonomous agents with tool calling</span>
+<span class="c1">// Direct OpenAI API usage via Java SDK for fine-grained control</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.openai.client.OpenAIClient</span><span class="p">;</span><span class="w">  </span><span class="c1">// Main client for OpenAI API</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.openai.client.okhttp.OpenAIOkHttpClient</span><span class="p">;</span><span class="w">  </span><span class="c1">// HTTP client implementation (OkHttp)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.openai.models.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// OpenAI model/request/response classes</span>
+
+<span class="c1">// Initialize OpenAI client from environment variables (OPENAI_API_KEY required)</span>
+<span class="n">OpenAIClient</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAIOkHttpClient</span><span class="p">.</span><span class="na">builder</span><span class="p">().</span><span class="na">fromEnv</span><span class="p">().</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Build chat completion request with standard structure</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">chat</span><span class="p">().</span><span class="na">completions</span><span class="p">().</span><span class="na">create</span><span class="p">(</span><span class="n">ChatCompletionCreateParams</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">model</span><span class="p">(</span><span class="n">ChatModel</span><span class="p">.</span><span class="na">GPT_4O</span><span class="p">)</span><span class="w">  </span><span class="c1">// Use gpt-4o model (or gpt-4-turbo for cost savings)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addMessage</span><span class="p">(</span><span class="n">ChatCompletionMessageParam</span><span class="p">.</span><span class="na">ofSystem</span><span class="p">(</span><span class="s">&quot;You are a helpful assistant.&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// System role: sets behavior</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addMessage</span><span class="p">(</span><span class="n">ChatCompletionMessageParam</span><span class="p">.</span><span class="na">ofUser</span><span class="p">(</span><span class="s">&quot;Explain REST vs GraphQL&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// User message: the task</span>
+<span class="w">    </span><span class="p">.</span><span class="na">temperature</span><span class="p">(</span><span class="mf">0.7</span><span class="p">)</span><span class="w">  </span><span class="c1">// Randomness: 0=deterministic, 1=creative; 0.7=balanced</span>
+<span class="w">    </span><span class="p">.</span><span class="na">maxTokens</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span><span class="w">  </span><span class="c1">// Limit response length to 500 tokens</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">());</span>
+
+<span class="c1">// Extract and print the generated response text</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="na">choices</span><span class="p">().</span><span class="na">getFirst</span><span class="p">().</span><span class="na">message</span><span class="p">().</span><span class="na">content</span><span class="p">().</span><span class="na">orElse</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">));</span>
+</code></pre></div>
+
+<h3>Function Calling (Tool Use)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// AutoGen/OpenAI: Build autonomous agents with tool calling</span>
+<span class="c1">// Function calling (Tool Use): let LLM decide to call external tools/functions and use results</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.openai.models.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Chat and function definition models</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.databind.JsonNode</span><span class="p">;</span>
+
+<span class="c1">// Build request with tool definitions: tells LLM what tools it can call</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChatCompletionCreateParams</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">model</span><span class="p">(</span><span class="n">ChatModel</span><span class="p">.</span><span class="na">GPT_4O</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addMessage</span><span class="p">(</span><span class="n">ChatCompletionMessageParam</span><span class="p">.</span><span class="na">ofUser</span><span class="p">(</span><span class="s">&quot;What&#39;s the weather in Paris?&quot;</span><span class="p">))</span><span class="w">  </span><span class="c1">// User task</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addTool</span><span class="p">(</span><span class="n">ChatCompletionTool</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span><span class="w">  </span><span class="c1">// Define a tool the LLM can use</span>
+<span class="w">        </span><span class="p">.</span><span class="na">function</span><span class="p">(</span><span class="n">FunctionDefinition</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">name</span><span class="p">(</span><span class="s">&quot;get_weather&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Function name LLM can invoke</span>
+<span class="w">            </span><span class="p">.</span><span class="na">description</span><span class="p">(</span><span class="s">&quot;Get weather for a city&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Helps LLM decide when to call</span>
+<span class="w">            </span><span class="p">.</span><span class="na">parameters</span><span class="p">(</span><span class="n">FunctionParameters</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">                </span><span class="p">.</span><span class="na">putAdditionalProperty</span><span class="p">(</span><span class="s">&quot;type&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">JsonValue</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="s">&quot;object&quot;</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">putAdditionalProperty</span><span class="p">(</span><span class="s">&quot;properties&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">JsonValue</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">                    </span><span class="s">&quot;city&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;string&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;description&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;City name&quot;</span><span class="p">))))</span><span class="w">  </span><span class="c1">// Parameter schema</span>
+<span class="w">                </span><span class="p">.</span><span class="na">putAdditionalProperty</span><span class="p">(</span><span class="s">&quot;required&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">JsonValue</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;city&quot;</span><span class="p">)))</span><span class="w">  </span><span class="c1">// Required params</span>
+<span class="w">                </span><span class="p">.</span><span class="na">build</span><span class="p">())</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">())</span>
+<span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Step 1: LLM decides to use the tool and generates a tool call request</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">chat</span><span class="p">().</span><span class="na">completions</span><span class="p">().</span><span class="na">create</span><span class="p">(</span><span class="n">params</span><span class="p">);</span>
+<span class="c1">// Check if LLM chose to call a tool</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">toolCall</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="na">choices</span><span class="p">().</span><span class="na">getFirst</span><span class="p">().</span><span class="na">message</span><span class="p">().</span><span class="na">toolCalls</span><span class="p">().</span><span class="na">get</span><span class="p">().</span><span class="na">getFirst</span><span class="p">();</span>
+<span class="c1">// toolCall.function().name() → &quot;get_weather&quot;</span>
+<span class="c1">// toolCall.function().arguments() → &quot;{\&quot;city\&quot;:\&quot;Paris\&quot;}&quot;</span>
+
+<span class="c1">// Step 2: Application executes the requested tool with LLM-provided arguments</span>
+<span class="n">String</span><span class="w"> </span><span class="n">weatherResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getWeather</span><span class="p">(</span><span class="s">&quot;Paris&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// Call actual implementation with extracted city</span>
+
+<span class="c1">// Step 3: Send tool result back to LLM in a follow-up request</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">followUp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChatCompletionCreateParams</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">model</span><span class="p">(</span><span class="n">ChatModel</span><span class="p">.</span><span class="na">GPT_4O</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addMessage</span><span class="p">(</span><span class="n">ChatCompletionMessageParam</span><span class="p">.</span><span class="na">ofAssistant</span><span class="p">(</span>
+<span class="w">        </span><span class="n">response</span><span class="p">.</span><span class="na">choices</span><span class="p">().</span><span class="na">getFirst</span><span class="p">().</span><span class="na">message</span><span class="p">()))</span><span class="w">  </span><span class="c1">// LLM&#39;s tool request</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addMessage</span><span class="p">(</span><span class="n">ChatCompletionMessageParam</span><span class="p">.</span><span class="na">ofTool</span><span class="p">(</span><span class="n">toolCall</span><span class="p">.</span><span class="na">id</span><span class="p">(),</span><span class="w"> </span><span class="n">weatherResult</span><span class="p">))</span><span class="w">  </span><span class="c1">// Tool result</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="c1">// Step 4: LLM generates final answer using the tool result</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">finalResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">chat</span><span class="p">().</span><span class="na">completions</span><span class="p">().</span><span class="na">create</span><span class="p">(</span><span class="n">followUp</span><span class="p">);</span>
+<span class="c1">// Output: &quot;The weather in Paris is...&quot;</span>
+</code></pre></div>
+
+<h3>Embeddings</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// AutoGen/OpenAI: Build autonomous agents with tool calling</span>
+<span class="c1">// Embeddings API: convert text to dense vectors for semantic search or clustering</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.openai.models.*</span><span class="p">;</span>
+
+<span class="c1">// Create embedding request for multiple text inputs</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">embResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">embeddings</span><span class="p">().</span><span class="na">create</span><span class="p">(</span><span class="n">EmbeddingCreateParams</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">model</span><span class="p">(</span><span class="n">EmbeddingModel</span><span class="p">.</span><span class="na">TEXT_EMBEDDING_3_SMALL</span><span class="p">)</span><span class="w">  </span><span class="c1">// Embedding model: 1536 dims, fast, cost-effective</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addInput</span><span class="p">(</span><span class="s">&quot;Hello world&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// First text to embed</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addInput</span><span class="p">(</span><span class="s">&quot;Bonjour le monde&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Second text (French, similar meaning to first)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">());</span>
+
+<span class="c1">// Extract embedding vectors from response</span>
+<span class="c1">// Returns vector list for each input, ordered same as input order</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">embResponse</span><span class="p">.</span><span class="na">data</span><span class="p">().</span><span class="na">getFirst</span><span class="p">().</span><span class="na">embedding</span><span class="p">();</span>
+<span class="c1">// embedding → [0.0123, -0.0456, 0.0789, ...]  (1536 values)</span>
+<span class="c1">// Result: both texts produce similar vectors due to semantic equivalence</span>
+</code></pre></div>
+
+<h3>Vision</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// AutoGen/OpenAI: Build autonomous agents with tool calling</span>
+<span class="c1">// Vision API: analyze images with gpt-4o (multimodal model)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.openai.models.*</span><span class="p">;</span><span class="w">  </span><span class="c1">// Chat models, content parts</span>
+
+<span class="c1">// Create chat completion request with image content</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">visResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">chat</span><span class="p">().</span><span class="na">completions</span><span class="p">().</span><span class="na">create</span><span class="p">(</span><span class="n">ChatCompletionCreateParams</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">model</span><span class="p">(</span><span class="n">ChatModel</span><span class="p">.</span><span class="na">GPT_4O</span><span class="p">)</span><span class="w">  </span><span class="c1">// gpt-4o supports vision (see image, analyze, describe)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">addMessage</span><span class="p">(</span><span class="n">ChatCompletionMessageParam</span><span class="p">.</span><span class="na">ofUser</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">        </span><span class="n">ContentPart</span><span class="p">.</span><span class="na">ofText</span><span class="p">(</span><span class="s">&quot;What&#39;s in this image?&quot;</span><span class="p">),</span><span class="w">  </span><span class="c1">// Text question about image</span>
+<span class="w">        </span><span class="n">ContentPart</span><span class="p">.</span><span class="na">ofImageUrl</span><span class="p">(</span><span class="s">&quot;https://example.com/photo.jpg&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Image URL to analyze</span>
+<span class="w">    </span><span class="p">)))</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">());</span>
+
+<span class="c1">// Extract and print the vision model&#39;s response describing the image content</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visResponse</span><span class="p">.</span><span class="na">choices</span><span class="p">().</span><span class="na">getFirst</span><span class="p">().</span><span class="na">message</span><span class="p">().</span><span class="na">content</span><span class="p">().</span><span class="na">orElse</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">));</span>
+<span class="c1">// Returns: description of what&#39;s in the image (object detection, scene analysis, etc)</span>
+</code></pre></div>
+
+<hr />
+<p><strong>Next:</strong> <a href="21_enterprise_usecases.html">Chapter 21 — Enterprise GenAI Use Cases →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="19_llm_inferencing.html">← Ch 19</a>
+      <a class="nav-btn nav-next" href="21_enterprise_usecases.html">Ch 21 →</a>
+      <span class="nav-current">Chapter 20</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

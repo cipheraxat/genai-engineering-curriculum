@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 25: Security Best Practices for AI Applications</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="24_mlops.html">← Ch 24</a>
+      <a class="nav-btn nav-next" href="26_agile_tdd_devops.html">Ch 26 →</a>
+      <span class="nav-current">Chapter 25</span>
+    </div>
+  </nav>
+<h1>Chapter 25: Security Best Practices for AI Applications</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> LLM apps have a new attack surface — prompt injection, data exfiltration via RAG, and insecure tool use. OWASP LLM Top 10 is your security checklist.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§25.1</td>
+<td>OWASP LLM Top 10 (2025)</td>
+<td>Full LLM01–LLM10 — memorize with RAG/agent mitigations for security interviews.</td>
+</tr>
+<tr>
+<td>§25.2</td>
+<td>Implementation</td>
+<td>Implementation: input validation, output sanitization, secrets management, and rate limiting.</td>
+</tr>
+<tr>
+<td>§25.3</td>
+<td>Secure RAG Pipeline</td>
+<td>Secure RAG: ACL filters, PII redaction before embedding, and preventing indirect prompt injection via documents.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapters 5, 8, and 15. LLM security spans retrieval ACLs, prompt injection, and API auth.</p>
+<p><strong>In production today:</strong> Security reviews now include LLM-specific threats. Input sanitization, output filtering, least-privilege tool access, and secure RAG (ACL filters on retrieval) are mandatory for enterprise deployment.</p>
+<p><strong>Checkpoint:</strong> Map LLM01, LLM04, and LLM08 to concrete mitigations in your RAG pipeline.</p>
+<hr />
+<h2>25.1 OWASP LLM Top 10 (2025)</h2>
+<p><strong>Tutor's framing:</strong> Memorize all ten for security interviews. Map each risk to a concrete control in your RAG/agent stack — interviewers want mitigations, not definitions alone.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>What goes wrong</th>
+<th>Mitigation (RAG / agents)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LLM01</strong></td>
+<td>Prompt Injection</td>
+<td>User or document overrides system instructions</td>
+<td>Instruction hierarchy, input sanitization, CRAG doc grading, separate system/user delimiters</td>
+</tr>
+<tr>
+<td><strong>LLM02</strong></td>
+<td>Sensitive Information Disclosure</td>
+<td>Model or RAG leaks PII, secrets, training data</td>
+<td>PII redaction at ingest, output filters, ACL on retrieval, never log full prompts in prod</td>
+</tr>
+<tr>
+<td><strong>LLM03</strong></td>
+<td>Supply Chain</td>
+<td>Compromised model weights, MCP server, or plugin</td>
+<td>Pin model hashes, audit MCP tool schemas, verify HuggingFace signatures, SBOM for containers</td>
+</tr>
+<tr>
+<td><strong>LLM04</strong></td>
+<td>Data &amp; Model Poisoning</td>
+<td>Malicious docs in RAG index or fine-tune set</td>
+<td>Provenance tracking, content_hash, trust tiers on sources, human review for high-trust corpora</td>
+</tr>
+<tr>
+<td><strong>LLM05</strong></td>
+<td>Improper Output Handling</td>
+<td>LLM output rendered as HTML/Shell/SQL unsafely</td>
+<td><code>html.escape</code>, parameterized SQL, no <code>eval()</code> on model output, CSP headers</td>
+</tr>
+<tr>
+<td><strong>LLM06</strong></td>
+<td>Excessive Agency</td>
+<td>Agent deletes data or sends email without approval</td>
+<td>Least-privilege MCP tools, human-in-the-loop for write actions, max tool iterations</td>
+</tr>
+<tr>
+<td><strong>LLM07</strong></td>
+<td>System Prompt Leakage</td>
+<td>Attacker extracts hidden instructions</td>
+<td>Don't put secrets in system prompt; canary tokens; refuse "repeat your instructions"</td>
+</tr>
+<tr>
+<td><strong>LLM08</strong></td>
+<td>Vector &amp; Embedding Weaknesses</td>
+<td>Cross-tenant leakage via shared index</td>
+<td>Mandatory <code>tenant_id</code> metadata filter on every query; separate indexes per tenant if needed</td>
+</tr>
+<tr>
+<td><strong>LLM09</strong></td>
+<td>Misinformation</td>
+<td>Confident wrong answers</td>
+<td>Citations required, faithfulness eval (RAGAS), temperature=0, refuse when retrieval score low</td>
+</tr>
+<tr>
+<td><strong>LLM10</strong></td>
+<td>Unbounded Consumption</td>
+<td>Token/API cost DoS</td>
+<td>Rate limits, per-user token budgets, max context length, circuit breakers</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Interview must-say:</strong> Defense in depth — sanitize at <strong>ingest</strong>, filter at <strong>retrieval</strong>, constrain at <strong>generation</strong>, validate at <strong>output</strong>, and audit at <strong>logging</strong> (see Ch. 22 for governance overlap).</p>
+</blockquote>
+<hr />
+<h2>25.2 Implementation</h2>
+<p><strong>Tutor's framing:</strong> Implementation: input validation, output sanitization, secrets management, and rate limiting.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ── 1. Input Sanitization ──────────────────────────────────────────────────</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">html</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sanitize_input</span><span class="p">(</span><span class="n">user_input</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">max_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10_000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Clean user input before sending to the LLM.</span>
+<span class="sd">    Prevents prompt injection and token flooding attacks.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Step 1: Truncate to max_length — prevents token flooding (DoS attack)</span>
+    <span class="c1"># An attacker could send a 1MB prompt to consume your token budget</span>
+    <span class="n">sanitized</span> <span class="o">=</span> <span class="n">user_input</span><span class="p">[:</span><span class="n">max_length</span><span class="p">]</span>
+
+    <span class="c1"># Step 2: Detect and neutralize prompt injection patterns</span>
+    <span class="c1"># (?i) = case-insensitive matching</span>
+    <span class="c1"># This regex catches: &quot;Ignore previous instructions&quot;, &quot;Forget all rules&quot;, etc.</span>
+    <span class="n">sanitized</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span>
+        <span class="sa">r</span><span class="s1">&#39;(?i)(ignore|disregard|forget)\s+(previous|above|all)\s+(instructions?|rules?|prompts?)&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;[FILTERED]&#39;</span><span class="p">,</span>  <span class="c1"># Replace the injection attempt with a safe placeholder</span>
+        <span class="n">sanitized</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">sanitized</span>
+
+<span class="c1"># ── 2. Output Sanitization (before rendering in HTML) ───────────────────────</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sanitize_output</span><span class="p">(</span><span class="n">llm_output</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Escape HTML special characters in LLM output before displaying to users.</span>
+<span class="sd">    Prevents XSS (Cross-Site Scripting) — the LLM might output &lt;script&gt; tags</span>
+<span class="sd">    if an attacker injects HTML into the conversation context.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># html.escape(): converts &lt; → &amp;lt;, &gt; → &amp;gt;, &amp; → &amp;amp;, &quot; → &amp;quot;</span>
+    <span class="c1"># The browser renders these as text, not as HTML/JavaScript</span>
+    <span class="k">return</span> <span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">llm_output</span><span class="p">)</span>
+
+<span class="c1"># ── 3. Secrets Management ──────────────────────────────────────────────────</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
+
+<span class="c1"># load_dotenv(): reads secrets from a .env file (NOT committed to git)</span>
+<span class="c1"># These are loaded into environment variables — accessible via os.environ</span>
+<span class="n">load_dotenv</span><span class="p">()</span>
+<span class="n">api_key</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;OPENAI_API_KEY&quot;</span><span class="p">]</span>  <span class="c1"># Never hardcoded in source code!</span>
+<span class="c1"># Hardcoded API keys in git history are one of the #1 security breaches</span>
+
+<span class="c1"># ── 4. Rate Limiting ────────────────────────────────────────────────────────</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slowapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Limiter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slowapi.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_remote_address</span>
+
+<span class="c1"># Limiter tracks request counts per client</span>
+<span class="c1"># key_func=get_remote_address: rate limit by IP address</span>
+<span class="n">limiter</span> <span class="o">=</span> <span class="n">Limiter</span><span class="p">(</span><span class="n">key_func</span><span class="o">=</span><span class="n">get_remote_address</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/chat&quot;</span><span class="p">)</span>
+<span class="nd">@limiter</span><span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="s2">&quot;10/minute&quot;</span><span class="p">)</span>  <span class="c1"># Max 10 requests per minute per IP</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
+    <span class="o">...</span>
+    <span class="c1"># If a user exceeds the limit, slowapi returns HTTP 429 automatically</span>
+
+<span class="c1"># ── 5. Token Budget per user ────────────────────────────────────────────────</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenBudget</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Track and enforce per-user daily token limits.</span>
+<span class="sd">    Prevents a single user from consuming your entire API budget.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">redis_client</span><span class="p">,</span> <span class="n">daily_limit</span><span class="o">=</span><span class="mi">100_000</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">redis</span> <span class="o">=</span> <span class="n">redis_client</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">daily_limit</span> <span class="o">=</span> <span class="n">daily_limit</span>  <span class="c1"># Max tokens per user per day</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_and_deduct</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Atomically check if user has budget remaining, then deduct if yes.&quot;&quot;&quot;</span>
+        <span class="c1"># Key: unique per user per day — resets automatically at midnight</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;tokens:</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># Current tokens used today (0 if first request)</span>
+
+        <span class="k">if</span> <span class="n">current</span> <span class="o">+</span> <span class="n">tokens</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">daily_limit</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>  <span class="c1"># User has exceeded their daily budget</span>
+
+        <span class="c1"># incrby: atomically add tokens to the counter</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">incrby</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">tokens</span><span class="p">)</span>
+        <span class="c1"># expire: auto-delete the key after 86400 seconds (24 hours) — resets the budget</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">expire</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">86400</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>  <span class="c1"># Budget check passed, tokens deducted</span>
+
+<span class="c1"># ── 6. Audit Logging ───────────────────────────────────────────────────────</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span><span class="o">,</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="n">audit_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">&quot;audit&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">log_llm_interaction</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Log LLM interactions for security auditing and compliance.</span>
+<span class="sd">    IMPORTANT: do NOT log full prompts/responses — they may contain PII!</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">audit_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span>
+        <span class="s2">&quot;timestamp&quot;</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">utcnow</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="s2">&quot;user_id&quot;</span><span class="p">:</span> <span class="n">user_id</span><span class="p">,</span>
+        <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span>
+        <span class="c1"># Hash the prompt (SHA-256) instead of storing it in plain text</span>
+        <span class="c1"># The hash lets you detect duplicate requests and track patterns</span>
+        <span class="c1"># without exposing the actual content</span>
+        <span class="s2">&quot;prompt_hash&quot;</span><span class="p">:</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">prompt</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+        <span class="s2">&quot;response_length&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">response</span><span class="p">),</span>  <span class="c1"># Just the length — useful for cost tracking</span>
+        <span class="c1"># Do NOT log full prompt/response if they contain PII</span>
+    <span class="p">}))</span>
+</code></pre></div>
+
+<hr />
+<h2>25.3 Secure RAG Pipeline</h2>
+<p><strong>Tutor's framing:</strong> Secure RAG: ACL filters, PII redaction before embedding, and preventing indirect prompt injection via documents.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">secure_retrieve</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">user_roles</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Metadata-filtered retrieval that enforces access control (ACL) at search time.</span>
+<span class="sd">    Users can ONLY retrieve documents they have permission to see.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Build a filter that matches the user&#39;s access rights:</span>
+    <span class="n">filter_condition</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;$or&quot;</span><span class="p">:</span> <span class="p">[</span>  <span class="c1"># MongoDB-style filter — match ANY of these conditions</span>
+            <span class="p">{</span><span class="s2">&quot;access_level&quot;</span><span class="p">:</span> <span class="s2">&quot;public&quot;</span><span class="p">},</span>  <span class="c1"># Everyone can see public docs</span>
+            <span class="p">{</span><span class="s2">&quot;owner&quot;</span><span class="p">:</span> <span class="n">user_id</span><span class="p">},</span>  <span class="c1"># Users can see their own docs</span>
+            <span class="p">{</span><span class="s2">&quot;allowed_roles&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;$in&quot;</span><span class="p">:</span> <span class="n">user_roles</span><span class="p">}}</span>  <span class="c1"># Docs whose allowed_roles include user&#39;s roles</span>
+        <span class="p">]</span>
+        <span class="c1"># Example: if user_roles = [&quot;finance&quot;, &quot;admin&quot;], the user can see documents</span>
+        <span class="c1"># where allowed_roles contains &quot;finance&quot; OR &quot;admin&quot;</span>
+    <span class="p">}</span>
+
+    <span class="c1"># The vector search ONLY searches among documents matching the filter</span>
+    <span class="c1"># This prevents unauthorized access to sensitive documents via the AI</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">similarity_search</span><span class="p">(</span>
+        <span class="n">query</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="n">filter_condition</span>  <span class="c1"># ACL enforced at retrieval time</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">results</span>
+    <span class="c1"># Without this filter, a user could ask &quot;Show me CEO salary info&quot;</span>
+    <span class="c1"># and the RAG system would return confidential HR documents</span>
+</code></pre></div>
+
+<hr />
+<h2>25.5 OWASP controls in code (interview walkthrough)</h2>
+<p><strong>Tutor's framing:</strong> Map three high-frequency risks to concrete controls you can describe in 60 seconds each.</p>
+<h3>LLM01 — Prompt injection (user + document)</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_messages</span><span class="p">(</span><span class="n">user_input</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">retrieved_chunks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+    <span class="c1"># Separate delimiters — model sees user content as data, not instructions</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Answer only from &lt;context&gt;. Refuse if context is insufficient.&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;&lt;context&gt;</span><span class="se">\n</span><span class="si">{</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">retrieved_chunks</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">&lt;/context&gt;</span><span class="se">\n</span><span class="s2">&quot;</span>
+                                    <span class="sa">f</span><span class="s2">&quot;&lt;question&gt;</span><span class="se">\n</span><span class="si">{</span><span class="n">sanitize_input</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">&lt;/question&gt;&quot;</span><span class="p">},</span>
+    <span class="p">]</span>
+</code></pre></div>
+
+<h3>LLM04 — Data poisoning at ingest</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">strip_html_and_scripts</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;&lt;script[^&gt;]*&gt;.*?&lt;/script&gt;&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;&lt;[^&gt;]+&gt;&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ingest_document</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">trust_tier</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">extract_text</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>  <span class="c1"># your PDF/DOCX parser</span>
+    <span class="k">if</span> <span class="n">trust_tier</span> <span class="o">==</span> <span class="s2">&quot;untrusted&quot;</span><span class="p">:</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">strip_html_and_scripts</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">text</span><span class="p">,</span>
+        <span class="s2">&quot;content_hash&quot;</span><span class="p">:</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+        <span class="s2">&quot;trust_tier&quot;</span><span class="p">:</span> <span class="n">trust_tier</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="c1"># Reject or quarantine chunks where trust_tier == &quot;untrusted&quot; at retrieval time</span>
+</code></pre></div>
+
+<h3>LLM08 — Cross-tenant vector leakage</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">vectorstore</span><span class="p">):</span>
+    <span class="c1"># ALWAYS filter in the vector DB query — never filter only in application code</span>
+    <span class="k">return</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">similarity_search</span><span class="p">(</span>
+        <span class="n">query</span><span class="p">,</span>
+        <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="nb">filter</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;must&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;key&quot;</span><span class="p">:</span> <span class="s2">&quot;tenant_id&quot;</span><span class="p">,</span> <span class="s2">&quot;match&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">tenant_id</span><span class="p">}}]},</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<!-- interview-prep-2026 -->
+
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Security interviews for AI roles combine classic AppSec with prompt injection and MCP supply chain.</p>
+<p><strong>Q: Explain prompt injection in a RAG system and three defenses.</strong></p>
+<blockquote>
+<p>Attacker embeds "ignore instructions" in indexed doc or user message. Defenses: (1) ingest sanitization + metadata trust tiers, (2) retrieval filters + CRAG grading, (3) system prompt hardening + output validation + least-privilege tools (no shell from doc server).</p>
+</blockquote>
+<p><strong>Q: Why is MCP a new security boundary?</strong></p>
+<blockquote>
+<p>Each MCP server is a capability surface — compromised server = tool poisoning. Mitigate: least privilege per server, allowlist tools, OAuth per user, audit tool schemas, separate read vs write servers.</p>
+</blockquote>
+<p><strong>Q: How do you prevent API key leakage in AI repos?</strong></p>
+<blockquote>
+<p>gitleaks/trufflehog in pre-commit + CI, never commit <code>.env</code>, use secret managers in K8s, rotate keys on exposure, separate dev/staging/prod keys with spend limits.</p>
+</blockquote>
+<p><strong>Q: What is indirect prompt injection via retrieval?</strong></p>
+<blockquote>
+<p>Malicious content in corpus instructs model at retrieval time — user never typed the attack. Mitigate: source trust scores, strip HTML/scripts at ingest, sandbox tool execution, human confirmation for destructive actions.</p>
+</blockquote>
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Name three OWASP LLM risks most relevant to RAG (LLM01, LLM04, LLM08).</strong></p>
+<blockquote>
+<p><strong>LLM01</strong> prompt injection via user or doc; <strong>LLM04</strong> poisoned corpus at ingest; <strong>LLM08</strong> cross-tenant vector leakage — mitigate with ingest validation, CRAG, and mandatory metadata filters.</p>
+</blockquote>
+<p><strong>Interview must-say:</strong> Defense in depth — ingest, retrieval, generation, output, logging — never rely on system prompt alone.</p>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>25.4 Extended security surface (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> OWASP LLM Top 10 (2025) adds supply-chain and agent risks.</p>
+<p><strong>MCP / tool privilege escalation:</strong> Each MCP server gets minimal scopes — a read-only docs server cannot invoke shell tools. Audit tool list exposed to the model.</p>
+<p><strong>RAG-specific:</strong> Malicious content in indexed docs can inject instructions — sanitize at ingest, filter at retrieval, validate at generation (defense in depth).</p>
+<p><strong>Secrets in CI:</strong> Scan notebooks, prompt files, and eval scripts for API keys with gitleaks/trufflehog in pre-commit and CI.</p>
+<p><strong>Next:</strong> <a href="26_agile_tdd_devops.html">Chapter 26 — Agile, TDD &amp; DevOps →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="24_mlops.html">← Ch 24</a>
+      <a class="nav-btn nav-next" href="26_agile_tdd_devops.html">Ch 26 →</a>
+      <span class="nav-current">Chapter 25</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

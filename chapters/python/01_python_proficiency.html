@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 1: Python Proficiency for GenAI</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <span class="nav-btn nav-disabled">← Prev</span>
+      <a class="nav-btn nav-next" href="02_javascript_frontend.html">Ch 2 →</a>
+      <span class="nav-current">Chapter 1</span>
+    </div>
+  </nav>
+<h1>Chapter 1: Python Proficiency for GenAI</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> Welcome to the first chapter. Before we touch LangChain, RAG, or agents, we build the Python foundation that every production AI system runs on. Think of this chapter as learning to drive before entering a race — the race is GenAI engineering; Python is the vehicle.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<p>By the end, you should be able to explain <em>why</em> each pattern exists in real AI systems, not just copy syntax:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Skill you gain</th>
+<th>Where it shows up in production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§1.0</td>
+<td>Orient yourself in the 2025–2026 AI stack</td>
+<td>Architecture discussions, interviews</td>
+</tr>
+<tr>
+<td>§1.1 Async</td>
+<td>Run 10 LLM calls without waiting 10×</td>
+<td>Batch embedding, parallel tool calls</td>
+</tr>
+<tr>
+<td>§1.2 Generators</td>
+<td>Stream tokens to the UI</td>
+<td>Chat apps, SSE endpoints</td>
+</tr>
+<tr>
+<td>§1.3 Pydantic</td>
+<td>Parse unreliable LLM JSON safely</td>
+<td>Structured outputs, tool schemas</td>
+</tr>
+<tr>
+<td>§1.4 Decorators</td>
+<td>Wrap retry/cache/tool logic</td>
+<td>LangChain <code>@tool</code>, FastAPI routes</td>
+</tr>
+<tr>
+<td>§1.5 Context managers</td>
+<td>Guarantee cleanup on failure</td>
+<td>DB connections, model loading</td>
+</tr>
+<tr>
+<td>§1.6–1.9</td>
+<td>Types, pipelines, error handling</td>
+<td>Every service you'll ship</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> None — entry chapter for the Python track.</p>
+<p><strong>Checkpoint:</strong> If you can write an async FastAPI endpoint that streams an LLM response, validates the output with Pydantic, and retries on rate limits — you've absorbed the core of this chapter.</p>
+<hr />
+<h2>1.0 The AI Engineering Landscape (2025–2026)</h2>
+<p>If you learned AI in 2023, the world looked like this: call GPT-4, paste a prompt, hope for the best. That era is over. In 2025–2026, <strong>AI engineering</strong> means designing <em>systems</em> — not tuning a single prompt.</p>
+<p>Here is what is actually happening in industry right now, and why this chapter matters.</p>
+<h3>From "chat with a model" to compound AI systems</h3>
+<p>Production apps rarely call one LLM once. They chain retrieval, routing, tool use, validation, and logging. Researchers call these <strong>compound AI systems</strong>: an LLM at the center, surrounded by retrieval, memory, evaluators, and guardrails.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">User</span> <span class="n">request</span>
+  → [<span class="n">Router</span>]           <span class="nb">pick</span> <span class="n">the</span> <span class="nb">right</span> <span class="n">workflow</span> <span class="o">or</span> <span class="n">knowledge</span> <span class="nb">base</span>
+  → [<span class="n">Retrieve</span>]         <span class="n">RAG:</span> <span class="n">pull</span> <span class="n">fresh</span> <span class="n">docs</span> <span class="nb">from</span> <span class="n">your</span> <span class="n">data</span> (<span class="nb">not</span> <span class="n">model</span> <span class="n">memory</span>)
+  → [<span class="n">Reason</span> / <span class="n">Act</span>]     <span class="n">agent</span> <span class="n">loop:</span> <span class="nb">plan</span> → <span class="n">call</span> <span class="n">tools</span> → <span class="n">observe</span> → <span class="k">repeat</span>
+  → [<span class="n">Validate</span>]         <span class="n">structured</span> <span class="n">output</span>, <span class="n">faithfulness</span> <span class="n">check</span>, <span class="nb">block</span> <span class="n">bad</span> <span class="n">answers</span>
+  → [<span class="n">Log</span> &amp; <span class="n">evaluate</span>]   <span class="n">trace</span> <span class="n">every</span> <span class="n">step</span> <span class="k">for</span> <span class="n">debugging</span> <span class="o">and</span> <span class="n">compliance</span>
+</code></pre></div>
+
+<p>Your Python skills — async for parallel steps, generators for streaming, Pydantic for validation — are what make each box in that diagram reliable.</p>
+<h3>What's changed since the early LLM boom</h3>
+<p><strong>RAG is the default, not an experiment.</strong> Enterprises ground answers in internal docs, wikis, and databases. Frozen model weights cannot know your Q4 refund policy; retrieval at query time can. Hybrid search (semantic + keyword) and reranking are standard in serious deployments.</p>
+<p><strong>Agents are real, but they need engineering discipline.</strong> Autonomous loops that call APIs, query databases, and send emails are shipping — but successful teams treat agents as <strong>state machines</strong> with explicit steps, timeouts, and human-in-the-loop fallbacks. Free-form "let the model figure it out" chains break in production.</p>
+<p><strong>MCP (Model Context Protocol) is becoming the USB-C of tools.</strong> Instead of every framework inventing its own tool format, MCP standardizes how LLMs connect to Slack, GitHub, databases, and internal APIs. You'll see it in Chapter 4; Python is how most MCP servers are built.</p>
+<p><strong>Multimodal is production-normal.</strong> Text-only chat was phase one. Vision (PDFs, screenshots, diagrams), speech, and video understanding are now first-class in major APIs. Python SDKs expose these through the same async patterns you'll learn in §1.1.</p>
+<p><strong>Open-source models changed the build-vs-buy math.</strong> Llama, Mistral, DeepSeek, and others deliver strong performance at a fraction of proprietary API cost. Many teams run a small open model for retrieval/routing and a larger model for final generation — Python orchestrates both.</p>
+<p><strong>Evaluation and observability are non-negotiable.</strong> "It looks good in the demo" is not a ship criterion. Teams log retrieval quality, latency, cost per request, and faithfulness scores (tools like RAGAS). You cannot improve what you do not measure.</p>
+<p><strong>Governance moved from slide decks to code.</strong> Access control on retrieved documents, PII redaction before embedding, audit trails for agent actions — these are engineering tasks, not policy PDFs.</p>
+<h3>Why Python still wins for AI engineering</h3>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Role in AI today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Python</strong></td>
+<td>LLM SDKs, LangChain/LangGraph, RAG pipelines, PyTorch, eval tooling — <strong>primary language for AI engineers</strong></td>
+</tr>
+<tr>
+<td>TypeScript</td>
+<td>Frontend chat UIs, some edge/serverless AI (Vercel AI SDK)</td>
+</tr>
+<tr>
+<td>Java/Kotlin</td>
+<td>Enterprise backends integrating AI via LangChain4j, Spring (this course has a Java track too)</td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>Vector extensions (pgvector), feature stores, analytics on AI logs</td>
+</tr>
+</tbody>
+</table>
+<p>Nearly every library you'll use in this course — OpenAI SDK, LangChain, Transformers, FastAPI — is <strong>Python-first</strong>. The patterns in this chapter (async I/O, streaming, typed data models) appear in every subsequent chapter.</p>
+<h3>How this chapter fits the full course</h3>
+<div class="codehilite"><pre><span></span><code>Chapter 1 (you are here)  →  Python foundations
+Chapter 3–4               →  LangChain, LangGraph, MCP
+Chapter 5                 →  RAG architectures
+Chapter 7+                →  Evaluation, deployment, MLOps
+</code></pre></div>
+
+<p>We start with Python because every layer above assumes you can read and write async services, stream responses, and validate structured data. Skip this chapter and the later ones feel like magic incantations instead of engineering.</p>
+<h3>Your first mental model: the AI engineer's job</h3>
+<p>An AI engineer in 2026 is not "the person who writes prompts." You are the person who:</p>
+<ol>
+<li><strong>Connects</strong> models to company data (RAG, MCP tools, APIs)</li>
+<li><strong>Orchestrates</strong> multi-step workflows (agents, routers, fallbacks)</li>
+<li><strong>Guarantees</strong> reliability (retries, timeouts, structured outputs, evals)</li>
+<li><strong>Ships</strong> observable, cost-aware services (logging, caching, batching)</li>
+</ol>
+<p>Everything below teaches the Python mechanics for those four responsibilities. Read the code, run it, break it, fix it — that's how you'll learn.</p>
+<hr />
+<h2>1.1 Async Programming — Critical for LLM Calls</h2>
+<p><strong>Tutor's framing:</strong> Every LLM API call is a network round-trip. If you process 100 documents sequentially, you wait 100× the latency. Async lets Python fire many requests concurrently while waiting on I/O — the single biggest throughput win in AI backends.</p>
+<p>LLM API calls are <strong>I/O-bound</strong> (waiting for network). Async lets you fire multiple calls concurrently instead of waiting one-by-one.</p>
+<h3>Why sync is slow for LLM calls</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="c1"># Create a synchronous OpenAI client (blocks on each call)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="c1"># SLOW: Sequential — each call blocks until the previous one finishes</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sequential_calls</span><span class="p">():</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># This loop waits ~2s for each API call before starting the next</span>
+    <span class="c1"># Total time = 2s + 2s + 2s = ~6s (all wasted waiting for the network)</span>
+    <span class="k">for</span> <span class="n">prompt</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;Explain gravity&quot;</span><span class="p">,</span> <span class="s2">&quot;Explain photosynthesis&quot;</span><span class="p">,</span> <span class="s2">&quot;Explain TCP/IP&quot;</span><span class="p">]:</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span>
+            <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}]</span>
+            <span class="c1"># .create() BLOCKS here — Python sits idle waiting for OpenAI&#39;s server</span>
+        <span class="p">)</span>
+        <span class="c1"># .choices[0] → first completion choice (there&#39;s usually only one)</span>
+        <span class="c1"># .message.content → the actual text the model generated</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Sequential: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>  <span class="c1"># ~6s (2s × 3)</span>
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<h3>The async solution: <code>asyncio.gather</code></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncOpenAI</span>
+
+<span class="c1"># AsyncOpenAI is the async version of the client — its methods return coroutines</span>
+<span class="c1"># A coroutine is a function that can be paused and resumed (not blocking)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">AsyncOpenAI</span><span class="p">()</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_parallel</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fire multiple LLM calls concurrently — 3x faster than sequential.&quot;&quot;&quot;</span>
+    <span class="n">prompts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Explain gravity&quot;</span><span class="p">,</span> <span class="s2">&quot;Explain photosynthesis&quot;</span><span class="p">,</span> <span class="s2">&quot;Explain TCP/IP&quot;</span><span class="p">]</span>
+
+    <span class="c1"># Build a list of coroutines (NOT started yet — just scheduled)</span>
+    <span class="c1"># Each item is a &quot;task description&quot; — like sending 3 letters before waiting for replies</span>
+    <span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>      <span class="c1"># Returns a coroutine, does NOT run yet</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span>
+            <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">p</span><span class="p">}]</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prompts</span>
+    <span class="p">]</span>
+
+    <span class="c1"># asyncio.gather(*tasks):</span>
+    <span class="c1">#   - Starts ALL 3 tasks simultaneously (all 3 network requests go out at once)</span>
+    <span class="c1">#   - Waits until ALL of them complete</span>
+    <span class="c1">#   - Returns a list of results in the same order as the input tasks</span>
+    <span class="c1"># *tasks unpacks the list: gather(task1, task2, task3)</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">)</span>   <span class="c1"># Total time ≈ max(2s, 2s, 2s) = ~2s</span>
+
+    <span class="c1"># List comprehension: extract the text content from each response object</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]</span>
+
+<span class="c1"># asyncio.run() creates an event loop, runs the coroutine, then closes the loop</span>
+<span class="c1"># This is the entry point — you must call this to actually execute async code</span>
+<span class="n">responses</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">generate_parallel</span><span class="p">())</span>
+</code></pre></div>
+
+<h3>Handling partial failures with <code>asyncio.gather</code></h3>
+<div class="codehilite"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">safe_parallel</span><span class="p">(</span><span class="n">prompts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return None for failed calls instead of crashing the entire batch.&quot;&quot;&quot;</span>
+    <span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span>
+            <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">p</span><span class="p">}]</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prompts</span>
+    <span class="p">]</span>
+
+    <span class="c1"># return_exceptions=True changes gather&#39;s behavior:</span>
+    <span class="c1">#   Default (False): if ANY task raises, gather immediately raises too (crashing all)</span>
+    <span class="c1">#   With True: exceptions are returned AS VALUES in the results list instead of raised</span>
+    <span class="c1"># This lets us handle each failure individually without losing successful results</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">,</span> <span class="n">return_exceptions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">output</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+        <span class="c1"># isinstance checks if r is an exception object (any exception type)</span>
+        <span class="c1"># This is how we detect which tasks failed vs. succeeded</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed: </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>        <span class="c1"># Use None as a sentinel for &quot;this call failed&quot;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># r is a successful response object — extract the text</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">output</span>
+</code></pre></div>
+
+<h3>Background tasks with <code>asyncio.create_task</code></h3>
+<div class="codehilite"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">process_document</span><span class="p">(</span><span class="n">doc_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Kick off background embedding while continuing other work.&quot;&quot;&quot;</span>
+
+    <span class="c1"># asyncio.create_task() schedules embed_document to run concurrently</span>
+    <span class="c1"># BUT we don&#39;t await it here — Python moves to the next line immediately</span>
+    <span class="c1"># Think of it as: &quot;start this in the background, I&#39;ll check results later&quot;</span>
+    <span class="n">embedding_task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">embed_document</span><span class="p">(</span><span class="n">doc_id</span><span class="p">))</span>
+
+    <span class="c1"># While embedding is running in the background (network request in flight),</span>
+    <span class="c1"># we await fetch_metadata — another async call that runs concurrently</span>
+    <span class="c1"># This is like starting two downloads at the same time</span>
+    <span class="n">metadata</span> <span class="o">=</span> <span class="k">await</span> <span class="n">fetch_metadata</span><span class="p">(</span><span class="n">doc_id</span><span class="p">)</span>
+
+    <span class="c1"># NOW we wait for the embedding to finish (it may already be done!)</span>
+    <span class="c1"># If it finished while we were fetching metadata, this returns instantly</span>
+    <span class="n">embedding</span> <span class="o">=</span> <span class="k">await</span> <span class="n">embedding_task</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;metadata&quot;</span><span class="p">:</span> <span class="n">metadata</span><span class="p">,</span> <span class="s2">&quot;embedding&quot;</span><span class="p">:</span> <span class="n">embedding</span><span class="p">}</span>
+</code></pre></div>
+
+<h3>Async iterators — consuming streams</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_with_accumulation</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Stream tokens and also return the full response.&quot;&quot;&quot;</span>
+    <span class="n">full_response</span> <span class="o">=</span> <span class="p">[]</span>   <span class="c1"># Accumulate all tokens here to build the final string</span>
+
+    <span class="c1"># stream=True tells OpenAI to send tokens as they&#39;re generated (Server-Sent Events)</span>
+    <span class="c1"># Instead of waiting for the full response, we get partial chunks immediately</span>
+    <span class="n">stream</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+        <span class="n">stream</span><span class="o">=</span><span class="kc">True</span>       <span class="c1"># Without this, the API waits for the full response before sending</span>
+    <span class="p">)</span>
+
+    <span class="c1"># async for works like a regular for loop but yields control between iterations</span>
+    <span class="c1"># Each &#39;chunk&#39; is a small piece of the response (often 1-5 tokens)</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="c1"># delta is the NEW content in this chunk (can be None at start/end)</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span>
+        <span class="k">if</span> <span class="n">delta</span><span class="p">:</span>                             <span class="c1"># Skip empty/None chunks</span>
+            <span class="n">full_response</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span>       <span class="c1"># Save for return value</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># end=&quot;&quot; prevents newline; flush forces immediate display</span>
+
+    <span class="nb">print</span><span class="p">()</span>  <span class="c1"># Print a newline after all tokens are done (cursor was left at end of last token)</span>
+    <span class="k">return</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">full_response</span><span class="p">)</span>  <span class="c1"># Combine all tokens into one complete string</span>
+</code></pre></div>
+
+<p><strong>Key async patterns:</strong>
+| Pattern | Use Case |
+|---|---|
+| <code>await</code> | Wait for a single coroutine |
+| <code>asyncio.gather()</code> | Run multiple coroutines in parallel |
+| <code>asyncio.gather(return_exceptions=True)</code> | Parallel, tolerating partial failures |
+| <code>asyncio.create_task()</code> | Fire-and-forget background work |
+| <code>async for</code> | Iterate over async streams (SSE, websockets) |
+| <code>asyncio.run()</code> | Entry point — runs the event loop |
+| <code>asyncio.wait_for(coro, timeout=5)</code> | Timeout on a single coroutine |</p>
+<blockquote>
+<p><strong>Interview Q:</strong> "What's the difference between <code>asyncio.gather</code> and <code>asyncio.create_task</code>?"
+- <code>gather</code> runs coroutines concurrently AND awaits all of them to complete before continuing
+- <code>create_task</code> schedules a coroutine to run but you can continue working; await it later (or not at all)</p>
+</blockquote>
+<hr />
+<h2>1.2 Generators &amp; Streaming — Token-by-Token Output</h2>
+<p><strong>Tutor's framing:</strong> Users expect ChatGPT-style typing indicators, not a 30-second blank screen. Generators let you <strong>yield</strong> tokens as the model produces them — the standard pattern behind every modern chat UI and SSE endpoint.</p>
+<h3>Basic generator vs. regular function</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Regular function — loads EVERYTHING into memory before returning</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_all_chunks</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="c1"># split() creates the ENTIRE list at once before returning</span>
+    <span class="c1"># For 1000 sentences = 1000 strings all in RAM simultaneously</span>
+    <span class="k">return</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;. &quot;</span><span class="p">)</span>  <span class="c1"># Builds the whole list in RAM</span>
+
+<span class="c1"># Generator function — &#39;yield&#39; makes this a generator (not a regular function)</span>
+<span class="c1"># When called, it returns a generator OBJECT — no code runs yet</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">stream_chunks</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;. &quot;</span><span class="p">):</span>
+        <span class="c1"># &#39;yield&#39; is like a pausable return:</span>
+        <span class="c1">#   1. Sends the value to the caller</span>
+        <span class="c1">#   2. Pauses execution here</span>
+        <span class="c1">#   3. When caller asks for next value, resumes from this exact line</span>
+        <span class="k">yield</span> <span class="n">sentence</span>  <span class="c1"># Pauses here, caller gets the value, then resumes</span>
+
+<span class="c1"># The caller uses &#39;for&#39; to pull values one at a time</span>
+<span class="c1"># At any moment, only ONE sentence is in memory (not all 1000)</span>
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream_chunks</span><span class="p">(</span><span class="n">long_text</span><span class="p">):</span>
+    <span class="n">send_to_client</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>  <span class="c1"># Process each chunk as it arrives, before getting the next</span>
+</code></pre></div>
+
+<h3>Streaming LLM tokens</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stream_response</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Yield tokens as they arrive — crucial for chat UIs.&quot;&quot;&quot;</span>
+    <span class="c1"># stream=True: OpenAI sends chunks as the model generates them</span>
+    <span class="c1"># Without this, API waits until generation is COMPLETE (slow for chat UI)</span>
+    <span class="n">stream</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+        <span class="n">stream</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="c1"># The stream object is itself iterable — each iteration gives one chunk</span>
+    <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="c1"># delta.content is the NEW text in this chunk</span>
+        <span class="c1"># It can be None (first chunk, last chunk, or metadata-only chunks)</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span>
+        <span class="k">if</span> <span class="n">delta</span><span class="p">:</span>
+            <span class="c1"># &#39;yield&#39; makes this a GENERATOR function</span>
+            <span class="c1"># The function pauses here and returns delta to the caller</span>
+            <span class="c1"># When caller asks for the next token, execution resumes after this line</span>
+            <span class="k">yield</span> <span class="n">delta</span>
+
+<span class="c1"># Calling stream_response() returns a generator object (no code runs yet)</span>
+<span class="c1"># The &#39;for&#39; loop drives it: each iteration calls next() → resumes after yield</span>
+<span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">stream_response</span><span class="p">(</span><span class="s2">&quot;Write a haiku about AI&quot;</span><span class="p">):</span>
+    <span class="c1"># end=&quot;&quot; prevents Python from adding a newline after each token</span>
+    <span class="c1"># flush=True forces immediate output (otherwise terminal buffers and shows all at once)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Generator pipelines (composable processing)</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">tokenize_stream</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Stage 1: Source — generate tokens from LLM and yield them one by one.&quot;&quot;&quot;</span>
+    <span class="n">stream</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+        <span class="n">stream</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="c1"># Only yield non-empty delta content (skip None/metadata chunks)</span>
+        <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span>  <span class="c1"># Produces tokens one at a time</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">filter_pii</span><span class="p">(</span><span class="n">tokens</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Stage 2: Transformer — accepts a token stream, yields a cleaned token stream.</span>
+<span class="sd">    Receives tokens from ANY generator (not tightly coupled to tokenize_stream).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+    <span class="n">buffer</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>          <span class="c1"># &#39;tokens&#39; is any iterable — pulls from tokenize_stream</span>
+        <span class="n">buffer</span> <span class="o">+=</span> <span class="n">token</span>            <span class="c1"># Accumulate token into buffer (email may span multiple tokens)</span>
+        <span class="c1"># Replace any complete email address pattern with the placeholder [EMAIL]</span>
+        <span class="c1"># re.sub returns the cleaned string (or original if no match)</span>
+        <span class="n">cleaned</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b&#39;</span><span class="p">,</span>
+                         <span class="s1">&#39;[EMAIL]&#39;</span><span class="p">,</span> <span class="n">buffer</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">cleaned</span>              <span class="c1"># Pass the (possibly cleaned) token downstream</span>
+        <span class="n">buffer</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>                <span class="c1"># Reset buffer for next token</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">log_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">log_func</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Stage 3: Observer — passes tokens through unchanged but records metrics.&quot;&quot;&quot;</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>          <span class="c1"># Pull from filter_pii (which pulls from tokenize_stream)</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>        <span class="c1"># Count characters for analytics</span>
+        <span class="k">yield</span> <span class="n">token</span>                <span class="c1"># Pass the token downstream unchanged</span>
+    <span class="c1"># This runs AFTER all tokens are exhausted (the for loop ends)</span>
+    <span class="n">log_func</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Total chars streamed: </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Build the pipeline by nesting generators:</span>
+<span class="c1">#   tokenize_stream → filter_pii → log_tokens</span>
+<span class="c1"># Nothing runs yet! This just sets up the chain of generators</span>
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">log_tokens</span><span class="p">(</span><span class="n">filter_pii</span><span class="p">(</span><span class="n">tokenize_stream</span><span class="p">(</span><span class="s2">&quot;Tell me about the user&quot;</span><span class="p">)),</span> <span class="nb">print</span><span class="p">)</span>
+
+<span class="c1"># NOW execution starts — each next() call ripples up the chain:</span>
+<span class="c1"># send_to_frontend asks log_tokens for a token</span>
+<span class="c1"># → log_tokens asks filter_pii for a token</span>
+<span class="c1"># → filter_pii asks tokenize_stream for a token</span>
+<span class="c1"># → tokenize_stream asks OpenAI for the next chunk</span>
+<span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">pipeline</span><span class="p">:</span>
+    <span class="n">send_to_frontend</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Async generator version (for FastAPI streaming)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncOpenAI</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+<span class="n">async_client</span> <span class="o">=</span> <span class="n">AsyncOpenAI</span><span class="p">()</span>  <span class="c1"># Async client — required inside async functions</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_llm</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Async generator — yields SSE-formatted chunks.</span>
+<span class="sd">    &#39;async def&#39; + &#39;yield&#39; = async generator (can be iterated with &#39;async for&#39;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># &#39;await&#39; pauses here until OpenAI returns the stream object</span>
+    <span class="c1"># stream=True: OpenAI sends data as it generates (Server-Sent Events protocol)</span>
+    <span class="n">stream</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+        <span class="n">stream</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="c1"># &#39;async for&#39; is like &#39;for&#39; but releases the event loop between iterations</span>
+    <span class="c1"># This lets other requests be processed while waiting for the next chunk</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+            <span class="c1"># SSE (Server-Sent Events) format requires this exact structure:</span>
+            <span class="c1"># &quot;data: &lt;payload&gt;\n\n&quot; — the double newline signals end of one event</span>
+            <span class="c1"># The browser&#39;s EventSource API parses this automatically</span>
+            <span class="k">yield</span> <span class="sa">f</span><span class="s2">&quot;data: </span><span class="si">{</span><span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+
+    <span class="c1"># Signal to the client that the stream is complete</span>
+    <span class="c1"># Many frontend libraries check for this sentinel value</span>
+    <span class="k">yield</span> <span class="s2">&quot;data: [DONE]</span><span class="se">\n\n</span><span class="s2">&quot;</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/stream&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_endpoint</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="c1"># StreamingResponse takes a generator and streams its output to the client</span>
+    <span class="c1"># Instead of waiting for all tokens, each yielded chunk is sent immediately</span>
+    <span class="c1"># media_type=&quot;text/event-stream&quot; tells the browser this is an SSE stream</span>
+    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">stream_llm</span><span class="p">(</span><span class="n">prompt</span><span class="p">),</span> <span class="n">media_type</span><span class="o">=</span><span class="s2">&quot;text/event-stream&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>Interview Q:</strong> "How do generators save memory compared to lists?"
+- A list like <code>[x**2 for x in range(1_000_000)]</code> allocates 1M integers upfront (~8MB)
+- <code>(x**2 for x in range(1_000_000))</code> is a generator — computes each value on demand, uses ~200 bytes
+- For streaming: you can't return a list of tokens (you don't have them yet), so generators are the only option</p>
+</blockquote>
+<hr />
+<h2>1.3 Pydantic — Structured LLM Output</h2>
+<p><strong>Tutor's framing:</strong> LLMs return text. Your application needs JSON, typed objects, and validated fields. Pydantic is the bridge — it catches <code>"score": "nine"</code> before it crashes your billing pipeline. OpenAI's structured outputs and LangChain tool schemas both build on this.</p>
+<h3>The problem without Pydantic</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Without Pydantic — fragile and error-prone</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="s1">&#39;{&quot;title&quot;: &quot;Inception&quot;, &quot;score&quot;: &quot;nine&quot;}&#39;</span>  <span class="c1"># LLM returned &quot;nine&quot; not 9.0</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>   <span class="c1"># json.loads: parse JSON string → Python dict</span>
+<span class="c1"># No type checking! data[&quot;score&quot;] is the string &quot;nine&quot;, not a number</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;score&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># TypeError: can only concatenate str (not &quot;int&quot;) to str</span>
+<span class="c1"># This crashes at runtime — the LLM&#39;s bad output propagates silently until it explodes</span>
+</code></pre></div>
+
+<h3>Pydantic saves you</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">field_validator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="c1"># BaseModel is Pydantic&#39;s base class — it adds validation, serialization, and type coercion</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MovieReview</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Movie title&quot;</span><span class="p">)</span>   <span class="c1"># description is used in JSON schema / OpenAI tool calls</span>
+    <span class="n">sentiment</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;positive, negative, or neutral&quot;</span><span class="p">)</span>
+    <span class="c1"># ge=0 means &quot;greater than or equal to 0&quot;, le=10 means &quot;less than or equal to 10&quot;</span>
+    <span class="c1"># Pydantic raises a ValidationError if the LLM returns 11 or -1</span>
+    <span class="n">score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Rating 0-10&quot;</span><span class="p">)</span>
+    <span class="n">key_themes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>   <span class="c1"># Pydantic will validate this is actually a list of strings</span>
+
+    <span class="c1"># @field_validator runs AFTER the field is set, letting you add custom validation logic</span>
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s1">&#39;sentiment&#39;</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>                   <span class="c1"># Must be classmethod — Pydantic calls it on the class, not instance</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">normalize_sentiment</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">v</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>      <span class="c1"># Normalize: &quot;POSITIVE&quot; or &quot; positive &quot; → &quot;positive&quot;</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;positive&quot;</span><span class="p">,</span> <span class="s2">&quot;negative&quot;</span><span class="p">,</span> <span class="s2">&quot;neutral&quot;</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid sentiment: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># Pydantic catches this and formats it nicely</span>
+        <span class="k">return</span> <span class="n">v</span>                   <span class="c1"># Return the cleaned value to store in the model</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Review: Inception was mind-bending...&quot;</span><span class="p">}],</span>
+    <span class="n">response_format</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;json_object&quot;</span><span class="p">}</span>  <span class="c1"># Forces the model to output valid JSON</span>
+<span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="c1"># model_validate_json: parse JSON string + validate all fields at once</span>
+    <span class="c1"># If score=&quot;nine&quot;, Pydantic tries to coerce &quot;nine&quot; → float → fails → ValidationError</span>
+    <span class="n">review</span> <span class="o">=</span> <span class="n">MovieReview</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">review</span><span class="o">.</span><span class="n">sentiment</span><span class="p">)</span>  <span class="c1"># &quot;positive&quot; — normalized by our validator</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">review</span><span class="o">.</span><span class="n">score</span><span class="p">)</span>      <span class="c1"># 9.0 — Pydantic coerced &quot;9&quot; (string) → 9.0 (float) automatically</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="c1"># If LLM returns something completely wrong, we handle it gracefully instead of crashing</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;LLM returned bad data: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Nested Pydantic models (real-world complexity)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="c1"># A nested model — Entity objects are used inside ExtractedDocument</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Entity</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># PERSON, ORG, LOCATION, DATE, etc.</span>
+    <span class="n">confidence</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Must be a probability between 0 and 1</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ExtractedDocument</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>   <span class="c1"># Optional = can be None (the LLM might not find a title)</span>
+    <span class="n">summary</span><span class="p">:</span> <span class="nb">str</span>                  <span class="c1"># Required — must be present in the JSON</span>
+    <span class="n">entities</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Entity</span><span class="p">]</span>        <span class="c1"># Pydantic RECURSIVELY validates each Entity in the list</span>
+    <span class="n">language</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;en&quot;</span>          <span class="c1"># Has a default value — if missing from JSON, uses &quot;en&quot;</span>
+    <span class="n">word_count</span><span class="p">:</span> <span class="nb">int</span>               <span class="c1"># Required, must be an integer (Pydantic coerces &quot;450&quot; → 450)</span>
+
+    <span class="c1"># default_factory=datetime.utcnow: called ONCE per instance creation (not shared between objects)</span>
+    <span class="c1"># If you used default=datetime.utcnow(), that would evaluate at CLASS DEFINITION time (wrong!)</span>
+    <span class="n">processed_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">utcnow</span><span class="p">)</span>
+
+<span class="c1"># Pydantic recursively validates the entire structure — including the list of Entity objects</span>
+<span class="n">raw_json</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">{</span>
+<span class="s2">    &quot;title&quot;: &quot;Q3 Earnings Report&quot;,</span>
+<span class="s2">    &quot;summary&quot;: &quot;Apple reported strong earnings...&quot;,</span>
+<span class="s2">    &quot;entities&quot;: [</span>
+<span class="s2">        {&quot;text&quot;: &quot;Apple&quot;, &quot;type&quot;: &quot;ORG&quot;, &quot;confidence&quot;: 0.98},</span>
+<span class="s2">        {&quot;text&quot;: &quot;Tim Cook&quot;, &quot;type&quot;: &quot;PERSON&quot;, &quot;confidence&quot;: 0.95}</span>
+<span class="s2">    ],</span>
+<span class="s2">    &quot;word_count&quot;: 450</span>
+<span class="s2">}</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="c1"># model_validate_json: parses JSON string AND validates all nested models in one step</span>
+<span class="n">doc</span> <span class="o">=</span> <span class="n">ExtractedDocument</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">raw_json</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">entities</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># &quot;Apple&quot; — entities[0] is a proper Entity object, not a dict</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">processed_at</span><span class="p">)</span>       <span class="c1"># Auto-filled with current UTC time (not in the JSON)</span>
+</code></pre></div>
+
+<h3>OpenAI structured outputs (strict schema enforcement)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CalendarEvent</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>                   <span class="c1"># Event name/title</span>
+    <span class="n">date</span><span class="p">:</span> <span class="nb">str</span>                   <span class="c1"># Date as string (e.g., &quot;Friday&quot;, &quot;2024-12-20&quot;)</span>
+    <span class="n">participants</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>     <span class="c1"># List of participant names</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+<span class="c1"># client.beta.chat.completions.parse is OpenAI&#39;s &quot;Structured Outputs&quot; feature</span>
+<span class="c1"># It uses constrained decoding — the model is physically FORCED to output valid JSON</span>
+<span class="c1"># matching your Pydantic schema (unlike json_object mode which just tries to)</span>
+<span class="n">completion</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">beta</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span>
+        <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice and Bob are meeting on Friday to review the Q4 roadmap.&quot;</span>
+    <span class="p">}],</span>
+    <span class="c1"># Passing the Pydantic CLASS (not an instance) tells OpenAI the required JSON structure</span>
+    <span class="c1"># OpenAI generates a JSON schema from the Pydantic class automatically</span>
+    <span class="n">response_format</span><span class="o">=</span><span class="n">CalendarEvent</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># .parsed returns a fully instantiated Pydantic object (not a JSON string)</span>
+<span class="c1"># This NEVER fails to parse because the model was constrained to produce valid JSON</span>
+<span class="n">event</span> <span class="o">=</span> <span class="n">completion</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">parsed</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">participants</span><span class="p">)</span>  <span class="c1"># [&#39;Alice&#39;, &#39;Bob&#39;] — already a Python list, not a JSON array string</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">date</span><span class="p">)</span>          <span class="c1"># &#39;Friday&#39; — extracted by the model from natural language</span>
+</code></pre></div>
+
+<p><strong>Why Pydantic matters in GenAI:</strong>
+- LLM outputs are unpredictable strings → Pydantic validates &amp; enforces structure
+- OpenAI's function calling returns JSON → Pydantic parses it safely
+- LangChain uses Pydantic everywhere for tool definitions and output schemas
+- FastAPI uses Pydantic for request/response validation automatically</p>
+<hr />
+<h2>1.4 Decorators — Framework Glue You'll See Everywhere</h2>
+<p><strong>Tutor's framing:</strong> LangChain's <code>@tool</code>, FastAPI's <code>@app.post</code>, retry wrappers — all decorators. Once you understand "a decorator replaces <code>func</code> with <code>wrapper(func)</code>," framework code stops looking like magic.</p>
+<h3>Understanding what decorators actually do</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># This:</span>
+<span class="nd">@my_decorator</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_func</span><span class="p">():</span>
+    <span class="k">pass</span>
+
+<span class="c1"># Is exactly equivalent to:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_func</span><span class="p">():</span>
+    <span class="k">pass</span>
+<span class="n">my_func</span> <span class="o">=</span> <span class="n">my_decorator</span><span class="p">(</span><span class="n">my_func</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Retry decorator for flaky LLM APIs</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">functools</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="c1"># This is a &quot;decorator factory&quot; — a function that RETURNS a decorator</span>
+<span class="c1"># We need the extra layer because we want to accept parameters (max_retries, delay, exceptions)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">retry_on_failure</span><span class="p">(</span><span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">exceptions</span><span class="o">=</span><span class="p">(</span><span class="ne">Exception</span><span class="p">,)):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retry decorator with exponential backoff for flaky LLM API calls.&quot;&quot;&quot;</span>
+
+    <span class="c1"># This is the actual decorator — it receives the function to wrap</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+        <span class="c1"># @functools.wraps copies __name__, __doc__, __annotations__ from func to wrapper</span>
+        <span class="c1"># Without this: decorated_func.__name__ == &quot;wrapper&quot; (breaks logging &amp; debugging)</span>
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="c1"># *args captures positional arguments, **kwargs captures keyword arguments</span>
+            <span class="c1"># This makes the wrapper work for ANY function signature</span>
+            <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_retries</span><span class="p">):</span>  <span class="c1"># attempt = 0, 1, 2 (for max_retries=3)</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>  <span class="c1"># Call the original function</span>
+                <span class="k">except</span> <span class="n">exceptions</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>            <span class="c1"># Only catch specified exception types</span>
+                    <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="n">max_retries</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                        <span class="k">raise</span>  <span class="c1"># We&#39;ve exhausted retries — re-raise the last exception</span>
+                    <span class="c1"># Exponential backoff: 1*2^0=1s, 1*2^1=2s, 1*2^2=4s</span>
+                    <span class="c1"># This avoids hammering a struggling API server</span>
+                    <span class="n">wait</span> <span class="o">=</span> <span class="n">delay</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span>
+                    <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Attempt </span><span class="si">{</span><span class="n">attempt</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2"> failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">. Retrying in </span><span class="si">{</span><span class="n">wait</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+                    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">wait</span><span class="p">)</span>    <span class="c1"># Block for &#39;wait&#39; seconds before retrying</span>
+        <span class="k">return</span> <span class="n">wrapper</span>  <span class="c1"># Return the wrapped function (replaces the original)</span>
+    <span class="k">return</span> <span class="n">decorator</span>    <span class="c1"># Return the decorator (called with the function to wrap)</span>
+
+<span class="c1"># @retry_on_failure(...) is called first → returns &#39;decorator&#39;</span>
+<span class="c1"># Then &#39;decorator&#39; is applied to &#39;call_llm&#39;</span>
+<span class="c1"># Result: call_llm = decorator(call_llm) = wrapper</span>
+<span class="nd">@retry_on_failure</span><span class="p">(</span><span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">exceptions</span><span class="o">=</span><span class="p">(</span><span class="ne">ConnectionError</span><span class="p">,</span> <span class="ne">TimeoutError</span><span class="p">))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">call_llm</span><span class="p">(</span><span class="n">prompt</span><span class="p">):</span>
+    <span class="c1"># If this raises ConnectionError or TimeoutError, the decorator retries up to 3 times</span>
+    <span class="k">return</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}]</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<h3>Caching decorator — avoid re-embedding the same text</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">lru_cache_with_ttl</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">ttl_seconds</span><span class="o">=</span><span class="mi">3600</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Cache with time-to-live — useful for embedding expensive LLM calls.&quot;&quot;&quot;</span>
+    <span class="n">cache</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># Shared dictionary persists across all calls to the wrapped function</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="c1"># Create a deterministic cache key from the function arguments</span>
+            <span class="c1"># If you call get_embedding(&quot;hello&quot;) twice, both produce the same key</span>
+            <span class="c1"># hashlib.md5 creates a fixed-length hex string from any input</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">cache</span><span class="p">:</span>
+                <span class="n">result</span><span class="p">,</span> <span class="n">timestamp</span> <span class="o">=</span> <span class="n">cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>   <span class="c1"># Unpack tuple: (result, time_stored)</span>
+                <span class="c1"># Check if the cached value is still fresh (within TTL)</span>
+                <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">timestamp</span> <span class="o">&lt;</span> <span class="n">ttl_seconds</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">result</span>  <span class="c1"># Cache HIT — return stored result, skip API call</span>
+                <span class="c1"># If TTL expired, fall through to re-compute</span>
+
+            <span class="c1"># Cache MISS (or TTL expired) — call the real function</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="c1"># Store result WITH the current timestamp as a tuple</span>
+            <span class="n">cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+            <span class="k">return</span> <span class="n">result</span>
+        <span class="k">return</span> <span class="n">wrapper</span>
+    <span class="k">return</span> <span class="n">decorator</span>
+
+<span class="c1"># This function costs ~$0.00002 per call — if called 10,000 times with same text = $0.20 wasted</span>
+<span class="c1"># With caching: first call pays; subsequent calls with same text are FREE</span>
+<span class="nd">@lru_cache_with_ttl</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ttl_seconds</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_embedding</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Expensive operation — cache results to save API costs.&quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="p">[</span><span class="n">text</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">embedding</span>  <span class="c1"># A list of 1536 floats (the embedding vector)</span>
+</code></pre></div>
+
+<h3>Real-world usage: LangChain <code>@tool</code> decorator</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool</span>
+
+<span class="c1"># @tool converts a regular Python function into a LangChain Tool object</span>
+<span class="c1"># LangChain reads the function&#39;s name, docstring, and type hints to:</span>
+<span class="c1">#   1. Tell the LLM what the tool does (from docstring)</span>
+<span class="c1">#   2. Tell the LLM what arguments it expects (from type hints)</span>
+<span class="c1">#   3. Let the LLM decide WHEN to call it (from the description)</span>
+<span class="nd">@tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">search_knowledge_base</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Search the company knowledge base for relevant information.</span>
+
+<span class="sd">    Use this when the user asks about internal policies, products, or procedures.</span>
+<span class="sd">    Returns the top 3 relevant document excerpts.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># The docstring is the most important part — it tells the LLM exactly when and how to use this tool</span>
+    <span class="c1"># A vague docstring → LLM calls the tool at wrong times or not at all</span>
+
+    <span class="c1"># k=3: retrieve the 3 most similar documents</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">similarity_search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+    <span class="c1"># Join all results with separators so the LLM gets all relevant context in one string</span>
+    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span>
+
+<span class="c1"># The @tool decorator wraps our function and adds these attributes:</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">search_knowledge_base</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>         <span class="c1"># &quot;search_knowledge_base&quot; (from function name)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">search_knowledge_base</span><span class="o">.</span><span class="n">description</span><span class="p">)</span>  <span class="c1"># The full docstring (LLM reads this to decide when to call)</span>
+<span class="c1"># .args_schema is automatically generated from the type hints: {&quot;query&quot;: {&quot;type&quot;: &quot;string&quot;}}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>Interview Q:</strong> "Why use <code>@functools.wraps</code> inside a decorator?"
+- Without it, the wrapper function overwrites the original's <code>__name__</code> and <code>__doc__</code>
+- <code>decorated_func.__name__</code> would be <code>"wrapper"</code> instead of the original name
+- This breaks logging, debugging, and introspection tools</p>
+</blockquote>
+<hr />
+<h2>1.5 Context Managers — Safe Resource Cleanup</h2>
+<p><strong>Tutor's framing:</strong> AI services hold expensive resources: DB connections, loaded models, vector store clients. Context managers (<code>with</code> / <code>async with</code>) guarantee cleanup even when an LLM call throws — preventing connection leaks that take down production at 2 a.m.</p>
+<h3>The <code>with</code> statement guarantees cleanup</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># PROBLEM: Without context manager — resource leak if exception occurs</span>
+<span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;data.txt&quot;</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>  <span class="c1"># If THIS throws (e.g., permission error), f.close() is NEVER called</span>
+<span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>        <span class="c1"># Unreachable if the line above raises an exception → file descriptor leak</span>
+<span class="c1"># File descriptor leaks can cause &quot;Too many open files&quot; errors in production</span>
+
+<span class="c1"># SOLUTION: Context manager — the &#39;with&#39; statement guarantees cleanup</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;data.txt&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>      <span class="c1"># Even if this raises, Python GUARANTEES f.close() is called</span>
+<span class="c1"># f.__exit__() is called here automatically — which calls f.close()</span>
+<span class="c1"># This is equivalent to a try/finally block:</span>
+<span class="c1">#   try:</span>
+<span class="c1">#       data = f.read()</span>
+<span class="c1">#   finally:</span>
+<span class="c1">#       f.close()  # Always runs regardless of success or failure</span>
+</code></pre></div>
+
+<h3>Custom context manager for timing LLM calls</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Generator</span>
+
+<span class="c1"># @contextmanager turns a generator function into a context manager</span>
+<span class="c1"># The function must have exactly ONE yield — code before yield = __enter__, after = __exit__</span>
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">timer</span><span class="p">(</span><span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure execution time. The yielded dict is populated on exit.&quot;&quot;&quot;</span>
+    <span class="n">stats</span> <span class="o">=</span> <span class="p">{}</span>                      <span class="c1"># This dict is shared with the caller via &#39;as stats&#39;</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>     <span class="c1"># High-resolution timer (better than time.time())</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">stats</span>  <span class="c1"># ← PAUSE: Code inside &#39;with&#39; block runs here; stats is passed to &#39;as stats&#39;</span>
+        <span class="c1"># When the &#39;with&#39; block exits (normally or via exception), execution resumes here</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="c1"># &#39;finally&#39; runs whether the &#39;with&#39; block succeeded or raised an exception</span>
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>   <span class="c1"># Convert seconds → milliseconds</span>
+        <span class="n">stats</span><span class="p">[</span><span class="s2">&quot;elapsed_ms&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">elapsed</span>   <span class="c1"># Mutate the dict — caller&#39;s reference sees this update</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">ms&quot;</span><span class="p">)</span>   <span class="c1"># :.0f = round to 0 decimal places</span>
+
+<span class="c1"># Usage</span>
+<span class="k">with</span> <span class="n">timer</span><span class="p">(</span><span class="s2">&quot;LLM call&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">stats</span><span class="p">:</span>
+    <span class="c1"># &#39;stats&#39; is the dict yielded by the generator</span>
+    <span class="c1"># Execution pauses at yield, runs this block, then resumes after yield</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello&quot;</span><span class="p">}]</span>
+    <span class="p">)</span>
+<span class="c1"># After the &#39;with&#39; block: timer&#39;s finally block runs, populates stats</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Captured stats: </span><span class="si">{</span><span class="n">stats</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>   <span class="c1"># stats is now {&quot;elapsed_ms&quot;: 823.1}</span>
+<span class="c1"># Output: &quot;LLM call: 823ms&quot;</span>
+<span class="c1"># Output: &quot;Captured stats: {&#39;elapsed_ms&#39;: 823.1}&quot;</span>
+</code></pre></div>
+
+<h3>Database connection context manager</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">asynccontextmanager</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncpg</span>
+
+<span class="c1"># @asynccontextmanager is the async version of @contextmanager</span>
+<span class="c1"># Use this when setup/cleanup involves awaiting (DB connections, file I/O, etc.)</span>
+<span class="nd">@asynccontextmanager</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_db_connection</span><span class="p">(</span><span class="n">dsn</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Manages DB connection lifecycle — always closes on exit.&quot;&quot;&quot;</span>
+    <span class="n">conn</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncpg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">dsn</span><span class="p">)</span>   <span class="c1"># Open DB connection (async network call)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">conn</span>   <span class="c1"># ← Caller&#39;s &#39;async with&#39; block runs here; conn is passed as the value</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="c1"># If the caller&#39;s code raises any exception, rollback the transaction</span>
+        <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;ROLLBACK&quot;</span><span class="p">)</span>   <span class="c1"># Undo any uncommitted changes</span>
+        <span class="k">raise</span>   <span class="c1"># Re-raise the exception so the caller still sees the error</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># &#39;else&#39; clause runs ONLY if NO exception was raised (successful execution)</span>
+        <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;COMMIT&quot;</span><span class="p">)</span>     <span class="c1"># Commit the transaction to make changes permanent</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="c1"># &#39;finally&#39; runs in ALL cases: success, exception, or even ROLLBACK</span>
+        <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>   <span class="c1"># Always release the connection back to the pool</span>
+
+<span class="c1"># Usage — clean, no manual commit/close/rollback needed</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">store_embedding</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">embedding</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]):</span>
+    <span class="c1"># &#39;async with&#39; works like &#39;with&#39; but calls __aenter__ and __aexit__ (async versions)</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">get_db_connection</span><span class="p">(</span><span class="n">DATABASE_URL</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="c1"># $1, $2 are parameterized placeholders — prevents SQL injection</span>
+        <span class="k">await</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="s2">&quot;INSERT INTO embeddings (text, vector) VALUES ($1, $2)&quot;</span><span class="p">,</span>
+            <span class="n">text</span><span class="p">,</span> <span class="n">embedding</span>
+        <span class="p">)</span>
+    <span class="c1"># After this line: COMMIT was called (or ROLLBACK if an exception was raised)</span>
+    <span class="c1"># The connection is CLOSED in either case — no resource leak possible</span>
+</code></pre></div>
+
+<h3>FastAPI lifespan — startup/shutdown context manager</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">asynccontextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+
+<span class="c1"># lifespan is a context manager for the entire app&#39;s lifetime (not per-request)</span>
+<span class="c1"># FastAPI replaced @app.on_event(&quot;startup&quot;) / @app.on_event(&quot;shutdown&quot;) with this</span>
+<span class="nd">@asynccontextmanager</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n">FastAPI</span><span class="p">):</span>
+    <span class="c1"># === STARTUP CODE (runs once before the server starts accepting requests) ===</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Loading model into memory...&quot;</span><span class="p">)</span>
+    <span class="c1"># app.state is a simple namespace for storing app-wide objects</span>
+    <span class="c1"># Accessible anywhere via request.app.state.model</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">load_model</span><span class="p">(</span><span class="s2">&quot;path/to/model&quot;</span><span class="p">)</span>         <span class="c1"># Load ML model into RAM</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">vectorstore</span> <span class="o">=</span> <span class="n">initialize_vectorstore</span><span class="p">()</span>       <span class="c1"># Open DB connections, build index</span>
+
+    <span class="k">yield</span>   <span class="c1"># ← The server runs here, handling requests until shutdown is triggered</span>
+
+    <span class="c1"># === SHUTDOWN CODE (runs once when server stops: Ctrl+C, SIGTERM, etc.) ===</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Cleaning up resources...&quot;</span><span class="p">)</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">vectorstore</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>   <span class="c1"># Close DB connections gracefully</span>
+
+<span class="c1"># Pass the lifespan function to FastAPI — it will call it when starting/stopping</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">lifespan</span><span class="o">=</span><span class="n">lifespan</span><span class="p">)</span>
+<span class="c1"># Now all requests can access app.state.model — loaded once, reused for every request</span>
+<span class="c1"># (Much better than loading the model on every request!)</span>
+</code></pre></div>
+
+<hr />
+<h2>1.6 Type Hints &amp; Dataclasses</h2>
+<p><strong>Tutor's framing:</strong> AI codebases grow fast. Type hints document intent; dataclasses and Pydantic models keep configs and eval results consistent. Your future self (and your teammates) will thank you.</p>
+<h3>Type hints in practice</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">AsyncIterator</span>
+
+<span class="c1"># Basic type hints</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">count_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span> <span class="o">...</span>
+
+<span class="c1"># Optional (can be None)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_system_prompt</span><span class="p">(</span><span class="n">role</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>
+
+<span class="c1"># Union (multiple types)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">process_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span> <span class="o">...</span>
+
+<span class="c1"># Modern Python 3.10+ syntax (preferred)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">process_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span> <span class="o">...</span>
+
+<span class="c1"># Generic types</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">batch_embed</span><span class="p">(</span><span class="n">texts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span> <span class="o">...</span>
+
+<span class="c1"># Callable type hints</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">apply_transform</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">transform</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">transform</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Dataclasses for config and results</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+
+<span class="c1"># @dataclass auto-generates __init__, __repr__, __eq__ from the field definitions</span>
+<span class="c1"># Without @dataclass, you&#39;d need to write def __init__(self, model=&quot;gpt-4o&quot;, ...): self.model = model</span>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LLMConfig</span><span class="p">:</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span>           <span class="c1"># Default value: used if not provided at creation</span>
+    <span class="n">temperature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.7</span>         <span class="c1"># How &quot;creative&quot; the model is (0=deterministic, 2=chaotic)</span>
+    <span class="n">max_tokens</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span>           <span class="c1"># Maximum tokens in the response</span>
+    <span class="n">system_prompt</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Optional = this field can be None</span>
+
+    <span class="c1"># IMPORTANT: Never use `stop_sequences: list[str] = []` in a dataclass!</span>
+    <span class="c1"># That would share ONE list object between ALL instances (Python bug trap).</span>
+    <span class="c1"># field(default_factory=list) creates a NEW empty list for EACH instance.</span>
+    <span class="n">stop_sequences</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Validation runs automatically after __init__ finishes.&quot;&quot;&quot;</span>
+        <span class="c1"># Temperature must be in [0.0, 2.0] per OpenAI&#39;s API spec</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">temperature</span> <span class="o">&lt;=</span> <span class="mf">2.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Temperature </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">temperature</span><span class="si">}</span><span class="s2"> out of range [0, 2]&quot;</span><span class="p">)</span>
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EvalResult</span><span class="p">:</span>
+    <span class="n">latency_ms</span><span class="p">:</span> <span class="nb">float</span>        <span class="c1"># How long the API call took in milliseconds</span>
+    <span class="n">token_count</span><span class="p">:</span> <span class="nb">int</span>         <span class="c1"># Number of tokens in the response</span>
+    <span class="n">cost_usd</span><span class="p">:</span> <span class="nb">float</span>          <span class="c1"># Estimated cost of this API call in USD</span>
+    <span class="n">quality_score</span><span class="p">:</span> <span class="nb">float</span>     <span class="c1"># Score from 0-1 from evaluator</span>
+
+    <span class="c1"># @property creates a computed attribute — accessed like a field but runs code</span>
+    <span class="c1"># result.cost_per_token triggers this function (no parentheses needed)</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cost_per_token</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="c1"># Guard against division by zero (empty responses have token_count=0)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost_usd</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_count</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_count</span> <span class="k">else</span> <span class="mi">0</span>
+
+<span class="c1"># Type hints: list[EvalResult] tells the IDE and reader what this function expects</span>
+<span class="c1"># dict[str, float] tells us the return type — keys are strings, values are floats</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">process_results</span><span class="p">(</span><span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">EvalResult</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">results</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;avg_latency&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;total_cost&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>  <span class="c1"># Avoid division by zero on empty list</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="c1"># Generator expressions inside sum() — memory-efficient for large lists</span>
+        <span class="s2">&quot;avg_latency&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">latency_ms</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">),</span>
+        <span class="s2">&quot;total_cost&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">cost_usd</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">),</span>
+        <span class="s2">&quot;avg_quality&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">quality_score</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">),</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<h3>Dataclass vs Pydantic — when to use which</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Dataclass: fast, lightweight, for internal data structures</span>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EmbeddingCache</span><span class="p">:</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">vector</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">created_at</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
+
+<span class="c1"># Pydantic: for API inputs/outputs, LLM responses — has validation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">EmbeddingRequest</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>           <span class="c1"># Validated: must be a string</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;text-embedding-3-small&quot;</span>
+    <span class="n">dimensions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1536</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;str_strip_whitespace&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>  <span class="c1"># Auto-strip whitespace</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th><code>@dataclass</code></th>
+<th><code>Pydantic BaseModel</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation</td>
+<td>None (just types)</td>
+<td>Full, with error messages</td>
+</tr>
+<tr>
+<td>JSON serialization</td>
+<td>Manual</td>
+<td>Built-in <code>.model_dump_json()</code></td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Faster</td>
+<td>Slightly slower</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Internal structs, configs</td>
+<td>API models, LLM output parsing</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1.7 List Comprehensions, <code>map</code>, <code>filter</code>, and <code>functools</code></h2>
+<p><strong>Tutor's framing:</strong> RAG pipelines transform lists of documents constantly — filter low scores, map to context strings, cache embeddings. These idioms appear in every retrieval and eval script you'll write.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># List comprehension: [expression for item in iterable]</span>
+<span class="c1"># Equivalent to: result = []; for t in texts: result.append(t.strip().lower())</span>
+<span class="n">texts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;  Hello  &quot;</span><span class="p">,</span> <span class="s2">&quot;World  &quot;</span><span class="p">,</span> <span class="s2">&quot;  AI&quot;</span><span class="p">]</span>
+<span class="n">cleaned</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">]</span>  <span class="c1"># [&#39;hello&#39;, &#39;world&#39;, &#39;ai&#39;]</span>
+<span class="c1"># .strip() removes leading/trailing whitespace; .lower() converts to lowercase</span>
+
+<span class="c1"># Conditional comprehension: [expression for item in iterable if condition]</span>
+<span class="c1"># The &#39;if&#39; acts as a FILTER — only items passing the condition are included</span>
+<span class="n">long_texts</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">texts</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">]</span>  <span class="c1"># Only keep texts &gt; 3 chars</span>
+
+<span class="c1"># Dict comprehension: {key: value for ...}</span>
+<span class="c1"># zip() pairs up elements from two lists: [(&quot;doc1&quot;, emb1), (&quot;doc2&quot;, emb2), ...]</span>
+<span class="n">doc_ids</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;doc1&quot;</span><span class="p">,</span> <span class="s2">&quot;doc2&quot;</span><span class="p">,</span> <span class="s2">&quot;doc3&quot;</span><span class="p">]</span>
+<span class="n">embeddings</span> <span class="o">=</span> <span class="p">[</span><span class="n">get_embedding</span><span class="p">(</span><span class="nb">id</span><span class="p">)</span> <span class="k">for</span> <span class="nb">id</span> <span class="ow">in</span> <span class="n">doc_ids</span><span class="p">]</span>  <span class="c1"># List of embedding vectors</span>
+<span class="n">embedding_map</span> <span class="o">=</span> <span class="p">{</span><span class="nb">id</span><span class="p">:</span> <span class="n">emb</span> <span class="k">for</span> <span class="nb">id</span><span class="p">,</span> <span class="n">emb</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">doc_ids</span><span class="p">,</span> <span class="n">embeddings</span><span class="p">)}</span>
+<span class="c1"># Result: {&quot;doc1&quot;: [0.1, 0.2, ...], &quot;doc2&quot;: [0.3, 0.1, ...], &quot;doc3&quot;: ...}</span>
+
+<span class="c1"># Set comprehension: {expression for ...}</span>
+<span class="c1"># Sets automatically deduplicate — if 3 docs have the same source, you get it once</span>
+<span class="n">sources</span> <span class="o">=</span> <span class="p">{</span><span class="n">doc</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;source&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">retrieved_docs</span><span class="p">}</span>
+<span class="c1"># Result: {&quot;policy.pdf&quot;, &quot;manual.pdf&quot;} — no duplicates</span>
+
+<span class="c1"># Generator expression: (expression for ...) — lazy evaluation</span>
+<span class="c1"># UNLIKE list comprehension, does NOT build the whole list in memory</span>
+<span class="c1"># Passes values to sum() one by one — memory stays low even for 1M texts</span>
+<span class="n">total_tokens</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">count_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">huge_corpus</span><span class="p">)</span>  <span class="c1"># Memory: O(1), not O(n)</span>
+</code></pre></div>
+
+<h3><code>map</code> and <code>filter</code> — functional style</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># map: apply function to every element</span>
+<span class="n">token_counts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">count_tokens</span><span class="p">,</span> <span class="n">documents</span><span class="p">))</span>  <span class="c1"># Same as list comprehension</span>
+
+<span class="c1"># filter: keep elements that pass a test  </span>
+<span class="n">relevant_docs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">score</span> <span class="o">&gt;</span> <span class="mf">0.8</span><span class="p">,</span> <span class="n">retrieved_docs</span><span class="p">))</span>
+
+<span class="c1"># Real-world: process search results pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_context</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Pipeline: filter → deduplicate → format → join.&quot;&quot;&quot;</span>
+    <span class="n">relevant</span> <span class="o">=</span> <span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">score</span> <span class="o">&gt;</span> <span class="mf">0.7</span><span class="p">,</span> <span class="n">docs</span><span class="p">)</span>
+    <span class="n">unique</span> <span class="o">=</span> <span class="p">{</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span><span class="p">:</span> <span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">relevant</span><span class="p">}</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>  <span class="c1"># Deduplicate by content</span>
+    <span class="n">formatted</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;[Source: </span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s1">&#39;source&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">]</span><span class="se">\n</span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">unique</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">---</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">formatted</span><span class="p">)</span>
+</code></pre></div>
+
+<h3><code>functools</code> utilities</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="c1"># functools.partial: &quot;freeze&quot; some arguments of a function, creating a new specialized version</span>
+<span class="c1"># Useful when you call the same function repeatedly with the same arguments</span>
+<span class="n">gpt4_call</span> <span class="o">=</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span>
+    <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">,</span>  <span class="c1"># The original function</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>                  <span class="c1"># Frozen argument — always &quot;gpt-4o&quot;</span>
+    <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span>                    <span class="c1"># Frozen argument — always deterministic</span>
+<span class="p">)</span>
+<span class="c1"># gpt4_call is now a function that only needs &#39;messages&#39; — model and temperature are pre-filled</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">gpt4_call</span><span class="p">(</span><span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello&quot;</span><span class="p">}])</span>
+<span class="c1"># Equivalent to: client.chat.completions.create(model=&quot;gpt-4o&quot;, temperature=0, messages=[...])</span>
+
+<span class="c1"># functools.lru_cache: Least Recently Used cache — memoizes return values</span>
+<span class="c1"># maxsize=1024: cache holds at most 1024 entries; oldest are evicted when full</span>
+<span class="nd">@functools</span><span class="o">.</span><span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_cached_embedding</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;LRU cache for embeddings — same text = same embedding, no re-compute.</span>
+
+<span class="sd">    IMPORTANT: lru_cache requires hashable arguments AND return values.</span>
+<span class="sd">    - str is hashable ✓ (can be used as cache key)</span>
+<span class="sd">    - list is NOT hashable ✗ (can&#39;t be dict key)</span>
+<span class="sd">    - tuple IS hashable ✓ — so we return tuple instead of list</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="p">[</span><span class="n">text</span><span class="p">])</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">embedding</span><span class="p">)</span>  <span class="c1"># Convert list → tuple for hashability</span>
+<span class="c1"># First call: hits the API. Next 1023 calls with same text: returns cached value instantly</span>
+
+<span class="c1"># functools.reduce: applies a binary function cumulatively to reduce a list to one value</span>
+<span class="c1"># reduce(f, [a, b, c, d], init) = f(f(f(f(init, a), b), c), d)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce</span>
+<span class="c1"># lambda acc, r: acc + r.cost_usd</span>
+<span class="c1">#   acc = accumulated total so far</span>
+<span class="c1">#   r = current EvalResult object</span>
+<span class="c1">#   0.0 = initial value (the accumulator starts at 0)</span>
+<span class="c1"># This is equivalent to: sum(r.cost_usd for r in eval_results)</span>
+<span class="n">total_cost</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span><span class="k">lambda</span> <span class="n">acc</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">acc</span> <span class="o">+</span> <span class="n">r</span><span class="o">.</span><span class="n">cost_usd</span><span class="p">,</span> <span class="n">eval_results</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>1.8 Exception Handling — Production LLM Apps</h2>
+<p><strong>Tutor's framing:</strong> LLM APIs fail — rate limits, timeouts, malformed requests. Production code distinguishes <em>retry</em> (429, timeout) from <em>don't retry</em> (400 bad prompt). This section is the error-handling template you'll reuse in every service.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">RateLimitError</span><span class="p">,</span> <span class="n">APITimeoutError</span><span class="p">,</span> <span class="n">BadRequestError</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="c1"># __name__ is the module name — makes logs traceable to the exact file</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># Custom exception: carries extra context beyond just a message</span>
+<span class="c1"># This helps callers understand WHY the call failed and with WHAT input</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LLMCallFailed</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Custom exception with context.&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>   <span class="c1"># Sets the standard exception message</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prompt</span> <span class="o">=</span> <span class="n">prompt</span>        <span class="c1"># Store the prompt that caused failure (for debugging)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">attempt</span> <span class="o">=</span> <span class="n">attempt</span>      <span class="c1"># Which retry number it failed on</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">robust_llm_call</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">max_retries</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Production-grade LLM call with targeted error handling.&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_retries</span><span class="p">):</span>  <span class="c1"># attempt = 0, 1, 2</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+                <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+                <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+                <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span>   <span class="c1"># After 30s, raise APITimeoutError — never hang indefinitely</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>  <span class="c1"># SUCCESS: return immediately</span>
+
+        <span class="k">except</span> <span class="n">RateLimitError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># HTTP 429: you&#39;ve sent too many requests per minute</span>
+            <span class="c1"># Strategy: wait with exponential backoff — give the server time to recover</span>
+            <span class="n">wait</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span> <span class="o">*</span> <span class="mi">10</span>   <span class="c1"># attempt=0: 10s, attempt=1: 20s, attempt=2: 40s</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Rate limited. Waiting </span><span class="si">{</span><span class="n">wait</span><span class="si">}</span><span class="s2">s (attempt </span><span class="si">{</span><span class="n">attempt</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">wait</span><span class="p">)</span>    <span class="c1"># async sleep — doesn&#39;t block other requests</span>
+
+        <span class="k">except</span> <span class="n">APITimeoutError</span><span class="p">:</span>
+            <span class="c1"># The request took longer than timeout=30s — server is overloaded</span>
+            <span class="c1"># Strategy: retry with backoff, but raise custom error on final attempt</span>
+            <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="n">max_retries</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">LLMCallFailed</span><span class="p">(</span><span class="s2">&quot;LLM timed out&quot;</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">attempt</span><span class="p">)</span>
+            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span>  <span class="c1"># 1s, 2s before retrying</span>
+
+        <span class="k">except</span> <span class="n">BadRequestError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># HTTP 400: our request was malformed (context too long, invalid format, etc.)</span>
+            <span class="c1"># Strategy: DON&#39;T retry — retrying won&#39;t fix a bad request</span>
+            <span class="c1"># We need to fix the prompt code, not retry the same broken request</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Bad request: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">. Prompt: </span><span class="si">{</span><span class="n">prompt</span><span class="p">[:</span><span class="mi">100</span><span class="p">]</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>
+            <span class="k">raise</span>  <span class="c1"># Re-raise the SAME exception (not wrapped) so caller sees the original error</span>
+
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># Catch-all for unexpected errors (network errors, library bugs, etc.)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error on attempt </span><span class="si">{</span><span class="n">attempt</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="n">max_retries</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span>  <span class="c1"># Re-raise on final attempt</span>
+
+    <span class="c1"># This line is reached only if all retries were consumed without returning</span>
+    <span class="k">raise</span> <span class="n">LLMCallFailed</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed after </span><span class="si">{</span><span class="n">max_retries</span><span class="si">}</span><span class="s2"> retries&quot;</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">max_retries</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>1.9 Common Patterns &amp; Interview-Ready Snippets</h2>
+<p><strong>Tutor's framing:</strong> Singleton clients, token budget management, and rate-limited batch embedding — these are the snippets interviewers ask for and production code actually uses. Memorize the patterns, not the line numbers.</p>
+<h3>Singleton pattern — shared LLM client</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LLMClientSingleton</span><span class="p">:</span>
+    <span class="c1"># Class-level variable shared across ALL instances of LLMClientSingleton</span>
+    <span class="c1"># None means &quot;not created yet&quot;; once set, all calls share the same object</span>
+    <span class="n">_instance</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="c1"># @classmethod receives the CLASS as first argument (cls), not an instance (self)</span>
+    <span class="c1"># This lets us access _instance without creating an object first</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_instance</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncOpenAI</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Only creates the client the FIRST time this is called</span>
+            <span class="c1"># All subsequent calls skip this block and return the existing client</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="o">=</span> <span class="n">AsyncOpenAI</span><span class="p">(</span>
+                <span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;OPENAI_API_KEY&quot;</span><span class="p">),</span>  <span class="c1"># Read from environment (not hardcoded)</span>
+                <span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>    <span class="c1"># Built-in retry logic from the SDK</span>
+                <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span>      <span class="c1"># Per-request timeout in seconds</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span>  <span class="c1"># Always returns the SAME client object</span>
+
+<span class="c1"># Usage: no matter how many times you call this, you get the same client</span>
+<span class="c1"># This avoids creating a new connection pool on every request (expensive!)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">LLMClientSingleton</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+</code></pre></div>
+
+<h3>Token budget management</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tiktoken</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">truncate_to_token_limit</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">max_tokens</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4000</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Truncate text to fit within token budget.&quot;&quot;&quot;</span>
+    <span class="c1"># tiktoken is OpenAI&#39;s tokenizer — it counts tokens exactly as the API does</span>
+    <span class="c1"># Different models use different tokenizers; always match the model you&#39;re calling</span>
+    <span class="n">enc</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">encoding_for_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+
+    <span class="c1"># enc.encode(text) converts text → list of integer token IDs</span>
+    <span class="c1"># e.g., &quot;Hello world&quot; → [9906, 1917] (two tokens)</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">enc</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">max_tokens</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">text</span>   <span class="c1"># Already within budget — no truncation needed</span>
+
+    <span class="c1"># Slice to first max_tokens token IDs, then decode back to text</span>
+    <span class="c1"># enc.decode() converts token IDs → text string</span>
+    <span class="k">return</span> <span class="n">enc</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">tokens</span><span class="p">[:</span><span class="n">max_tokens</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fit_context_to_window</span><span class="p">(</span>
+    <span class="n">system</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>            <span class="c1"># System prompt (always keep — it sets the AI&#39;s behavior)</span>
+    <span class="n">history</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span>    <span class="c1"># Previous conversation turns</span>
+    <span class="n">new_message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>       <span class="c1"># The user&#39;s latest message</span>
+    <span class="n">max_tokens</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">120_000</span>  <span class="c1"># GPT-4o has 128K limit; we leave 8K for the response</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Keep sliding window of conversation that fits in context.&quot;&quot;&quot;</span>
+    <span class="n">enc</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">encoding_for_model</span><span class="p">(</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Inner helper — closure captures &#39;enc&#39; from outer scope</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">enc</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>  <span class="c1"># Returns number of tokens in text</span>
+
+    <span class="n">system_tokens</span> <span class="o">=</span> <span class="n">count</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>      <span class="c1"># How many tokens the system prompt uses</span>
+    <span class="n">new_tokens</span> <span class="o">=</span> <span class="n">count</span><span class="p">(</span><span class="n">new_message</span><span class="p">)</span>    <span class="c1"># How many tokens the new question uses</span>
+    <span class="c1"># How many tokens are LEFT for conversation history</span>
+    <span class="c1"># -500 is a safety buffer (avoids off-by-one errors in token counting)</span>
+    <span class="n">available</span> <span class="o">=</span> <span class="n">max_tokens</span> <span class="o">-</span> <span class="n">system_tokens</span> <span class="o">-</span> <span class="n">new_tokens</span> <span class="o">-</span> <span class="mi">500</span>
+
+    <span class="c1"># Make a copy so we don&#39;t mutate the original history list</span>
+    <span class="n">trimmed_history</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+
+    <span class="c1"># Keep removing the OLDEST message (index 0) until history fits in available tokens</span>
+    <span class="c1"># This is the &quot;sliding window&quot; — we always keep the most recent context</span>
+    <span class="k">while</span> <span class="n">trimmed_history</span> <span class="ow">and</span> <span class="nb">sum</span><span class="p">(</span><span class="n">count</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">&quot;content&quot;</span><span class="p">])</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">trimmed_history</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">available</span><span class="p">:</span>
+        <span class="n">trimmed_history</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>   <span class="c1"># pop(0) removes and returns the first element (oldest)</span>
+
+    <span class="c1"># Build the final messages array: system first, then history, then new question</span>
+    <span class="c1"># The \ at end of line is a line continuation (the list concatenation spans two lines)</span>
+    <span class="k">return</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">system</span><span class="p">}]</span> <span class="o">+</span> <span class="n">trimmed_history</span> <span class="o">+</span> \
+           <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">new_message</span><span class="p">}]</span>
+</code></pre></div>
+
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Q: How has AI engineering changed from 2023 to 2026?</strong></p>
+<blockquote>
+<p>Early LLM apps were single-prompt demos. Today, production systems are <strong>compound AI</strong>: RAG for fresh knowledge, agents with MCP tools for actions, structured outputs for reliability, and eval/observability for trust. The engineer's job shifted from prompt writing to system design — orchestration, retrieval, validation, and cost control.</p>
+</blockquote>
+<p><strong>Q: Why is Python the default language for GenAI engineering?</strong></p>
+<blockquote>
+<p>Python has first-class SDKs (OpenAI, Anthropic, Google), the dominant orchestration frameworks (LangChain, LangGraph), ML libraries (PyTorch, Transformers), and the fastest iteration cycle for prototypes that become production. Async Python maps directly to I/O-bound LLM workloads.</p>
+</blockquote>
+<p><strong>Q: What is the GIL and does it affect async Python?</strong></p>
+<blockquote>
+<p>The Global Interpreter Lock (GIL) prevents true multi-threading for CPU-bound tasks. However, async/await is about <strong>concurrency</strong> (not parallelism) — while one coroutine awaits I/O, Python runs another. The GIL is released during I/O waits, so async works perfectly for LLM API calls.</p>
+</blockquote>
+<p><strong>Q: When would you use <code>async def</code> vs. regular <code>def</code> for an LLM call?</strong></p>
+<blockquote>
+<p>Use <code>async def</code> when: the function makes network calls (LLM APIs), DB queries, or file I/O, and you want other code to run concurrently. Use regular <code>def</code> for CPU-bound work. Mixing them requires <code>asyncio.to_thread()</code> to run sync code without blocking the event loop.</p>
+</blockquote>
+<p><strong>Q: How would you handle a scenario where you need to process 1000 documents with embeddings but don't want to hit rate limits?</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">asyncio</span><span class="w"> </span><span class="kn">import</span> <span class="n">Semaphore</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">embed_with_rate_limit</span><span class="p">(</span><span class="n">texts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">max_concurrent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Process texts in parallel but cap at max_concurrent requests.&quot;&quot;&quot;</span>
+    <span class="c1"># Semaphore = a counter-based lock that allows up to N concurrent accesses</span>
+    <span class="c1"># Semaphore(10) means: at most 10 tasks can hold the semaphore simultaneously</span>
+    <span class="c1"># When the 11th task tries to acquire it, it BLOCKS until one of the 10 releases</span>
+    <span class="n">semaphore</span> <span class="o">=</span> <span class="n">Semaphore</span><span class="p">(</span><span class="n">max_concurrent</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">embed_one</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+        <span class="c1"># &#39;async with semaphore&#39; acquires the semaphore (decrements counter)</span>
+        <span class="c1"># If counter = 0 (10 requests in flight), this PAUSES until one finishes</span>
+        <span class="c1"># When this function returns, semaphore is released (counter incremented)</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">semaphore</span><span class="p">:</span>
+            <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+                <span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="p">[</span><span class="n">text</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">embedding</span>   <span class="c1"># The 1536-dimensional embedding vector</span>
+
+    <span class="c1"># Create ALL tasks at once — but semaphore ensures only 10 run simultaneously</span>
+    <span class="c1"># Without the semaphore, all 1000 tasks would launch at once → rate limit error (429)</span>
+    <span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span><span class="n">embed_one</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">]</span>
+
+    <span class="c1"># gather starts all tasks; semaphore controls how many actually run at any moment</span>
+    <span class="c1"># Results are returned in the SAME ORDER as tasks (even though they may finish out of order)</span>
+    <span class="k">return</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Q: What's the difference between a generator and an iterator?</strong></p>
+<blockquote>
+<p>All generators are iterators, but not all iterators are generators. An iterator is any object implementing <code>__iter__</code> and <code>__next__</code>. A generator is a function using <code>yield</code> — Python auto-creates the iterator object. Generators are simpler to write; iterators give more control (e.g., stateful class with <code>__next__</code>).</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>1.10 Python async patterns for production (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Interviewers ask about structured concurrency and connection pooling — not just <code>asyncio.gather</code>.</p>
+<h3><code>asyncio.TaskGroup</code> (Python 3.11+)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetch_all</span><span class="p">(</span><span class="n">prompts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">one</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span>
+            <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">p</span><span class="p">}],</span>
+        <span class="p">)</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">tg</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prompts</span><span class="p">:</span>
+            <span class="n">tg</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">one</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">results</span>
+<span class="c1"># TaskGroup cancels siblings on first exception — safer than bare gather for production</span>
+</code></pre></div>
+
+<h3>httpx connection pooling (FastAPI + OpenAI)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncOpenAI</span>
+
+<span class="c1"># Reuse TCP connections — avoids handshake per request</span>
+<span class="n">http_client</span> <span class="o">=</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="n">httpx</span><span class="o">.</span><span class="n">Limits</span><span class="p">(</span><span class="n">max_connections</span><span class="o">=</span><span class="mi">100</span><span class="p">))</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">AsyncOpenAI</span><span class="p">(</span><span class="n">http_client</span><span class="o">=</span><span class="n">http_client</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Interview must-say phrases</h3>
+<ul>
+<li><strong><code>gather</code></strong> — parallel I/O when all tasks must complete; order preserved</li>
+<li><strong><code>TaskGroup</code></strong> — same, but fail-fast with automatic cancellation</li>
+<li><strong><code>Semaphore(10)</code></strong> — cap concurrent API calls to respect rate limits</li>
+<li><strong>Never block the event loop</strong> — CPU work via <code>asyncio.to_thread()</code></li>
+</ul>
+<hr />
+<p><strong>Next:</strong> <a href="02_javascript_frontend.html">Chapter 2 — JavaScript, AJAX &amp; React for AI Apps →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <span class="nav-btn nav-disabled">← Prev</span>
+      <a class="nav-btn nav-next" href="02_javascript_frontend.html">Ch 2 →</a>
+      <span class="nav-current">Chapter 1</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

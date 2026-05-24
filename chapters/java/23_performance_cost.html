@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 23: Optimizing AI for Performance &amp; Cost (Java Edition)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="22_responsible_ai.html">← Ch 22</a>
+      <a class="nav-btn nav-next" href="24_mlops.html">Ch 24 →</a>
+      <span class="nav-current">Chapter 23</span>
+    </div>
+  </nav>
+<h1>Chapter 23: Optimizing AI for Performance &amp; Cost (Java Edition)</h1>
+<blockquote>
+<p>LLM API calls are expensive. Smart engineering can cut costs 80%+ without sacrificing quality.</p>
+</blockquote>
+<hr />
+<h2>23.1 Cost Optimization Strategies</h2>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Savings</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model Tiering</strong></td>
+<td>80%+</td>
+<td>Use GPT-4o-mini for easy tasks, GPT-4o for hard ones</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>50-90%</td>
+<td>Stale responses for identical queries</td>
+</tr>
+<tr>
+<td><strong>Prompt Compression</strong></td>
+<td>30-50%</td>
+<td>Slight quality reduction</td>
+</tr>
+<tr>
+<td><strong>Batch API</strong></td>
+<td>50%</td>
+<td>Higher latency (async)</td>
+</tr>
+<tr>
+<td><strong>Self-hosted (vLLM)</strong></td>
+<td>Variable</td>
+<td>Infrastructure management</td>
+</tr>
+</tbody>
+</table>
+<h3>Model Tiering</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Performance &amp; Cost: Optimize latency and token economics</span>
+<span class="c1">// Model Tiering Router: intelligently route queries to appropriate model tier</span>
+<span class="c1">// BENEFIT: Save 80%+ on API costs by using cheaper model for simple queries</span>
+<span class="c1">// STRATEGY: Classify query complexity → route to cheap (gpt-4o-mini) or powerful (gpt-4o) model</span>
+<span class="c1">// COST BREAKDOWN: gpt-4o-mini ≈ $0.15/1M input tokens vs gpt-4o ≈ $5/1M input tokens (33x cheaper)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.chat.ChatLanguageModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// LLM interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.openai.OpenAiChatModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// OpenAI implementation</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.AiServices</span><span class="p">;</span><span class="w">  </span><span class="c1">// Build AI services from interfaces</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.service.SystemMessage</span><span class="p">;</span><span class="w">  </span><span class="c1">// System prompt annotation</span>
+
+<span class="c1">// Classifier interface: routes queries to model tier</span>
+<span class="c1">// @SystemMessage: instructs classifier on categorization criteria</span>
+<span class="c1">// AiServices.create() generates implementation via reflection</span>
+<span class="kd">interface</span> <span class="nc">QueryClassifier</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Classify query as SIMPLE (factual, short) or COMPLEX (reasoning, analysis)</span>
+<span class="w">    </span><span class="c1">// Simple examples: &quot;What is 2+2?&quot;, &quot;Tell me the capital of France&quot;</span>
+<span class="w">    </span><span class="c1">// Complex examples: &quot;How should we architect a scalable system?&quot;, &quot;Compare approaches&quot;</span>
+<span class="w">    </span><span class="nd">@SystemMessage</span><span class="p">(</span><span class="s">&quot;Classify as SIMPLE or COMPLEX. SIMPLE=factual/short, COMPLEX=reasoning/analysis.&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">);</span><span class="w">  </span><span class="c1">// Returns &quot;SIMPLE&quot; or &quot;COMPLEX&quot;</span>
+<span class="p">}</span>
+
+<span class="c1">// Model tiering router: routes to cheap or powerful model based on query complexity</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ModelTieringRouter</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">QueryClassifier</span><span class="w"> </span><span class="n">classifier</span><span class="p">;</span><span class="w">  </span><span class="c1">// Classifies query difficulty</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">cheapModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// gpt-4o-mini for simple queries</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">powerfulModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// gpt-4o for complex queries</span>
+
+<span class="w">    </span><span class="c1">// Constructor: initialize classifier and model tier endpoints</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ModelTieringRouter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Initialize classifier: uses gpt-4o-mini (cheap) to classify query complexity</span>
+<span class="w">        </span><span class="c1">// maxTokens=10: classifier only needs to output &quot;SIMPLE&quot; or &quot;COMPLEX&quot; (very short)</span>
+<span class="w">        </span><span class="c1">// INSIGHT: Keep classifier tiny to minimize overhead</span>
+<span class="w">        </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">classifierModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o-mini&quot;</span><span class="p">)</span><span class="w"> </span><span class="c1">// cheap classifier</span>
+<span class="w">            </span><span class="p">.</span><span class="na">maxTokens</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">  </span><span class="c1">// Limit output to 10 tokens (classifier needs only ~3 for classification)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Create classifier proxy via AiServices</span>
+<span class="w">        </span><span class="c1">// AiServices.create() generates implementation that:</span>
+<span class="w">        </span><span class="c1">// 1. Formats system message + user message</span>
+<span class="w">        </span><span class="c1">// 2. Calls LLM (classifierModel)</span>
+<span class="w">        </span><span class="c1">// 3. Returns LLM response as String</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">classifier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AiServices</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">QueryClassifier</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">classifierModel</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Initialize cheap model tier: gpt-4o-mini</span>
+<span class="w">        </span><span class="c1">// Cost: ~$0.15/1M input tokens (15x cheaper than gpt-4o)</span>
+<span class="w">        </span><span class="c1">// Use for: factual queries, simple questions, lookup tasks</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">cheapModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o-mini&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Fast, cheap tier</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Initialize powerful model tier: gpt-4o</span>
+<span class="w">        </span><span class="c1">// Cost: ~$5/1M input tokens (full price, best quality)</span>
+<span class="w">        </span><span class="c1">// Use for: reasoning, analysis, complex decision-making</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">powerfulModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenAiChatModel</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="na">apiKey</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">getenv</span><span class="p">(</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span>
+<span class="w">            </span><span class="p">.</span><span class="na">modelName</span><span class="p">(</span><span class="s">&quot;gpt-4o&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// Fully capable model (slower, expensive)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Route query to appropriate model tier</span>
+<span class="w">    </span><span class="c1">// FLOW: Classify query → select model tier → generate response</span>
+<span class="w">    </span><span class="c1">// @param query: user question/request</span>
+<span class="w">    </span><span class="c1">// @return: LLM response</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Step 1: Classify query complexity (SIMPLE or COMPLEX)</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">tier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">classifier</span><span class="p">.</span><span class="na">classify</span><span class="p">(</span><span class="n">query</span><span class="p">).</span><span class="na">strip</span><span class="p">();</span><span class="w">  </span><span class="c1">// Call classifier, trim whitespace</span>
+
+<span class="w">        </span><span class="c1">// Step 2: Select model based on complexity</span>
+<span class="w">        </span><span class="c1">// SIMPLE → cheapModel (gpt-4o-mini), COMPLEX → powerfulModel (gpt-4o)</span>
+<span class="w">        </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;SIMPLE&quot;</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">tier</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">cheapModel</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">powerfulModel</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Step 3: Generate response using selected model</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">query</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3>Semantic Cache</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Performance &amp; Cost: Optimize latency and token economics</span>
+<span class="c1">// Semantic Cache: cache responses by semantic similarity (not just exact string match)</span>
+<span class="c1">// PURPOSE: Reuse cached responses for semantically identical/similar queries</span>
+<span class="c1">// BENEFIT: Save 50-90% of API costs for repeated/similar queries</span>
+<span class="c1">// EXAMPLE: &quot;What&#39;s the capital of France?&quot; and &quot;Tell me the capital of France&quot; get same cached response</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.embedding.Embedding</span><span class="p">;</span><span class="w">  </span><span class="c1">// Vector representation</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.data.segment.TextSegment</span><span class="p">;</span><span class="w">  </span><span class="c1">// Text + metadata wrapper</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.embedding.EmbeddingModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// Converts text to vectors</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.store.embedding.EmbeddingMatch</span><span class="p">;</span><span class="w">  </span><span class="c1">// Query result (text + similarity score)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.store.embedding.EmbeddingStore</span><span class="p">;</span><span class="w">  </span><span class="c1">// Vector database</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore</span><span class="p">;</span><span class="w">  </span><span class="c1">// In-memory vector store</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span><span class="w">  </span><span class="c1">// List interface</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Optional</span><span class="p">;</span><span class="w">  </span><span class="c1">// Optional for nullable values</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SemanticCache</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">EmbeddingStore</span><span class="o">&lt;</span><span class="n">TextSegment</span><span class="o">&gt;</span><span class="w"> </span><span class="n">store</span><span class="p">;</span><span class="w">  </span><span class="c1">// Stores cached query→response pairs</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">EmbeddingModel</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// Converts text to embeddings</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">threshold</span><span class="p">;</span><span class="w">  </span><span class="c1">// Minimum similarity score (0.0-1.0) for cache hit</span>
+
+<span class="w">    </span><span class="c1">// Constructor: initialize semantic cache</span>
+<span class="w">    </span><span class="c1">// @param embeddingModel: EmbeddingModel for query embedding</span>
+<span class="w">    </span><span class="c1">// @param threshold: similarity threshold (0.95 = 95% similar to cached query required for hit)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">SemanticCache</span><span class="p">(</span><span class="n">EmbeddingModel</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryEmbeddingStore</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">  </span><span class="c1">// In-memory vector database</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">embeddingModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// Use same model for consistency</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threshold</span><span class="p">;</span><span class="w"> </span><span class="c1">// e.g., 0.95 (very similar queries only)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Look up semantically similar cached query (cache.get operation)</span>
+<span class="w">    </span><span class="c1">// FLOW: Embed query → search vector store → check similarity score</span>
+<span class="w">    </span><span class="c1">// @param query: user&#39;s question/prompt</span>
+<span class="w">    </span><span class="c1">// @return: Optional containing cached response if similar query exists in cache</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Optional</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Step 1: Embed query using same model as when caching</span>
+<span class="w">        </span><span class="n">Embedding</span><span class="w"> </span><span class="n">queryEmbedding</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">.</span><span class="na">embed</span><span class="p">(</span><span class="n">query</span><span class="p">).</span><span class="na">content</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Step 2: Search cache for most similar stored queries (top-1 result)</span>
+<span class="w">        </span><span class="c1">// findRelevant(embedding, k=1) returns closest match</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">EmbeddingMatch</span><span class="o">&lt;</span><span class="n">TextSegment</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">matches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="na">findRelevant</span><span class="p">(</span><span class="n">queryEmbedding</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Step 3: Check if best match exceeds similarity threshold</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">matches</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">matches</span><span class="p">.</span><span class="na">getFirst</span><span class="p">().</span><span class="na">score</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Cache hit: return cached response from metadata</span>
+<span class="w">            </span><span class="c1">// Response stored in segment&#39;s metadata under key &quot;response&quot;</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">Optional</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">matches</span><span class="p">.</span><span class="na">getFirst</span><span class="p">().</span><span class="na">embedded</span><span class="p">().</span><span class="na">metadata</span><span class="p">().</span><span class="na">getString</span><span class="p">(</span><span class="s">&quot;response&quot;</span><span class="p">));</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Cache miss: no similar query in cache</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Optional</span><span class="p">.</span><span class="na">empty</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Cache a query-response pair (cache.put operation)</span>
+<span class="w">    </span><span class="c1">// @param query: user&#39;s question (will be embedded and stored)</span>
+<span class="w">    </span><span class="c1">// @param response: LLM response (cached for future similar queries)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Step 1: Create TextSegment with query + response metadata</span>
+<span class="w">        </span><span class="c1">// TextSegment: query text + metadata contains cached response</span>
+<span class="w">        </span><span class="n">TextSegment</span><span class="w"> </span><span class="n">segment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TextSegment</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">query</span><span class="p">,</span>
+<span class="w">            </span><span class="n">dev</span><span class="p">.</span><span class="na">langchain4j</span><span class="p">.</span><span class="na">data</span><span class="p">.</span><span class="na">document</span><span class="p">.</span><span class="na">Metadata</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="s">&quot;response&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// Step 2: Embed query (same model as querying for consistency)</span>
+<span class="w">        </span><span class="n">Embedding</span><span class="w"> </span><span class="n">embedding</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">embeddingModel</span><span class="p">.</span><span class="na">embed</span><span class="p">(</span><span class="n">query</span><span class="p">).</span><span class="na">content</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Step 3: Add to cache (store embedding + segment)</span>
+<span class="w">        </span><span class="n">store</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">embedding</span><span class="p">,</span><span class="w"> </span><span class="n">segment</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Usage: Semantic cache for LLM responses</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">cache</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SemanticCache</span><span class="p">(</span><span class="n">embeddingModel</span><span class="p">,</span><span class="w"> </span><span class="mf">0.95</span><span class="p">);</span><span class="w">  </span><span class="c1">// 95% similarity threshold</span>
+
+<span class="c1">// Check cache for similar query</span>
+<span class="n">Optional</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">cached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cache</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">userQuery</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cached</span><span class="p">.</span><span class="na">isPresent</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cached</span><span class="p">.</span><span class="na">get</span><span class="p">();</span><span class="w"> </span><span class="c1">// cache hit — no LLM call needed (save API cost!)</span>
+<span class="p">}</span>
+
+<span class="c1">// Cache miss: call LLM normally</span>
+<span class="n">String</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">userQuery</span><span class="p">);</span>
+
+<span class="c1">// Store result for future similar queries</span>
+<span class="n">cache</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">userQuery</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">);</span>
+<span class="k">return</span><span class="w"> </span><span class="n">response</span><span class="p">;</span>
+</code></pre></div>
+
+<hr />
+<h2>23.2 Latency Optimization</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Performance &amp; Cost: Optimize latency and token economics</span>
+<span class="c1">// Parallel RAG: run retrieval and classification concurrently (not sequentially)</span>
+<span class="c1">// PURPOSE: Reduce perceived latency by executing independent tasks in parallel</span>
+<span class="c1">// BENEFIT: 2x speed improvement when retrieval + classification take similar time</span>
+<span class="c1">// TECHNIQUE: CompletableFuture and virtual threads for async execution</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.CompletableFuture</span><span class="p">;</span><span class="w">  </span><span class="c1">// Async programming (promises/futures)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="c1">// RAG context record: documents + user intent</span>
+<span class="kd">record</span> <span class="nc">RAGContext</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">docs</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">intent</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="c1">// Parallel RAG executor: run retrieval and classification together</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ParallelRAG</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// Run retrieval and query classification in parallel using CompletableFutures</span>
+<span class="w">    </span><span class="c1">// TRADITIONAL (sequential): retrieve() → 1 sec, then classify() → 0.5 sec = 1.5 sec total</span>
+<span class="w">    </span><span class="c1">// PARALLEL: retrieve() and classify() run simultaneously = max(1, 0.5) = 1 sec total</span>
+<span class="w">    </span><span class="c1">// SAVINGS: 33% latency reduction</span>
+<span class="w">    </span><span class="c1">// @param query: user question/prompt</span>
+<span class="w">    </span><span class="c1">// @return: RAGContext with docs + intent combined</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">RAGContext</span><span class="w"> </span><span class="nf">parallelRag</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Step 1: Start retrieval asynchronously</span>
+<span class="w">        </span><span class="c1">// CompletableFuture.supplyAsync() runs lambda on background thread</span>
+<span class="w">        </span><span class="c1">// Returns immediately (doesn&#39;t wait for retrieval to complete)</span>
+<span class="w">        </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">retrievalFuture</span><span class="w"> </span><span class="o">=</span>
+<span class="w">            </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">retrieveDocs</span><span class="p">(</span><span class="n">query</span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// Step 2: Start classification asynchronously (in parallel with retrieval)</span>
+<span class="w">        </span><span class="c1">// Both retrieval and classification execute simultaneously</span>
+<span class="w">        </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">classifyFuture</span><span class="w"> </span><span class="o">=</span>
+<span class="w">            </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">classifyIntent</span><span class="p">(</span><span class="n">query</span><span class="p">));</span>
+
+<span class="w">        </span><span class="c1">// Step 3: Wait for both to complete, then combine results</span>
+<span class="w">        </span><span class="c1">// thenCombine(): when both futures complete, call RAGContext constructor with both results</span>
+<span class="w">        </span><span class="c1">// join(): block until combined result is ready (synchronous wait)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">retrievalFuture</span><span class="p">.</span><span class="na">thenCombine</span><span class="p">(</span><span class="n">classifyFuture</span><span class="p">,</span><span class="w"> </span><span class="n">RAGContext</span><span class="p">::</span><span class="k">new</span><span class="p">).</span><span class="na">join</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Generate response using parallel RAG context</span>
+<span class="w">    </span><span class="c1">// @param query: user question</span>
+<span class="w">    </span><span class="c1">// @return: LLM response</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">generateResponse</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Retrieve docs + classify intent in parallel</span>
+<span class="w">        </span><span class="n">RAGContext</span><span class="w"> </span><span class="n">ctx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parallelRag</span><span class="p">(</span><span class="n">query</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Generate response with both context and intent info</span>
+<span class="w">        </span><span class="c1">// Intent helps model understand if query is factual lookup, analysis request, etc.</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">generate</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="na">docs</span><span class="p">(),</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="na">intent</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Placeholder methods: implement actual retrieval/classification/generation</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">retrieveDocs</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* vector search */</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">classifyIntent</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">query</span><span class="p">)</span><span class="w">       </span><span class="p">{</span><span class="w"> </span><span class="cm">/* LLM classify */</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;general&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* LLM generate */</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Streaming reduces perceived latency</span>
+<span class="c1">// First token in 200ms vs. full response in 3s = much better UX</span>
+<span class="c1">// Use StreamingChatLanguageModel + Flux&lt;String&gt; for Spring WebFlux SSE</span>
+</code></pre></div>
+
+<hr />
+<h2>23.3 Token Optimization</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Performance &amp; Cost: Optimize latency and token economics</span>
+<span class="c1">// Prompt Compressor: reduce token count while preserving critical information</span>
+<span class="c1">// PURPOSE: Save 30-50% on token costs by compressing context before sending to LLM</span>
+<span class="c1">// TRADE-OFF: Potential quality reduction if compression loses important details</span>
+<span class="c1">// STRATEGY: Summarization (preserve meaning) vs truncation (simple trimming)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.langchain4j.model.chat.ChatLanguageModel</span><span class="p">;</span><span class="w">  </span><span class="c1">// LLM interface</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span><span class="w">  </span><span class="c1">// List interface</span>
+
+<span class="cm">/**</span>
+<span class="cm"> * Simple prompt compressor — reduces token count while preserving key information.</span>
+<span class="cm"> * Advanced approach: Use LLMLingua service or RAG-based summarization for better compression.</span>
+<span class="cm"> */</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PromptCompressor</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">forceTokens</span><span class="p">;</span><span class="w">  </span><span class="c1">// Terms that MUST be preserved in compression</span>
+
+<span class="w">    </span><span class="c1">// Constructor: initialize with protected terms</span>
+<span class="w">    </span><span class="c1">// @param forceTokens: list of keywords to never remove during compression</span>
+<span class="w">    </span><span class="c1">// EXAMPLE: [&quot;Patient ID&quot;, &quot;medication&quot;, &quot;dosage&quot;] must stay in medical context</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">PromptCompressor</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">forceTokens</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">forceTokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">forceTokens</span><span class="p">;</span><span class="w"> </span><span class="c1">// Store protected terms</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Compress by summarization: use cheap LLM to summarize while preserving key terms</span>
+<span class="w">    </span><span class="c1">// METHODOLOGY: Call cheap model (gpt-4o-mini) to summarize; keep cost low</span>
+<span class="w">    </span><span class="c1">// BENEFIT: Preserves semantic meaning better than truncation</span>
+<span class="w">    </span><span class="c1">// COST: Small: running cheap model on 1-2K input tokens ≈ $0.0003</span>
+<span class="w">    </span><span class="c1">// INPUT: 2000 tokens → OUTPUT: ~500-1000 tokens (50-75% reduction)</span>
+<span class="w">    </span><span class="c1">// @param context: long text to compress (may be many KB)</span>
+<span class="w">    </span><span class="c1">// @param cheapModel: lightweight model for summarization (gpt-4o-mini)</span>
+<span class="w">    </span><span class="c1">// @return: compressed summary preserving key terms</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">compressBySummarization</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">context</span><span class="p">,</span><span class="w"> </span><span class="n">ChatLanguageModel</span><span class="w"> </span><span class="n">cheapModel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Construct summarization prompt</span>
+<span class="w">        </span><span class="c1">// Instructions: summarize + preserve key terms + stay concise</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">prompt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;&quot;&quot;</span>
+<span class="s">            Summarize the following context concisely, preserving all key facts.</span>
+<span class="s">            Keep these terms exactly: %s</span>
+
+<span class="s">            Context:</span>
+<span class="s">            %s</span>
+<span class="s">            &quot;&quot;&quot;</span><span class="p">.</span><span class="na">formatted</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">join</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">,</span><span class="w"> </span><span class="n">forceTokens</span><span class="p">),</span><span class="w"> </span><span class="n">context</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Call cheap model to generate summary</span>
+<span class="w">        </span><span class="c1">// Model summarizes context while keeping protected terms intact</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">cheapModel</span><span class="p">.</span><span class="na">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Simple truncation with sentence boundaries</span>
+<span class="w">    </span><span class="c1">// METHODOLOGY: Trim to max tokens, back up to sentence boundary (avoid cutting mid-thought)</span>
+<span class="w">    </span><span class="c1">// ADVANTAGE: Fast (no LLM call), predictable output size</span>
+<span class="w">    </span><span class="c1">// DISADVANTAGE: May lose important details if they appear later in text</span>
+<span class="w">    </span><span class="c1">// @param text: text to truncate</span>
+<span class="w">    </span><span class="c1">// @param maxTokens: maximum tokens allowed (rough limit)</span>
+<span class="w">    </span><span class="c1">// @return: truncated text (attempt to end at sentence boundary)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">truncate</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">maxTokens</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Approximate conversion: 1 token ≈ 4 characters (rough estimate)</span>
+<span class="w">        </span><span class="c1">// More accurate: use actual tokenizer; this is quick approximation</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">maxChars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxTokens</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// If text is already short, return as-is</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">text</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">maxChars</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">text</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Truncate to max character count</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">truncated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">maxChars</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Back up to nearest sentence boundary (period)</span>
+<span class="w">        </span><span class="c1">// REASON: Avoid awkward mid-sentence cuts; end on complete thought</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">lastSentence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">truncated</span><span class="p">.</span><span class="na">lastIndexOf</span><span class="p">(</span><span class="sc">&#39;.&#39;</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// If found sentence boundary, use it; otherwise return truncated as-is</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">lastSentence</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">truncated</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">lastSentence</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">truncated</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Example: Compress 2000 tokens → 1000 tokens using summarization</span>
+<span class="c1">// Cost comparison:</span>
+<span class="c1">// - Without compression: 2000 input tokens to main LLM ($0.03/1K = $0.06)</span>
+<span class="c1">// - With compression: 2000 tokens to cheap model ($0.15/1M ≈ $0.0003) + 1000 tokens to main ($0.03) = $0.0303</span>
+<span class="c1">// Result: ~50% cost savings on compressed queries</span>
+</code></pre></div>
+
+<hr />
+<p><strong>Next:</strong> <a href="24_mlops.html">Chapter 24 — MLOps for LLM Applications →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="22_responsible_ai.html">← Ch 22</a>
+      <a class="nav-btn nav-next" href="24_mlops.html">Ch 24 →</a>
+      <span class="nav-current">Chapter 23</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

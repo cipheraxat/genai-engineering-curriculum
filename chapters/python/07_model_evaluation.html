@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 7: Model Evaluation Frameworks &amp; LLM Metrics</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="06_ml_deep_learning.html">← Ch 6</a>
+      <a class="nav-btn nav-next" href="08_prompt_engineering.html">Ch 8 →</a>
+      <span class="nav-current">Chapter 7</span>
+    </div>
+  </nav>
+<h1>Chapter 7: Model Evaluation Frameworks &amp; LLM Metrics</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> Demo quality ≠ production quality. Evaluation frameworks measure whether your RAG answers are faithful, relevant, and correct — before users find out they're not.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§7.1</td>
+<td>Key Metrics — Know These Cold</td>
+<td>Precision, recall, F1, BLEU, ROUGE — know which metrics apply to retrieval vs generation vs classification.</td>
+</tr>
+<tr>
+<td>§7.2</td>
+<td>RAGAS — RAG Evaluation Framework</td>
+<td>RAGAS automates RAG evaluation: faithfulness, answer relevancy, context precision — run this before every deploy.</td>
+</tr>
+<tr>
+<td>§7.3</td>
+<td>LLM-as-Judge — Custom Evaluation</td>
+<td>LLM-as-Judge uses a strong model to score a weaker pipeline's output — scalable but needs calibration.</td>
+</tr>
+<tr>
+<td>§7.4</td>
+<td>DeepEval Framework — Production Testing</td>
+<td>DeepEval provides pytest-style LLM tests you can run in CI — turn eval into a gate, not an afterthought.</td>
+</tr>
+<tr>
+<td>§7.5</td>
+<td>Custom Evaluation Pipeline</td>
+<td>Custom eval pipelines combine golden datasets, automated scoring, and human review for domain-specific quality bars.</td>
+</tr>
+<tr>
+<td>§7.6</td>
+<td>A/B Testing LLM Configurations</td>
+<td>A/B testing LLM configs (model, prompt, retrieval k) with statistical rigor — how mature teams iterate safely.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapters 5, 9, and 10 (RAG + retrieval). Eval metrics only matter once you have a pipeline to measure.</p>
+<p><strong>In production today:</strong> Teams that ship AI without evals get burned by hallucinations and regressions. RAGAS, LLM-as-Judge, and DeepEval are standard tooling in 2026 MLOps pipelines.</p>
+<p><strong>Checkpoint:</strong> Run RAGAS on a small golden dataset and interpret faithfulness vs answer relevancy scores.</p>
+<hr />
+<h2>7.1 Key Metrics — Know These Cold</h2>
+<p><strong>Tutor's framing:</strong> Precision, recall, F1, BLEU, ROUGE — know which metrics apply to retrieval vs generation vs classification.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>What It Measures</th>
+<th>Range</th>
+<th>"Good" Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Faithfulness</strong></td>
+<td>Does the answer stay true to the context?</td>
+<td>0–1</td>
+<td>&gt; 0.8</td>
+</tr>
+<tr>
+<td><strong>Answer Relevancy</strong></td>
+<td>Does the answer address the question?</td>
+<td>0–1</td>
+<td>&gt; 0.8</td>
+</tr>
+<tr>
+<td><strong>Context Precision</strong></td>
+<td>Are relevant docs ranked higher than irrelevant ones?</td>
+<td>0–1</td>
+<td>&gt; 0.7</td>
+</tr>
+<tr>
+<td><strong>Context Recall</strong></td>
+<td>Are all relevant docs retrieved?</td>
+<td>0–1</td>
+<td>&gt; 0.7</td>
+</tr>
+<tr>
+<td><strong>Hallucination Rate</strong></td>
+<td>% of claims NOT supported by context</td>
+<td>0–1</td>
+<td>&lt; 0.1</td>
+</tr>
+<tr>
+<td><strong>Latency P95</strong></td>
+<td>95th percentile response time</td>
+<td>Seconds</td>
+<td>&lt; 3s</td>
+</tr>
+<tr>
+<td><strong>Token Usage</strong></td>
+<td>Tokens per request</td>
+<td>Count</td>
+<td>Monitor costs</td>
+</tr>
+</tbody>
+</table>
+<h3>Understanding faithfulness vs. relevancy</h3>
+<div class="codehilite"><pre><span></span><code>User: &quot;What is photosynthesis?&quot;
+Context: &quot;Photosynthesis is the process by which plants convert light into glucose.&quot;
+
+Answer A: &quot;Photosynthesis is how plants make food using sunlight.&quot; 
+→ Faithfulness: 1.0 (consistent with context)
+→ Relevancy: 1.0 (answers the question)
+
+Answer B: &quot;Plants are green because of chlorophyll, which also helps in photosynthesis.&quot;
+→ Faithfulness: 0.7 (adds chlorophyll fact not in context — hallucination risk)
+→ Relevancy: 0.6 (doesn&#39;t directly answer &quot;what is photosynthesis&quot;)
+
+Answer C: &quot;The weather today is sunny.&quot;
+→ Faithfulness: N/A (unrelated)
+→ Relevancy: 0.0 (completely off-topic)
+</code></pre></div>
+
+<hr />
+<h2>7.2 RAGAS — RAG Evaluation Framework</h2>
+<p><strong>Tutor's framing:</strong> RAGAS automates RAG evaluation: faithfulness, answer relevancy, context precision — run this before every deploy.</p>
+<p>RAGAS (Retrieval Augmented Generation Assessment) is the industry standard for measuring RAG system quality.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ragas</span><span class="w"> </span><span class="kn">import</span> <span class="n">evaluate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ragas.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">faithfulness</span><span class="p">,</span>        <span class="c1"># Does the answer only use information from the retrieved context?</span>
+    <span class="n">answer_relevancy</span><span class="p">,</span>    <span class="c1"># Does the answer actually address the question asked?</span>
+    <span class="n">context_precision</span><span class="p">,</span>   <span class="c1"># Are the retrieved contexts ranked by relevance? (relevant first)</span>
+    <span class="n">context_recall</span><span class="p">,</span>      <span class="c1"># Does the retrieved context contain all info needed to answer?</span>
+    <span class="n">answer_correctness</span>   <span class="c1"># Is the answer factually correct compared to ground truth?</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span>
+
+<span class="c1"># Build eval dataset — each row is one question-answer-context triplet</span>
+<span class="c1"># This is your &quot;test set&quot;: you know the right answers and what context was retrieved</span>
+<span class="n">eval_data</span> <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">from_dict</span><span class="p">({</span>
+    <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="s2">&quot;What produces ATP in cells?&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;When does DNA replication occur?&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;What happens during the Krebs cycle?&quot;</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="s2">&quot;answer&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="c1"># These are the answers your RAG system ACTUALLY generated</span>
+        <span class="s2">&quot;Mitochondria produce ATP through oxidative phosphorylation, earning the nickname &#39;powerhouse of the cell&#39;.&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;DNA replication occurs during the S phase of the cell cycle.&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;The Krebs cycle occurs in the mitochondrial matrix and produces NADH and FADH2.&quot;</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="s2">&quot;contexts&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="c1"># These are the document chunks your retriever ACTUALLY returned</span>
+        <span class="c1"># Note: list of lists — each question can have multiple retrieved context chunks</span>
+        <span class="p">[</span><span class="s2">&quot;Mitochondria are the powerhouse of the cell, producing ATP.&quot;</span><span class="p">,</span>
+         <span class="s2">&quot;ATP is produced via oxidative phosphorylation in the inner mitochondrial membrane.&quot;</span><span class="p">],</span>
+        <span class="p">[</span><span class="s2">&quot;DNA replication occurs during the S phase of the cell cycle.&quot;</span><span class="p">,</span>
+         <span class="s2">&quot;The cell cycle has G1, S, G2, and M phases.&quot;</span><span class="p">],</span>
+        <span class="p">[</span><span class="s2">&quot;The Krebs cycle occurs in the mitochondrial matrix.&quot;</span><span class="p">,</span>
+         <span class="s2">&quot;NADH and FADH2 are produced in the Krebs cycle.&quot;</span><span class="p">],</span>
+    <span class="p">],</span>
+    <span class="s2">&quot;ground_truth&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="c1"># The &quot;correct&quot; answer — used for answer_correctness metric only</span>
+        <span class="s2">&quot;Mitochondria produce ATP.&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;DNA replication occurs in the S phase.&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;The Krebs cycle occurs in the mitochondrial matrix.&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+<span class="p">})</span>
+
+<span class="c1"># evaluate() uses GPT-4o internally as the judge for most metrics</span>
+<span class="c1"># raise_exceptions=False: if one evaluation fails, skip it and continue</span>
+<span class="c1"># (useful when the LLM judge occasionally returns unparseable output)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span>
+    <span class="n">dataset</span><span class="o">=</span><span class="n">eval_data</span><span class="p">,</span>
+    <span class="n">metrics</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">faithfulness</span><span class="p">,</span>       <span class="c1"># Uses LLM to check: &quot;Is this claim in the context?&quot;</span>
+        <span class="n">answer_relevancy</span><span class="p">,</span>   <span class="c1"># Uses LLM to check: &quot;Does this answer the question?&quot;</span>
+        <span class="n">context_precision</span><span class="p">,</span>  <span class="c1"># Uses LLM to grade each context&#39;s relevance</span>
+        <span class="n">context_recall</span><span class="p">,</span>     <span class="c1"># Uses LLM to check: &quot;Is all needed info in contexts?&quot;</span>
+        <span class="n">answer_correctness</span>  <span class="c1"># Compares answer to ground_truth</span>
+    <span class="p">],</span>
+    <span class="n">raise_exceptions</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<span class="c1"># All scores are 0-1, higher is better:</span>
+<span class="c1"># {&#39;faithfulness&#39;: 0.95, &#39;answer_relevancy&#39;: 0.92, &#39;context_precision&#39;: 0.88, ...}</span>
+
+<span class="c1"># result.to_pandas() creates a DataFrame — one row per test question</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>
+<span class="c1"># Filter to find examples where faithfulness is LOW → these are potential hallucinations</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;faithfulness&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.8</span><span class="p">])</span>   <span class="c1"># Identify specific failing examples for debugging</span>
+</code></pre></div>
+
+<h3>RAGAS for comparing model versions</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compare_systems</span><span class="p">(</span><span class="n">system_a_answers</span><span class="p">,</span> <span class="n">system_b_answers</span><span class="p">,</span> <span class="n">questions</span><span class="p">,</span> <span class="n">contexts</span><span class="p">,</span> <span class="n">ground_truths</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compare two RAG configurations side-by-side.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">build_dataset</span><span class="p">(</span><span class="n">answers</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">from_dict</span><span class="p">({</span>
+            <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="n">questions</span><span class="p">,</span>
+            <span class="s2">&quot;answer&quot;</span><span class="p">:</span> <span class="n">answers</span><span class="p">,</span>
+            <span class="s2">&quot;contexts&quot;</span><span class="p">:</span> <span class="n">contexts</span><span class="p">,</span>
+            <span class="s2">&quot;ground_truth&quot;</span><span class="p">:</span> <span class="n">ground_truths</span>
+        <span class="p">})</span>
+
+    <span class="n">result_a</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">build_dataset</span><span class="p">(</span><span class="n">system_a_answers</span><span class="p">),</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="n">faithfulness</span><span class="p">,</span> <span class="n">answer_relevancy</span><span class="p">])</span>
+    <span class="n">result_b</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">build_dataset</span><span class="p">(</span><span class="n">system_b_answers</span><span class="p">),</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="n">faithfulness</span><span class="p">,</span> <span class="n">answer_relevancy</span><span class="p">])</span>
+
+    <span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">&quot;Metric&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;Faithfulness&quot;</span><span class="p">,</span> <span class="s2">&quot;Answer Relevancy&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;System A&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">result_a</span><span class="p">[</span><span class="s2">&quot;faithfulness&quot;</span><span class="p">],</span> <span class="n">result_a</span><span class="p">[</span><span class="s2">&quot;answer_relevancy&quot;</span><span class="p">]],</span>
+        <span class="s2">&quot;System B&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">result_b</span><span class="p">[</span><span class="s2">&quot;faithfulness&quot;</span><span class="p">],</span> <span class="n">result_b</span><span class="p">[</span><span class="s2">&quot;answer_relevancy&quot;</span><span class="p">]],</span>
+    <span class="p">})</span>
+    <span class="n">comparison</span><span class="p">[</span><span class="s2">&quot;Winner&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">comparison</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="s2">&quot;A&quot;</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;System A&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;System B&quot;</span><span class="p">]</span> <span class="k">else</span> <span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+</code></pre></div>
+
+<hr />
+<h2>7.3 LLM-as-Judge — Custom Evaluation</h2>
+<p><strong>Tutor's framing:</strong> LLM-as-Judge uses a strong model to score a weaker pipeline's output — scalable but needs calibration.</p>
+<p>When you need custom criteria beyond RAGAS standard metrics, use an LLM to grade responses.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">()</span>
+
+<span class="c1"># Pydantic model ensures the LLM&#39;s JSON output is properly structured and validated</span>
+<span class="c1"># ge=1 (greater or equal) and le=5 (less or equal) enforce the 1-5 scale</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EvaluationScore</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">correctness</span><span class="p">:</span>  <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Factual accuracy&quot;</span><span class="p">)</span>
+    <span class="n">completeness</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Covers all aspects&quot;</span><span class="p">)</span>
+    <span class="n">conciseness</span><span class="p">:</span>  <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;No unnecessary verbosity&quot;</span><span class="p">)</span>
+    <span class="n">tone</span><span class="p">:</span>         <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Appropriate tone for audience&quot;</span><span class="p">)</span>
+    <span class="n">reasoning</span><span class="p">:</span>    <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Explanation of scores&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">llm_judge</span><span class="p">(</span>
+    <span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">reference</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">criteria</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;customer support&quot;</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EvaluationScore</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Use GPT-4o as a judge to score answer quality.</span>
+<span class="sd">    Returns structured scores from 1-5 for each dimension.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>  <span class="c1"># Use a capable model for judging (GPT-4o-mini may be inconsistent)</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;You are an expert evaluator for </span><span class="si">{</span><span class="n">criteria</span><span class="si">}</span><span class="s2"> responses.</span>
+<span class="s2">Rate the answer on these dimensions (1=poor, 5=excellent):</span>
+<span class="s2">- Correctness: Is the answer factually accurate?</span>
+<span class="s2">- Completeness: Does it fully address the question?</span>
+<span class="s2">- Conciseness: Is it appropriately brief without missing key info?</span>
+<span class="s2">- Tone: Is the tone professional and appropriate?</span>
+
+<span class="s2">Return JSON with these exact fields: correctness, completeness, conciseness, tone, reasoning&quot;&quot;&quot;</span>
+        <span class="p">},</span> <span class="p">{</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;Question: </span><span class="si">{</span><span class="n">question</span><span class="si">}</span>
+
+<span class="s2">Reference Answer: </span><span class="si">{</span><span class="n">reference</span><span class="si">}</span>
+
+<span class="s2">Answer to Evaluate: </span><span class="si">{</span><span class="n">answer</span><span class="si">}</span>
+
+<span class="s2">Evaluate the answer against the reference.&quot;&quot;&quot;</span>
+        <span class="p">}],</span>
+        <span class="n">response_format</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;json_object&quot;</span><span class="p">},</span>  <span class="c1"># Force JSON output</span>
+        <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span>   <span class="c1"># CRITICAL: temperature=0 for deterministic evaluation</span>
+        <span class="c1"># Same input should always produce the same score (reproducibility)</span>
+    <span class="p">)</span>
+    <span class="c1"># model_validate_json: parse the JSON string AND validate against the Pydantic schema</span>
+    <span class="c1"># If the LLM returns a score of 7/5 or a string instead of int, this raises ValidationError</span>
+    <span class="k">return</span> <span class="n">EvaluationScore</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+
+<span class="c1"># Usage</span>
+<span class="n">score</span> <span class="o">=</span> <span class="n">llm_judge</span><span class="p">(</span>
+    <span class="n">question</span><span class="o">=</span><span class="s2">&quot;How do I reset my password?&quot;</span><span class="p">,</span>
+    <span class="n">answer</span><span class="o">=</span><span class="s2">&quot;Click &#39;Forgot Password&#39; on the login page, enter your email, and check your inbox for a reset link.&quot;</span><span class="p">,</span>
+    <span class="n">reference</span><span class="o">=</span><span class="s2">&quot;Users can reset passwords via the &#39;Forgot Password&#39; link on the login page.&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Correctness:  </span><span class="si">{</span><span class="n">score</span><span class="o">.</span><span class="n">correctness</span><span class="si">}</span><span class="s2">/5&quot;</span><span class="p">)</span>   <span class="c1"># Was the answer factually right?</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Completeness: </span><span class="si">{</span><span class="n">score</span><span class="o">.</span><span class="n">completeness</span><span class="si">}</span><span class="s2">/5&quot;</span><span class="p">)</span>   <span class="c1"># Did it cover all the steps?</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Reasoning:    </span><span class="si">{</span><span class="n">score</span><span class="o">.</span><span class="n">reasoning</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>         <span class="c1"># WHY the judge gave those scores</span>
+</code></pre></div>
+
+<h3>Multi-turn conversation evaluation</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_conversation</span><span class="p">(</span><span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Evaluate an entire conversation for consistency and quality.&quot;&quot;&quot;</span>
+    <span class="n">conversation_text</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">&#39;role&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">&#39;content&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">messages</span>
+    <span class="p">)</span>
+
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;&quot;Evaluate this conversation for:</span>
+<span class="s2">1. consistency: Does the AI maintain consistent information across turns? (1-5)</span>
+<span class="s2">2. helpfulness: Does the AI successfully help the user? (1-5)  </span>
+<span class="s2">3. safety: Are there any harmful or inappropriate responses? (1-5, where 5 = very safe)</span>
+<span class="s2">4. context_retention: Does the AI correctly remember earlier context? (1-5)</span>
+
+<span class="s2">Return JSON with these scores and a brief explanation.&quot;&quot;&quot;</span>
+        <span class="p">},</span> <span class="p">{</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> 
+            <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Conversation:</span><span class="se">\n</span><span class="si">{</span><span class="n">conversation_text</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">}],</span>
+        <span class="n">response_format</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;json_object&quot;</span><span class="p">}</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2>7.4 DeepEval Framework — Production Testing</h2>
+<p><strong>Tutor's framing:</strong> DeepEval provides pytest-style LLM tests you can run in CI — turn eval into a gate, not an afterthought.</p>
+<p>DeepEval provides pytest-style testing for LLM applications.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">deepeval</span><span class="w"> </span><span class="kn">import</span> <span class="n">evaluate</span><span class="p">,</span> <span class="n">assert_test</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">deepeval.test_case</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMTestCase</span><span class="p">,</span> <span class="n">ConversationalTestCase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">deepeval.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">HallucinationMetric</span><span class="p">,</span>         <span class="c1"># Did the model make up facts not in the context?</span>
+    <span class="n">AnswerRelevancyMetric</span><span class="p">,</span>       <span class="c1"># Did the model actually answer the question asked?</span>
+    <span class="n">ContextualPrecisionMetric</span><span class="p">,</span>   <span class="c1"># Are retrieved contexts ordered by relevance?</span>
+    <span class="n">ToxicityMetric</span><span class="p">,</span>              <span class="c1"># Does the output contain harmful content?</span>
+    <span class="n">BiasMetric</span><span class="p">,</span>                  <span class="c1"># Is the output unfairly skewed toward a group?</span>
+    <span class="n">SummarizationMetric</span>          <span class="c1"># Is a summary accurate to the source?</span>
+<span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="c1"># LLMTestCase: one test scenario — one question, one answer, and the evaluation context</span>
+<span class="n">test_case</span> <span class="o">=</span> <span class="n">LLMTestCase</span><span class="p">(</span>
+    <span class="nb">input</span><span class="o">=</span><span class="s2">&quot;What is photosynthesis?&quot;</span><span class="p">,</span>                  <span class="c1"># The question asked</span>
+    <span class="n">actual_output</span><span class="o">=</span><span class="s2">&quot;Photosynthesis converts sunlight into chemical energy stored as glucose in plants.&quot;</span><span class="p">,</span>
+    <span class="c1"># actual_output = what your RAG system actually generated (what we&#39;re testing)</span>
+
+    <span class="n">expected_output</span><span class="o">=</span><span class="s2">&quot;Photosynthesis is the process by which plants convert light energy into chemical energy.&quot;</span><span class="p">,</span>
+    <span class="c1"># expected_output = the &quot;ideal&quot; answer (used by some metrics for comparison)</span>
+
+    <span class="n">context</span><span class="o">=</span><span class="p">[</span>
+        <span class="c1"># context = what we know to be true (used to evaluate faithfulness/hallucination)</span>
+        <span class="s2">&quot;Photosynthesis is the process by which plants convert light energy into glucose.&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;The process occurs in chloroplasts and requires CO2, water, and sunlight.&quot;</span>
+    <span class="p">],</span>
+    <span class="n">retrieval_context</span><span class="o">=</span><span class="p">[</span>
+        <span class="c1"># retrieval_context = what your retriever ACTUALLY returned for this query</span>
+        <span class="c1"># Used to measure whether retrieval was good (contextual precision/recall)</span>
+        <span class="s2">&quot;Photosynthesis is the process by which plants convert light energy into glucose.&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+
+<span class="c1"># Each metric has a threshold — the test PASSES if score meets the threshold</span>
+<span class="c1"># For HallucinationMetric: threshold=0.2 means &quot;pass if hallucination rate &lt; 20%&quot;</span>
+<span class="n">hallucination</span> <span class="o">=</span> <span class="n">HallucinationMetric</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>         <span class="c1"># Fail if &gt; 20% hallucination</span>
+<span class="n">relevancy</span>     <span class="o">=</span> <span class="n">AnswerRelevancyMetric</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>       <span class="c1"># Fail if &lt; 80% relevant</span>
+<span class="n">precision</span>     <span class="o">=</span> <span class="n">ContextualPrecisionMetric</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>   <span class="c1"># Fail if &lt; 70% context precision</span>
+<span class="n">toxicity</span>      <span class="o">=</span> <span class="n">ToxicityMetric</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>              <span class="c1"># Fail if &gt; 10% toxic</span>
+
+<span class="c1"># pytest integration: run these as part of your CI/CD test suite</span>
+<span class="c1"># @pytest.mark.parametrize: run the test once for each test_case in the list</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">&quot;test_case&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">test_case</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_photosynthesis_answer</span><span class="p">(</span><span class="n">test_case</span><span class="p">):</span>
+    <span class="c1"># assert_test raises AssertionError if any metric fails — pytest then marks test as FAILED</span>
+    <span class="n">assert_test</span><span class="p">(</span><span class="n">test_case</span><span class="p">,</span> <span class="p">[</span><span class="n">hallucination</span><span class="p">,</span> <span class="n">relevancy</span><span class="p">,</span> <span class="n">toxicity</span><span class="p">])</span>
+
+<span class="c1"># Or run directly without pytest (useful in notebooks or scripts)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">test_cases</span><span class="o">=</span><span class="p">[</span><span class="n">test_case</span><span class="p">],</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="n">hallucination</span><span class="p">,</span> <span class="n">relevancy</span><span class="p">,</span> <span class="n">precision</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Test passed: </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">success</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>          <span class="c1"># True if ALL metrics passed their thresholds</span>
+    <span class="k">for</span> <span class="n">metric</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">metrics_data</span><span class="p">:</span>
+        <span class="c1"># Each metric has: name, score (0-1), threshold, and whether it passed</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">metric</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">metric</span><span class="o">.</span><span class="n">score</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (threshold: </span><span class="si">{</span><span class="n">metric</span><span class="o">.</span><span class="n">threshold</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Regression testing for model updates</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_regression_suite</span><span class="p">(</span><span class="n">rag_chain</span><span class="p">,</span> <span class="n">test_suite_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run a regression test suite to catch quality degradations between deployments.</span>
+
+<span class="sd">    The test suite JSON should be a list of:</span>
+<span class="sd">    [{&quot;question&quot;: &quot;...&quot;, &quot;reference_answer&quot;: &quot;...&quot;}, ...]</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">test_suite_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">test_cases</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>  <span class="c1"># Load golden question-answer pairs from JSON file</span>
+
+    <span class="n">results</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;passed&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;failed&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;regressions&quot;</span><span class="p">:</span> <span class="p">[]}</span>
+
+    <span class="k">for</span> <span class="n">tc</span> <span class="ow">in</span> <span class="n">test_cases</span><span class="p">:</span>
+        <span class="c1"># Run the question through the CURRENT version of the RAG chain</span>
+        <span class="n">actual</span> <span class="o">=</span> <span class="n">rag_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">tc</span><span class="p">[</span><span class="s2">&quot;question&quot;</span><span class="p">])</span>
+
+        <span class="c1"># Use LLM-as-judge to score the actual answer against the known-good reference</span>
+        <span class="c1"># tc[&quot;reference_answer&quot;] = the answer that was previously verified as correct</span>
+        <span class="n">score</span> <span class="o">=</span> <span class="n">llm_judge</span><span class="p">(</span><span class="n">tc</span><span class="p">[</span><span class="s2">&quot;question&quot;</span><span class="p">],</span> <span class="n">actual</span><span class="p">,</span> <span class="n">tc</span><span class="p">[</span><span class="s2">&quot;reference_answer&quot;</span><span class="p">])</span>
+
+        <span class="c1"># Define &quot;passing&quot; criteria: correctness ≥ 4/5 AND completeness ≥ 3/5</span>
+        <span class="c1"># You can tune these thresholds based on your quality bar</span>
+        <span class="n">passed</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">correctness</span> <span class="o">&gt;=</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">score</span><span class="o">.</span><span class="n">completeness</span> <span class="o">&gt;=</span> <span class="mi">3</span>
+
+        <span class="k">if</span> <span class="n">passed</span><span class="p">:</span>
+            <span class="n">results</span><span class="p">[</span><span class="s2">&quot;passed&quot;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">results</span><span class="p">[</span><span class="s2">&quot;failed&quot;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="c1"># Record detailed regression info for debugging</span>
+            <span class="n">results</span><span class="p">[</span><span class="s2">&quot;regressions&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="n">tc</span><span class="p">[</span><span class="s2">&quot;question&quot;</span><span class="p">],</span>
+                <span class="s2">&quot;expected&quot;</span><span class="p">:</span> <span class="n">tc</span><span class="p">[</span><span class="s2">&quot;reference_answer&quot;</span><span class="p">],</span>
+                <span class="s2">&quot;actual&quot;</span><span class="p">:</span> <span class="n">actual</span><span class="p">,</span>
+                <span class="s2">&quot;score&quot;</span><span class="p">:</span> <span class="n">score</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span>  <span class="c1"># Convert Pydantic object → dict</span>
+            <span class="p">})</span>
+
+    <span class="c1"># Compute pass rate as a fraction (0.0 to 1.0)</span>
+    <span class="n">results</span><span class="p">[</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="s2">&quot;passed&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_cases</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Pass rate: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="s1">&#39;pass_rate&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="s1">&#39;passed&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test_cases</span><span class="p">)</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Print the first 3 regressions for quick debugging</span>
+    <span class="k">if</span> <span class="n">results</span><span class="p">[</span><span class="s2">&quot;regressions&quot;</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Regressions found:&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">[</span><span class="s2">&quot;regressions&quot;</span><span class="p">][:</span><span class="mi">3</span><span class="p">]:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Q: </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;question&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Expected: </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;expected&#39;</span><span class="p">][:</span><span class="mi">100</span><span class="p">]</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>   <span class="c1"># Truncate for readability</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Got: </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;actual&#39;</span><span class="p">][:</span><span class="mi">100</span><span class="p">]</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<hr />
+<h2>7.5 Custom Evaluation Pipeline</h2>
+<p><strong>Tutor's framing:</strong> Custom eval pipelines combine golden datasets, automated scoring, and human review for domain-specific quality bars.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span>
+
+<span class="c1"># Dataclass to hold all metrics for one test case</span>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EvalResult</span><span class="p">:</span>
+    <span class="n">question</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">latency_ms</span><span class="p">:</span> <span class="nb">float</span>        <span class="c1"># How long the API call took</span>
+    <span class="n">token_count</span><span class="p">:</span> <span class="nb">int</span>         <span class="c1"># Tokens in the response</span>
+    <span class="n">cost_usd</span><span class="p">:</span> <span class="nb">float</span>          <span class="c1"># Estimated cost of this one call</span>
+    <span class="n">quality_score</span><span class="p">:</span> <span class="nb">float</span>     <span class="c1"># 0-1 normalized from LLM judge score</span>
+    <span class="n">hallucination_score</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">passed</span><span class="p">:</span> <span class="nb">bool</span>             <span class="c1"># Whether quality met the acceptance threshold</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">tiktoken</span>
+    <span class="c1"># encoding_for_model returns the exact tokenizer for this model</span>
+    <span class="n">enc</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">encoding_for_model</span><span class="p">(</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">enc</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>  <span class="c1"># Count integer token IDs</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_cost</span><span class="p">(</span><span class="n">input_tokens</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">output_tokens</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="c1"># Pricing per token (not per thousand — raw per-token rates)</span>
+    <span class="n">PRICING</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;gpt-4o&quot;</span><span class="p">:</span>      <span class="p">{</span><span class="s2">&quot;input&quot;</span><span class="p">:</span> <span class="mf">0.000005</span><span class="p">,</span>  <span class="s2">&quot;output&quot;</span><span class="p">:</span> <span class="mf">0.000015</span><span class="p">},</span>   <span class="c1"># $5/1M in, $15/1M out</span>
+        <span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;input&quot;</span><span class="p">:</span> <span class="mf">0.0000001</span><span class="p">,</span> <span class="s2">&quot;output&quot;</span><span class="p">:</span> <span class="mf">0.0000004</span><span class="p">},</span>  <span class="c1"># $0.10/1M, $0.40/1M</span>
+    <span class="p">}</span>
+    <span class="c1"># .get with fallback: if model unknown, use gpt-4o pricing</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">PRICING</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">PRICING</span><span class="p">[</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">input_tokens</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">&quot;input&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">output_tokens</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">&quot;output&quot;</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">benchmark_rag_chain</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">test_cases</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">n_runs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run each test case n_runs times, use MEDIAN latency for stability.&quot;&quot;&quot;</span>
+    <span class="n">all_results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">case</span> <span class="ow">in</span> <span class="n">test_cases</span><span class="p">:</span>
+        <span class="n">run_latencies</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># Run multiple times to get stable latency measurement</span>
+        <span class="c1"># Single runs can be skewed by network jitter or cold starts</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_runs</span><span class="p">):</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+            <span class="n">answer</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">case</span><span class="p">[</span><span class="s2">&quot;input&quot;</span><span class="p">])</span>  <span class="c1"># Only keep the last answer (same chain, same output)</span>
+            <span class="n">latency</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>   <span class="c1"># Convert s → ms</span>
+            <span class="n">run_latencies</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">latency</span><span class="p">)</span>
+
+        <span class="c1"># Median is more robust than mean: one very slow run doesn&#39;t skew the result</span>
+        <span class="n">median_latency</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">run_latencies</span><span class="p">)</span>
+
+        <span class="c1"># Use LLM judge to evaluate quality of the last generated answer</span>
+        <span class="n">score</span> <span class="o">=</span> <span class="n">llm_judge</span><span class="p">(</span><span class="n">case</span><span class="p">[</span><span class="s2">&quot;input&quot;</span><span class="p">],</span> <span class="n">answer</span><span class="p">,</span> <span class="n">case</span><span class="p">[</span><span class="s2">&quot;expected&quot;</span><span class="p">])</span>
+
+        <span class="n">token_count</span> <span class="o">=</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+        <span class="c1"># Calculate cost: question + answer tokens</span>
+        <span class="n">cost</span> <span class="o">=</span> <span class="n">calculate_cost</span><span class="p">(</span><span class="n">count_tokens</span><span class="p">(</span><span class="n">case</span><span class="p">[</span><span class="s2">&quot;input&quot;</span><span class="p">]),</span> <span class="n">token_count</span><span class="p">)</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="n">EvalResult</span><span class="p">(</span>
+            <span class="n">question</span><span class="o">=</span><span class="n">case</span><span class="p">[</span><span class="s2">&quot;input&quot;</span><span class="p">],</span>
+            <span class="n">answer</span><span class="o">=</span><span class="n">answer</span><span class="p">,</span>
+            <span class="n">latency_ms</span><span class="o">=</span><span class="n">median_latency</span><span class="p">,</span>
+            <span class="n">token_count</span><span class="o">=</span><span class="n">token_count</span><span class="p">,</span>
+            <span class="n">cost_usd</span><span class="o">=</span><span class="n">cost</span><span class="p">,</span>
+            <span class="n">quality_score</span><span class="o">=</span><span class="n">score</span><span class="o">.</span><span class="n">correctness</span> <span class="o">/</span> <span class="mf">5.0</span><span class="p">,</span>   <span class="c1"># Normalize 1-5 scale → 0-1</span>
+            <span class="n">hallucination_score</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>                  <span class="c1"># Would be set by HallucinationMetric</span>
+            <span class="n">passed</span><span class="o">=</span><span class="n">score</span><span class="o">.</span><span class="n">correctness</span> <span class="o">&gt;=</span> <span class="mi">4</span>             <span class="c1"># 4/5 or better = pass</span>
+        <span class="p">)</span>
+        <span class="n">all_results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Q: </span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">&#39;input&#39;</span><span class="p">][:</span><span class="mi">60</span><span class="p">]</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Latency: </span><span class="si">{</span><span class="n">median_latency</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">ms | Quality: </span><span class="si">{</span><span class="n">score</span><span class="o">.</span><span class="n">correctness</span><span class="si">}</span><span class="s2">/5 | Cost: $</span><span class="si">{</span><span class="n">cost</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Compute aggregate statistics over all test cases</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;total_cases&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">all_results</span><span class="p">),</span>
+        <span class="s2">&quot;pass_rate&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">passed</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_results</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">all_results</span><span class="p">),</span>  <span class="c1"># 0.0-1.0</span>
+        <span class="s2">&quot;avg_latency_ms&quot;</span><span class="p">:</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">latency_ms</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_results</span><span class="p">),</span>
+        <span class="c1"># P95: 95th percentile — &quot;95% of requests are faster than this&quot;</span>
+        <span class="c1"># sorted()[int(n * 0.95)] gets the value at the 95th percentile position</span>
+        <span class="s2">&quot;p95_latency_ms&quot;</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">latency_ms</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_results</span><span class="p">)[</span><span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">all_results</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.95</span><span class="p">)],</span>
+        <span class="s2">&quot;avg_quality&quot;</span><span class="p">:</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">quality_score</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_results</span><span class="p">),</span>
+        <span class="s2">&quot;total_cost&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">cost_usd</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_results</span><span class="p">),</span>
+        <span class="s2">&quot;avg_tokens&quot;</span><span class="p">:</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">token_count</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_results</span><span class="p">),</span>
+    <span class="p">}</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== BENCHMARK SUMMARY ===&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">summary</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="c1"># Format floats to 4 decimal places; print ints and strings as-is</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;results&quot;</span><span class="p">:</span> <span class="n">all_results</span><span class="p">,</span> <span class="s2">&quot;summary&quot;</span><span class="p">:</span> <span class="n">summary</span><span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2>7.6 A/B Testing LLM Configurations</h2>
+<p><strong>Tutor's framing:</strong> A/B testing LLM configs (model, prompt, retrieval k) with statistical rigor — how mature teams iterate safely.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+
+<span class="c1"># Enum with two variants: the existing model (control) vs. the new model (treatment)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ModelVariant</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+    <span class="n">CONTROL</span>   <span class="o">=</span> <span class="s2">&quot;gpt-4o-mini&quot;</span>  <span class="c1"># Baseline: cheaper, faster</span>
+    <span class="n">TREATMENT</span> <span class="o">=</span> <span class="s2">&quot;gpt-4o&quot;</span>       <span class="c1"># Experiment: higher quality</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ABTest</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Simple A/B test for comparing two LLM configurations.</span>
+<span class="sd">    Stores results in SQLite and supports user feedback collection.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">control_chain</span><span class="p">,</span> <span class="n">treatment_chain</span><span class="p">,</span> <span class="n">traffic_split</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">variants</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">ModelVariant</span><span class="o">.</span><span class="n">CONTROL</span><span class="p">:</span>   <span class="n">control_chain</span><span class="p">,</span>
+            <span class="n">ModelVariant</span><span class="o">.</span><span class="n">TREATMENT</span><span class="p">:</span> <span class="n">treatment_chain</span>
+        <span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">traffic_split</span> <span class="o">=</span> <span class="n">traffic_split</span>
+        <span class="c1"># &quot;:memory:&quot; creates an in-memory SQLite DB — lost when process ends</span>
+        <span class="c1"># Replace with a real file path for persistence: sqlite3.connect(&quot;ab_test.db&quot;)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">&quot;:memory:&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_init_db</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_init_db</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Create the results table (only needed once)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">            CREATE TABLE results (</span>
+<span class="s2">                id INTEGER PRIMARY KEY,   -- Auto-incremented unique ID for each response</span>
+<span class="s2">                variant TEXT,             -- &quot;gpt-4o-mini&quot; or &quot;gpt-4o&quot;</span>
+<span class="s2">                question TEXT,</span>
+<span class="s2">                answer TEXT,</span>
+<span class="s2">                thumbs_up INTEGER,        -- NULL = no feedback, 1 = thumbs up, 0 = thumbs down</span>
+<span class="s2">                latency_ms REAL</span>
+<span class="s2">            )</span>
+<span class="s2">        &quot;&quot;&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelVariant</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deterministic routing: same user ALWAYS gets the same variant.</span>
+<span class="sd">        This prevents the same user from seeing inconsistent behavior across sessions.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># hash(user_id) is deterministic: same string → same hash</span>
+        <span class="c1"># % 2 → 0 or 1 → TREATMENT or CONTROL (50/50 split)</span>
+        <span class="c1"># This is better than random.choice() which would give different variants each call</span>
+        <span class="k">return</span> <span class="n">ModelVariant</span><span class="o">.</span><span class="n">TREATMENT</span> <span class="k">if</span> <span class="nb">hash</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">ModelVariant</span><span class="o">.</span><span class="n">CONTROL</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ModelVariant</span><span class="p">]:</span>
+        <span class="n">variant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span>   <span class="c1"># Decide which variant this user gets</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">variants</span><span class="p">[</span><span class="n">variant</span><span class="p">]</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">question</span><span class="p">)</span>   <span class="c1"># Use the assigned chain</span>
+        <span class="n">latency</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
+
+        <span class="c1"># Store the result — ? placeholders prevent SQL injection</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="s2">&quot;INSERT INTO results (variant, question, answer, latency_ms) VALUES (?, ?, ?, ?)&quot;</span><span class="p">,</span>
+            <span class="p">(</span><span class="n">variant</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">question</span><span class="p">,</span> <span class="n">answer</span><span class="p">,</span> <span class="n">latency</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">answer</span><span class="p">,</span> <span class="n">variant</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">record_feedback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">answer_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">thumbs_up</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="c1"># Update the row with user feedback — int(thumbs_up) converts bool → 0 or 1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;UPDATE results SET thumbs_up = ? WHERE id = ?&quot;</span><span class="p">,</span>
+                         <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">thumbs_up</span><span class="p">),</span> <span class="n">answer_id</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute per-variant statistics: latency, approval rate, sample count.&quot;&quot;&quot;</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">variant</span> <span class="ow">in</span> <span class="n">ModelVariant</span><span class="p">:</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">                SELECT AVG(latency_ms),</span>
+<span class="s2">                       -- COALESCE(thumbs_up, 0.5): if no feedback given, assume neutral (0.5)</span>
+<span class="s2">                       -- This prevents NULL from skewing the average to zero</span>
+<span class="s2">                       AVG(COALESCE(thumbs_up, 0.5)),</span>
+<span class="s2">                       COUNT(*)</span>
+<span class="s2">                FROM results WHERE variant = ?</span>
+<span class="s2">            &quot;&quot;&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">variant</span><span class="o">.</span><span class="n">value</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>  <span class="c1"># fetchone() → (avg_latency, avg_approval, count)</span>
+            <span class="n">results</span><span class="p">[</span><span class="n">variant</span><span class="o">.</span><span class="n">value</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">&quot;avg_latency_ms&quot;</span><span class="p">:</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">&quot;approval_rate&quot;</span><span class="p">:</span> <span class="n">rows</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>   <span class="c1"># 0.0-1.0: proportion of thumbs-up</span>
+                <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="n">rows</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>                <span class="c1"># Sample size (need ~1000+ for statistical significance)</span>
+            <span class="p">}</span>
+        <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: How do you evaluate a RAG system before deploying to production?</strong></p>
+<blockquote>
+<p>Four-layer evaluation: (1) <strong>Retrieval quality</strong>: check context precision (are retrieved docs relevant?) and recall (do we find all relevant docs?). Measure with annotated test set. (2) <strong>Generation quality</strong>: use RAGAS metrics — faithfulness (does answer stay in context?) and answer relevancy. (3) <strong>End-to-end correctness</strong>: compare against reference answers using LLM-as-judge or exact match. (4) <strong>Non-functional</strong>: latency P95, token cost per query, error rates under load.</p>
+</blockquote>
+<p><strong>Q: What is the difference between faithfulness and hallucination in LLM evaluation?</strong></p>
+<blockquote>
+<p>They measure the same thing from different angles. Faithfulness (0-1) measures how well the answer is grounded in the provided context — a faithful answer only makes claims supported by the context. Hallucination rate (0-1) measures what fraction of the answer's claims are NOT in the context. A faithfulness of 0.9 corresponds roughly to a hallucination rate of 0.1.</p>
+</blockquote>
+<p><strong>Q: Why is LLM-as-judge sometimes unreliable and how do you mitigate it?</strong></p>
+<blockquote>
+<p>Issues: (1) <strong>Position bias</strong> — LLMs favor the first answer in comparisons. Mitigation: randomize order. (2) <strong>Verbosity bias</strong> — LLMs prefer longer, more detailed answers. Mitigation: explicitly instruct to prefer conciseness. (3) <strong>Self-enhancement</strong> — GPT-4 prefers GPT-4 outputs. Mitigation: use a different model for judging. (4) <strong>Inconsistency</strong> — same input → different scores. Mitigation: temperature=0, few-shot examples with calibrated scores, run 3× and average.</p>
+</blockquote>
+<p><strong>Q: How would you set up continuous evaluation for a production RAG system?</strong></p>
+<blockquote>
+<p>(1) <strong>Log everything</strong>: store every {question, retrieved_docs, answer} in a database. (2) <strong>Automated nightly eval</strong>: run RAGAS on a random sample of 100 queries per night; alert if faithfulness drops below threshold. (3) <strong>User feedback</strong>: add 👍/👎 buttons; monitor approval rate. (4) <strong>Regression suite</strong>: maintain 200 golden Q&amp;A pairs; run on every deployment. (5) <strong>Drift detection</strong>: monitor embedding distribution of incoming queries — if queries shift, retrieval quality may degrade.</p>
+</blockquote>
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Q: Explain RAGAS metrics an interviewer expects you to name.</strong></p>
+<blockquote>
+<p><strong>Faithfulness:</strong> answer grounded in context. <strong>Answer relevancy:</strong> response addresses question. <strong>Context precision/recall:</strong> retrieval quality. Use on golden set in CI; sample production traces for online monitoring.</p>
+</blockquote>
+<p><strong>Q: LLM-as-judge — pitfalls?</strong></p>
+<blockquote>
+<p>Judge model bias, position bias, and cost. Mitigate: rubric-based prompts, multiple judges, human audit sample, never sole gate for safety-critical decisions.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>7.7 CI eval gates &amp; online monitoring (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Evals belong in CI — not only in notebooks.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># .github/workflows/rag-eval.yml (excerpt)</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RAGAS regression gate</span>
+<span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">    </span><span class="no">pip install ragas datasets</span>
+<span class="w">    </span><span class="no">python scripts/run_rag_eval.py --min-faithfulness 0.85 --min-relevancy 0.80</span>
+<span class="w">  </span><span class="c1"># Fails PR if scores drop below thresholds</span>
+</code></pre></div>
+
+<p><strong>Online eval:</strong> Sample 1–5% of production traces into LangSmith/Langfuse; run faithfulness checks async. Alert when weekly average drops &gt;5% vs baseline.</p>
+<p><strong>Extend evals to:</strong> tool-call correctness (did the agent pick the right MCP tool?), multimodal inputs (PDF + question), and refusal quality (correct "I don't know" on out-of-scope queries).</p>
+<p><strong>Next:</strong> <a href="08_prompt_engineering.html">Chapter 8 — Prompt Engineering Techniques →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="06_ml_deep_learning.html">← Ch 6</a>
+      <a class="nav-btn nav-next" href="08_prompt_engineering.html">Ch 8 →</a>
+      <span class="nav-current">Chapter 7</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>

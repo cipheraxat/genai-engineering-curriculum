@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 17: Observability &amp; Monitoring (Prometheus, Grafana, ELK, Datadog, ServiceNow)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <style>
+
+    :root {
+      --bg: #faf9f7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --link: #b45309;
+      --link-hover: #92400e;
+      --blockquote-bg: #f5f5f4;
+      --inline-code-bg: #f5f5f4;
+      --pre-border: #d6d3d1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: "Source Serif 4", ui-serif, "Iowan Old Style", "Palatino Linotype",
+        Palatino, Georgia, serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      hyphens: auto;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+      font-weight: 650;
+      line-height: 1.28;
+      margin-top: 1.65em;
+      margin-bottom: 0.45em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-top: 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.22em; }
+    h3 { font-size: 1.18rem; }
+    h4 { font-size: 1.06rem; }
+    p { margin: 0.85em 0; }
+    a { color: var(--link); text-underline-offset: 0.25ex; }
+    a:hover { color: var(--link-hover); }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--border);
+      background: var(--blockquote-bg);
+      color: var(--muted);
+    }
+    blockquote p { margin: 0.45em 0; }
+    code, tt {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0;
+      margin: 1.1em 0;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--pre-border);
+      background: #fff;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+      display: block;
+      padding: 1rem 1.1rem;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--blockquote-bg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    ul, ol { padding-left: 1.5rem; }
+    li { margin: 0.4em 0; }
+    img { max-width: 100%; height: auto; }
+    .codehilite { margin: 1.1em 0; }
+    .codehilite pre { margin: 0; border: none; }
+    
+    .chapter-nav {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .chapter-nav-bottom {
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      position: static;
+      box-shadow: none;
+    }
+    .chapter-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    a.nav-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+      background: #fffbeb;
+    }
+    .nav-back {
+      font-weight: 650;
+    }
+    .nav-muted {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--blockquote-bg);
+    }
+    a.nav-muted:hover {
+      color: var(--link);
+    }
+    .nav-prev, .nav-next {
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--blockquote-bg);
+    }
+    .nav-current {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 36rem) {
+      .nav-current { margin-left: 0; width: 100%; }
+    }
+    
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f8f8f8; }
+.codehilite .c { color: #3D7B7B; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #9C6500 } /* Comment.Preproc */
+.codehilite .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #E40000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #008400 } /* Generic.Inserted */
+.codehilite .go { color: #717171 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #687822 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #00F; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #800 } /* Name.Constant */
+.codehilite .nd { color: #A2F } /* Name.Decorator */
+.codehilite .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #00F } /* Name.Function */
+.codehilite .nl { color: #767600 } /* Name.Label */
+.codehilite .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #A45A77 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #00F } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666 } /* Literal.Number.Integer.Long */
+    
+  </style>
+</head>
+<body>
+  <main class="wrap">
+<nav class="chapter-nav" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="16_cicd_pipelines.html">← Ch 16</a>
+      <a class="nav-btn nav-next" href="18_cloud_platforms.html">Ch 18 →</a>
+      <span class="nav-current">Chapter 17</span>
+    </div>
+  </nav>
+<h1>Chapter 17: Observability &amp; Monitoring (Prometheus, Grafana, ELK, Datadog, ServiceNow)</h1>
+<blockquote>
+<p><strong>Your tutor's note:</strong> You cannot debug a black box. Observability — metrics, logs, traces — lets you answer 'why did this RAG query fail?' at 3 a.m.</p>
+</blockquote>
+<hr />
+<h2>What you'll learn in this chapter</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§17.1</td>
+<td>The Three Pillars of Observability</td>
+<td>Metrics, logs, and traces — the three pillars applied to GenAI: token usage, retrieval scores, and end-to-end latency.</td>
+</tr>
+<tr>
+<td>§17.2</td>
+<td>Prometheus (Metrics Collection)</td>
+<td>Prometheus collects time-series metrics — scrape your AI API for request rate, errors, and latency histograms.</td>
+</tr>
+<tr>
+<td>§17.3</td>
+<td>Grafana (Dashboards &amp; Visualization)</td>
+<td>Grafana dashboards visualize AI health — p95 latency, cost per hour, and eval score trends.</td>
+</tr>
+<tr>
+<td>§17.4</td>
+<td>Structured Logging (ELK Stack)</td>
+<td>Structured logging (ELK) captures query, retrieved docs, and response for post-incident analysis.</td>
+</tr>
+<tr>
+<td>§17.5</td>
+<td>Datadog (SaaS Observability — All-in-One)</td>
+<td>Datadog SaaS observability — unified metrics, logs, and APM for teams that want managed tooling.</td>
+</tr>
+<tr>
+<td>§17.6</td>
+<td>ServiceNow Integration (Incident Management)</td>
+<td>ServiceNow integration routes AI incidents through enterprise ITSM workflows.</td>
+</tr>
+<tr>
+<td>§17.7</td>
+<td>OpenTelemetry — Unified Tracing</td>
+<td>OpenTelemetry provides vendor-neutral tracing across retrieval, LLM, and tool calls.</td>
+</tr>
+<tr>
+<td>§17.8</td>
+<td>Observability Stack Comparison</td>
+<td>Stack comparison: when to use Prometheus+Grafana vs Datadog vs LangSmith for AI-specific observability.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Chapter 16 (CI/CD). Observability closes the loop — metrics feed back into pipeline decisions.</p>
+<p><strong>In production today:</strong> LangSmith, Langfuse, Datadog, and OpenTelemetry are how teams trace LLM calls, retrieval quality, latency, and cost in production. Incident response for AI needs the same rigor as any critical service.</p>
+<p><strong>Checkpoint:</strong> Instrument one LLM call with structured logging and one custom Prometheus metric (latency or token count).</p>
+<hr />
+<h2>17.1 The Three Pillars of Observability</h2>
+<p><strong>Tutor's framing:</strong> Metrics, logs, and traces — the three pillars applied to GenAI: token usage, retrieval scores, and end-to-end latency.</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">METRICS</span><span class="w">   </span><span class="err">—</span><span class="w"> </span><span class="n">Numbers</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="n">time</span><span class="w"> </span><span class="p">(</span><span class="n">request</span><span class="w"> </span><span class="n">rate</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="err">%</span><span class="p">,</span><span class="w"> </span><span class="n">P99</span><span class="w"> </span><span class="n">latency</span><span class="p">)</span>
+<span class="w">              </span><span class="s">&quot;Something is wrong&quot;</span>
+
+<span class="mf">2.</span><span class="w"> </span><span class="nb">LOG</span><span class="n">S</span><span class="w">      </span><span class="err">—</span><span class="w"> </span><span class="n">Timestamped</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="p">(</span><span class="n">structured</span><span class="w"> </span><span class="n">JSON</span><span class="w"> </span><span class="nb">log</span><span class="n">s</span><span class="p">)</span>
+<span class="w">              </span><span class="s">&quot;What happened&quot;</span>
+
+<span class="mf">3.</span><span class="w"> </span><span class="n">TRACES</span><span class="w">    </span><span class="err">—</span><span class="w"> </span><span class="n">Request</span><span class="w"> </span><span class="n">journey</span><span class="w"> </span><span class="n">across</span><span class="w"> </span><span class="n">services</span><span class="w"> </span><span class="p">(</span><span class="n">distributed</span><span class="w"> </span><span class="n">tracing</span><span class="p">)</span>
+<span class="w">              </span><span class="s">&quot;Where the bottleneck is&quot;</span>
+
+<span class="n">GenAI</span><span class="w"> </span><span class="n">adds</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="mf">4</span><span class="n">th</span><span class="p">:</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">QUALITY</span><span class="w">   </span><span class="err">—</span><span class="w"> </span><span class="n">LLM</span><span class="o">-</span><span class="n">specific</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="p">(</span><span class="n">hallucination</span><span class="w"> </span><span class="n">rate</span><span class="p">,</span><span class="w"> </span><span class="n">faithfulness</span><span class="p">,</span><span class="w"> </span><span class="kr">to</span><span class="n">ken</span><span class="w"> </span><span class="nb">cos</span><span class="n">t</span><span class="p">)</span>
+<span class="w">              </span><span class="s">&quot;Is the AI actually helpful?&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>17.2 Prometheus (Metrics Collection)</h2>
+<p><strong>Tutor's framing:</strong> Prometheus collects time-series metrics — scrape your AI API for request rate, errors, and latency histograms.</p>
+<p>Prometheus <strong>scrapes</strong> HTTP endpoints that expose metrics in a specific format. It stores time-series data.</p>
+<h3>Instrumenting a FastAPI GenAI service</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">prometheus_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">Histogram</span><span class="p">,</span> <span class="n">Gauge</span><span class="p">,</span> <span class="n">Summary</span><span class="p">,</span> <span class="n">generate_latest</span><span class="p">,</span> <span class="n">CONTENT_TYPE_LATEST</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Response</span><span class="p">,</span> <span class="n">Request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+
+<span class="c1"># === Define your metrics ===</span>
+
+<span class="c1"># Counter: monotonically increasing count (never decreases)</span>
+<span class="n">REQUEST_COUNT</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
+    <span class="s2">&quot;genai_requests_total&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Total requests to GenAI API&quot;</span><span class="p">,</span>
+    <span class="p">[</span><span class="s2">&quot;endpoint&quot;</span><span class="p">,</span> <span class="s2">&quot;model&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">]</span>  <span class="c1"># Labels — slice by these dimensions</span>
+<span class="p">)</span>
+
+<span class="c1"># Histogram: distribution of values (great for latency percentiles)</span>
+<span class="n">RESPONSE_LATENCY</span> <span class="o">=</span> <span class="n">Histogram</span><span class="p">(</span>
+    <span class="s2">&quot;genai_response_seconds&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Response time in seconds&quot;</span><span class="p">,</span>
+    <span class="p">[</span><span class="s2">&quot;endpoint&quot;</span><span class="p">,</span> <span class="s2">&quot;model&quot;</span><span class="p">],</span>
+    <span class="n">buckets</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">]</span>  <span class="c1"># Define latency buckets</span>
+<span class="p">)</span>
+
+<span class="c1"># Counter for token usage (helps you predict monthly costs)</span>
+<span class="n">TOKENS_USED</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span>
+    <span class="s2">&quot;genai_tokens_total&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Total tokens consumed&quot;</span><span class="p">,</span>
+    <span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">,</span> <span class="s2">&quot;type&quot;</span><span class="p">]</span>  <span class="c1"># type = &quot;prompt&quot; or &quot;completion&quot;</span>
+<span class="p">)</span>
+
+<span class="c1"># Gauge: current value (can go up or down)</span>
+<span class="n">ACTIVE_REQUESTS</span> <span class="o">=</span> <span class="n">Gauge</span><span class="p">(</span>
+    <span class="s2">&quot;genai_active_requests&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Currently processing requests&quot;</span>
+<span class="p">)</span>
+
+<span class="c1"># Summary: quantiles (alternative to histogram, less flexible)</span>
+<span class="n">QUALITY_SCORE</span> <span class="o">=</span> <span class="n">Summary</span><span class="p">(</span>
+    <span class="s2">&quot;genai_quality_score&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Answer quality score from evaluator&quot;</span><span class="p">,</span>
+    <span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">]</span>
+<span class="p">)</span>
+
+<span class="c1"># === Instrument your endpoint ===</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/chat&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+    <span class="c1"># Gauge: increment before processing, decrement after — tracks concurrent load</span>
+    <span class="n">ACTIVE_REQUESTS</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
+    <span class="c1"># time.perf_counter(): highest-resolution timer available — ideal for latency measurement</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
+
+        <span class="c1"># .labels() selects the specific time series to update based on tag values</span>
+        <span class="c1"># Each unique label combination creates a SEPARATE time series in Prometheus</span>
+        <span class="n">REQUEST_COUNT</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
+            <span class="n">endpoint</span><span class="o">=</span><span class="s2">&quot;/chat&quot;</span><span class="p">,</span>
+            <span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
+            <span class="n">status</span><span class="o">=</span><span class="s2">&quot;success&quot;</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>   <span class="c1"># Increment by 1 (equivalent to .inc(1))</span>
+
+        <span class="c1"># Track token usage for cost monitoring — separate counters for input vs output</span>
+        <span class="n">TOKENS_USED</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s2">&quot;prompt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="p">)</span>
+        <span class="n">TOKENS_USED</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s2">&quot;completion&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="c1"># Separate counter for errors — lets you compute error rate as:</span>
+        <span class="c1">#   error_rate = requests{status=&quot;error&quot;} / requests{status=&quot;success&quot;} + {status=&quot;error&quot;}</span>
+        <span class="n">REQUEST_COUNT</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
+            <span class="n">endpoint</span><span class="o">=</span><span class="s2">&quot;/chat&quot;</span><span class="p">,</span>
+            <span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
+            <span class="n">status</span><span class="o">=</span><span class="s2">&quot;error&quot;</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
+        <span class="k">raise</span>   <span class="c1"># Re-raise the exception so FastAPI returns the error to the client</span>
+
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="c1"># &#39;finally&#39; ALWAYS executes: success, exception, or even if return was called</span>
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+        <span class="c1"># Histogram .observe() records a value — Prometheus automatically computes P50/P95/P99</span>
+        <span class="n">RESPONSE_LATENCY</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">endpoint</span><span class="o">=</span><span class="s2">&quot;/chat&quot;</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">observe</span><span class="p">(</span><span class="n">elapsed</span><span class="p">)</span>
+        <span class="c1"># Decrement gauge: one fewer concurrent request</span>
+        <span class="n">ACTIVE_REQUESTS</span><span class="o">.</span><span class="n">dec</span><span class="p">()</span>
+
+<span class="c1"># === Expose /metrics for Prometheus to scrape ===</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/metrics&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">metrics</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Prometheus scrapes this endpoint every 15 seconds (configured in prometheus.yml).&quot;&quot;&quot;</span>
+    <span class="c1"># generate_latest(): converts all registered metrics to Prometheus text format</span>
+    <span class="c1"># Prometheus expects this exact format — it won&#39;t work with JSON</span>
+    <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+        <span class="n">content</span><span class="o">=</span><span class="n">generate_latest</span><span class="p">(),</span>
+        <span class="n">media_type</span><span class="o">=</span><span class="n">CONTENT_TYPE_LATEST</span>  <span class="c1"># &quot;text/plain; version=0.0.4; charset=utf-8&quot;</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<h3>Middleware-based instrumentation (auto-instrument all endpoints)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">starlette.middleware.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseHTTPMiddleware</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PrometheusMiddleware</span><span class="p">(</span><span class="n">BaseHTTPMiddleware</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Automatically tracks request count and latency for ALL endpoints.</span>
+<span class="sd">    This wraps every incoming HTTP request without needing per-endpoint code.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dispatch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">call_next</span><span class="p">):</span>
+        <span class="c1"># dispatch() is called for every HTTP request that hits the app</span>
+        <span class="c1"># call_next() passes the request down to the actual route handler</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+        <span class="c1"># Track how many requests are being processed RIGHT NOW</span>
+        <span class="n">ACTIVE_REQUESTS</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
+
+        <span class="c1"># Process the request — this runs the actual endpoint handler</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">call_next</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+        <span class="c1"># HTTP status codes: &lt; 400 = success, &gt;= 400 = client/server error</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;success&quot;</span> <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&lt;</span> <span class="mi">400</span> <span class="k">else</span> <span class="s2">&quot;error&quot;</span>
+
+        <span class="c1"># Record one more request with labels identifying which endpoint was called</span>
+        <span class="n">REQUEST_COUNT</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
+            <span class="n">endpoint</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>      <span class="c1"># e.g., &quot;/api/v1/chat&quot;</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;N/A&quot;</span><span class="p">,</span>                    <span class="c1"># We don&#39;t know the model at middleware level</span>
+            <span class="n">status</span><span class="o">=</span><span class="n">status</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
+
+        <span class="c1"># Record how long this request took in the latency histogram</span>
+        <span class="n">RESPONSE_LATENCY</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span>
+            <span class="n">endpoint</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
+            <span class="n">model</span><span class="o">=</span><span class="s2">&quot;N/A&quot;</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">observe</span><span class="p">(</span><span class="n">elapsed</span><span class="p">)</span>
+
+        <span class="c1"># One fewer active request now that we&#39;re sending the response</span>
+        <span class="n">ACTIVE_REQUESTS</span><span class="o">.</span><span class="n">dec</span><span class="p">()</span>
+
+        <span class="c1"># Add a unique request ID to every response — critical for tracing errors in logs</span>
+        <span class="c1"># If a user reports an error, they can give us this ID to find the exact log entry</span>
+        <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;X-Request-ID&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">response</span>
+
+<span class="c1"># Register the middleware — it wraps ALL endpoints automatically</span>
+<span class="n">app</span><span class="o">.</span><span class="n">add_middleware</span><span class="p">(</span><span class="n">PrometheusMiddleware</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Prometheus Configuration</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># prometheus.yml</span>
+<span class="nt">global</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">scrape_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15s</span><span class="w">      </span><span class="c1"># How often to scrape each target</span>
+<span class="w">  </span><span class="nt">evaluation_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15s</span><span class="w">  </span><span class="c1"># How often to evaluate alert rules</span>
+
+<span class="nt">scrape_configs</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;genai-api&quot;</span>
+<span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;genai-api:8000&quot;</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># Your FastAPI service</span>
+<span class="w">    </span><span class="nt">metrics_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/metrics</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-exporter&quot;</span><span class="w">          </span><span class="c1"># Host-level metrics (CPU, RAM, disk)</span>
+<span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;node-exporter:9100&quot;</span><span class="p p-Indicator">]</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;gpu-metrics&quot;</span><span class="w">            </span><span class="c1"># GPU utilization/memory</span>
+<span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;dcgm-exporter:9400&quot;</span><span class="p p-Indicator">]</span>
+
+<span class="c1"># Alert rules</span>
+<span class="nt">rule_files</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;alerts.yml&quot;</span>
+
+<span class="nt">alerting</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">alertmanagers</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">static_configs</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;alertmanager:9093&quot;</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># alerts.yml — Define alert conditions</span>
+<span class="nt">groups</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">genai_alerts</span>
+<span class="w">    </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">      </span><span class="c1"># Alert when P95 latency &gt; 10 seconds</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HighLatency</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">histogram_quantile(0.95, rate(genai_response_seconds_bucket[5m])) &gt; 10</span>
+<span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span><span class="w">                    </span><span class="c1"># Must be true for 5 minutes before firing</span>
+<span class="w">        </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warning</span>
+<span class="w">        </span><span class="nt">annotations</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">summary</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;P95</span><span class="nv"> </span><span class="s">latency</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">10s</span><span class="nv"> </span><span class="s">on</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">$labels.endpoint</span><span class="nv"> </span><span class="s">}}&quot;</span>
+<span class="w">          </span><span class="nt">runbook</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;https://wiki/runbooks/high-latency&quot;</span>
+
+<span class="w">      </span><span class="c1"># Alert when error rate &gt; 5%</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HighErrorRate</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">          </span><span class="no">rate(genai_requests_total{status=&quot;error&quot;}[5m]) / </span>
+<span class="w">          </span><span class="no">rate(genai_requests_total[5m]) &gt; 0.05</span>
+<span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2m</span>
+<span class="w">        </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">critical</span>
+<span class="w">        </span><span class="nt">annotations</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">summary</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Error</span><span class="nv"> </span><span class="s">rate</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">$value</span><span class="nv"> </span><span class="s">|</span><span class="nv"> </span><span class="s">humanizePercentage</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">on</span><span class="nv"> </span><span class="s">GenAI</span><span class="nv"> </span><span class="s">API&quot;</span>
+
+<span class="w">      </span><span class="c1"># Alert when GPU memory &gt; 95%</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GPUMemoryHigh</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DCGM_FI_DEV_FB_USED / DCGM_FI_DEV_FB_TOTAL &gt; 0.95</span>
+<span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span>
+<span class="w">        </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warning</span>
+<span class="w">        </span><span class="nt">annotations</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">summary</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;GPU</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">$labels.gpu</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">memory</span><span class="nv"> </span><span class="s">critically</span><span class="nv"> </span><span class="s">high&quot;</span>
+
+<span class="w">      </span><span class="c1"># Alert when token cost is spiking</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TokenCostSpike</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rate(genai_tokens_total[5m]) * 60 &gt; 10000</span><span class="w">  </span><span class="c1"># &gt; 10K tokens/minute</span>
+<span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3m</span>
+<span class="w">        </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warning</span>
+<span class="w">        </span><span class="nt">annotations</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">summary</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Unusual</span><span class="nv"> </span><span class="s">token</span><span class="nv"> </span><span class="s">consumption</span><span class="nv"> </span><span class="s">rate</span><span class="nv"> </span><span class="s">detected&quot;</span>
+</code></pre></div>
+
+<hr />
+<h2>17.3 Grafana (Dashboards &amp; Visualization)</h2>
+<p><strong>Tutor's framing:</strong> Grafana dashboards visualize AI health — p95 latency, cost per hour, and eval score trends.</p>
+<p>Grafana queries Prometheus and visualizes metrics as dashboards. Key PromQL queries for GenAI:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Request rate (requests per minute)</span>
+<span class="k">sum</span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_requests_total</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span>
+
+<span class="c1"># P50, P95, P99 Latency</span>
+<span class="kr">histogram_quantile</span><span class="o">(</span><span class="mf">0.50</span><span class="p">,</span><span class="w"> </span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_response_seconds_bucket</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span>
+<span class="kr">histogram_quantile</span><span class="o">(</span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_response_seconds_bucket</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span>
+<span class="kr">histogram_quantile</span><span class="o">(</span><span class="mf">0.99</span><span class="p">,</span><span class="w"> </span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_response_seconds_bucket</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span>
+
+<span class="c1"># Error rate percentage</span>
+<span class="k">sum</span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_requests_total</span><span class="p">{</span><span class="nl">status</span><span class="o">=</span><span class="p">&quot;</span><span class="s">error</span><span class="p">&quot;}[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span>
+<span class="o">/</span><span class="w"> </span><span class="k">sum</span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_requests_total</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span>
+
+<span class="c1"># Token consumption per model (per minute)</span>
+<span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">model</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_tokens_total</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span>
+
+<span class="c1"># Estimated hourly cost (GPT-4o pricing)</span>
+<span class="o">(</span>
+<span class="w">  </span><span class="k">sum</span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_tokens_total</span><span class="p">{</span><span class="nl">type</span><span class="o">=</span><span class="p">&quot;</span><span class="s">prompt</span><span class="p">&quot;,</span><span class="w"> </span><span class="nl">model</span><span class="o">=</span><span class="p">&quot;</span><span class="s">gpt-4o</span><span class="p">&quot;}[</span><span class="s">1h</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.000005</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="k">sum</span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">genai_tokens_total</span><span class="p">{</span><span class="nl">type</span><span class="o">=</span><span class="p">&quot;</span><span class="s">completion</span><span class="p">&quot;,</span><span class="w"> </span><span class="nl">model</span><span class="o">=</span><span class="p">&quot;</span><span class="s">gpt-4o</span><span class="p">&quot;}[</span><span class="s">1h</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.000015</span>
+<span class="o">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">3600</span>
+
+<span class="c1"># Active requests (current load)</span>
+<span class="nv">genai_active_requests</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1"># docker-compose for full observability stack</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;3.8&#39;</span>
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">prometheus</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prom/prometheus:latest</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./prometheus.yml:/etc/prometheus/prometheus.yml</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./alerts.yml:/etc/prometheus/alerts.yml</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prometheus_data:/prometheus</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;9090:9090&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;--config.file=/etc/prometheus/prometheus.yml&#39;</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;--storage.tsdb.retention.time=30d&#39;</span><span class="w">  </span><span class="c1"># Keep 30 days of metrics</span>
+
+<span class="w">  </span><span class="nt">grafana</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">grafana/grafana:latest</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;3000:3000&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">GF_SECURITY_ADMIN_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin</span>
+<span class="w">      </span><span class="nt">GF_AUTH_ANONYMOUS_ENABLED</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;false&quot;</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">grafana_data:/var/lib/grafana</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./grafana/dashboards:/etc/grafana/provisioning/dashboards</span>
+
+<span class="w">  </span><span class="nt">alertmanager</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prom/alertmanager:latest</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;9093:9093&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./alertmanager.yml:/etc/alertmanager/alertmanager.yml</span>
+
+<span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">prometheus_data</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">grafana_data</span><span class="p">:</span>
+</code></pre></div>
+
+<hr />
+<h2>17.4 Structured Logging (ELK Stack)</h2>
+<p><strong>Tutor's framing:</strong> Structured logging (ELK) captures query, retrieved docs, and response for post-incident analysis.</p>
+<h3>Why structured logging matters</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ❌ BAD: Unstructured log — hard to query, no context</span>
+<span class="c1"># Cannot be searched by fields, no correlation ID, not parseable by ELK</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Request failed after 2.3 seconds&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Chat request failed: connection timeout&quot;</span><span class="p">)</span>
+
+<span class="c1"># ✅ GOOD: Structured JSON — searchable, filterable, correlated</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">structlog</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">structlog</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span>
+
+<span class="c1"># structlog.configure() sets up the processing pipeline for ALL log calls</span>
+<span class="c1"># Each processor transforms the log event before output</span>
+<span class="n">structlog</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span>
+    <span class="n">processors</span><span class="o">=</span><span class="p">[</span>
+        <span class="c1"># Adds an ISO-format timestamp to every log entry</span>
+        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">TimeStamper</span><span class="p">(</span><span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;iso&quot;</span><span class="p">),</span>
+        <span class="c1"># Adds the log level (INFO, ERROR, WARNING) to the event</span>
+        <span class="n">structlog</span><span class="o">.</span><span class="n">stdlib</span><span class="o">.</span><span class="n">add_log_level</span><span class="p">,</span>
+        <span class="c1"># Includes stack trace info if the log event has an exception</span>
+        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">StackInfoRenderer</span><span class="p">(),</span>
+        <span class="c1"># Final processor: renders the entire event as a JSON object</span>
+        <span class="c1"># Output: {&quot;timestamp&quot;: &quot;2024-01-01T00:00:00Z&quot;, &quot;level&quot;: &quot;info&quot;, ...}</span>
+        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">JSONRenderer</span><span class="p">()</span>  <span class="c1"># → JSON output</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h3>Logging middleware for FastAPI</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># HTTP middleware: wraps EVERY request to add structured logging</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">middleware</span><span class="p">(</span><span class="s2">&quot;http&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">logging_middleware</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">call_next</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Log every request with structured context (method, path, latency, etc.).&quot;&quot;&quot;</span>
+    <span class="c1"># Generate a unique ID for this request — appears in ALL log entries for this request</span>
+    <span class="n">request_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())</span>
+    <span class="n">request</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">request_id</span> <span class="o">=</span> <span class="n">request_id</span>  <span class="c1"># Store for use in endpoint handlers</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+    <span class="c1"># logger.bind() creates a child logger with pre-attached context</span>
+    <span class="c1"># EVERY log from this logger will automatically include these fields</span>
+    <span class="n">req_logger</span> <span class="o">=</span> <span class="n">logger</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span>
+        <span class="n">request_id</span><span class="o">=</span><span class="n">request_id</span><span class="p">,</span>     <span class="c1"># Correlates all logs for this request</span>
+        <span class="n">method</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">method</span><span class="p">,</span>     <span class="c1"># GET, POST, DELETE, etc.</span>
+        <span class="n">path</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>     <span class="c1"># /api/v1/chat, /api/v1/documents, etc.</span>
+        <span class="n">client_ip</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">host</span>  <span class="c1"># Source IP address</span>
+    <span class="p">)</span>
+
+    <span class="n">req_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;request_received&quot;</span><span class="p">)</span>  <span class="c1"># Log: &quot;incoming request&quot; event</span>
+
+    <span class="c1"># call_next() runs the actual endpoint handler — this is where the work happens</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">call_next</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+    <span class="n">elapsed_ms</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>  <span class="c1"># seconds → milliseconds</span>
+
+    <span class="c1"># Log the completion event with all the useful context fields</span>
+    <span class="c1"># In ELK/Kibana, you can filter by: latency_ms &gt; 5000 to find slow requests</span>
+    <span class="n">req_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+        <span class="s2">&quot;request_completed&quot;</span><span class="p">,</span>
+        <span class="n">status_code</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>   <span class="c1"># 200, 404, 500, etc.</span>
+        <span class="n">latency_ms</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="n">elapsed_ms</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>     <span class="c1"># How long the request took</span>
+        <span class="n">response_size</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;content-length&quot;</span><span class="p">,</span> <span class="s2">&quot;unknown&quot;</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">response</span>
+
+<span class="c1"># ── Inside the endpoint: add endpoint-specific context to the logger ──</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+    <span class="c1"># logger.bind() adds fields specific to THIS endpoint</span>
+    <span class="c1"># The inherited fields (request_id, method, path, client_ip) come from the middleware</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="n">logger</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span>
+        <span class="n">request_id</span><span class="o">=</span><span class="n">request_id</span><span class="p">,</span>       <span class="c1"># Same ID as middleware — ties all logs together</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>         <span class="c1"># Which LLM model was used (gpt-4o, claude, etc.)</span>
+        <span class="n">user_id</span><span class="o">=</span><span class="n">current_user</span><span class="p">[</span><span class="s2">&quot;sub&quot;</span><span class="p">]</span>  <span class="c1"># Who made the request (for audit/debugging)</span>
+    <span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;chat_request&quot;</span><span class="p">,</span> <span class="n">message_length</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">))</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+
+        <span class="c1"># Log key details about the successful response</span>
+        <span class="c1"># prompt_tokens + completion_tokens = total tokens consumed (for cost tracking)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">&quot;chat_completed&quot;</span><span class="p">,</span>
+            <span class="n">prompt_tokens</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="p">,</span>     <span class="c1"># Tokens sent to the model</span>
+            <span class="n">completion_tokens</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="p">,</span>  <span class="c1"># Tokens generated by the model</span>
+            <span class="n">latency_ms</span><span class="o">=</span><span class="n">elapsed_ms</span><span class="p">,</span>
+            <span class="n">sources_count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">sources</span><span class="p">)</span>     <span class="c1"># How many RAG sources were used</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+            <span class="s2">&quot;chat_failed&quot;</span><span class="p">,</span>
+            <span class="n">error</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>               <span class="c1"># Human-readable error message</span>
+            <span class="n">error_type</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="c1"># e.g., &quot;TimeoutError&quot;, &quot;ConnectionError&quot; — filterable!</span>
+        <span class="p">)</span>
+        <span class="k">raise</span>
+</code></pre></div>
+
+<h3>Logstash Pipeline (ELK)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># logstash.conf</span>
+<span class="n">input</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">beats</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">5044</span><span class="w"> </span><span class="p">}</span><span class="w">              </span><span class="c1"># From Filebeat (reading log files)</span>
+<span class="w">  </span><span class="n">tcp</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">5000</span><span class="p">,</span><span class="w"> </span><span class="n">codec</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">json_lines</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1"># Direct structured JSON logs</span>
+<span class="p">}</span>
+
+<span class="n">filter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1"># Parse the JSON log line</span>
+<span class="w">  </span><span class="n">json</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">&quot;message&quot;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1"># Add processing for GenAI-specific events</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="n">event</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">&quot;chat_completed&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">mutate</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">convert</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;prompt_tokens&quot;</span><span class="w">     </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">&quot;integer&quot;</span>
+<span class="w">        </span><span class="s2">&quot;completion_tokens&quot;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">&quot;integer&quot;</span>
+<span class="w">        </span><span class="s2">&quot;latency_ms&quot;</span><span class="w">        </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">&quot;float&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1"># Calculate cost per request</span>
+<span class="w">    </span><span class="n">ruby</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">code</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">&quot;</span>
+<span class="s2">        prompt = event.get(&#39;prompt_tokens&#39;).to_f</span>
+<span class="s2">        completion = event.get(&#39;completion_tokens&#39;).to_f</span>
+<span class="s2">        cost = (prompt * 0.000005) + (completion * 0.000015)</span>
+<span class="s2">        event.set(&#39;estimated_cost_usd&#39;, cost.round(6))</span>
+<span class="s2">      &quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1"># Tag slow requests</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="n">latency_ms</span><span class="o">]</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="o">[</span><span class="n">latency_ms</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5000</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">mutate</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">add_tag</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">[</span><span class="s2">&quot;slow_request&quot;</span><span class="o">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">output</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">elasticsearch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">hosts</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">[</span><span class="s2">&quot;elasticsearch:9200&quot;</span><span class="o">]</span>
+<span class="w">    </span><span class="n">index</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">&quot;genai-logs-%{+YYYY.MM.dd}&quot;</span><span class="w">  </span><span class="c1"># Daily index rotation</span>
+<span class="w">    </span><span class="n">template_name</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">&quot;genai-logs&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1"># Also write to stdout for debugging</span>
+<span class="w">  </span><span class="n">stdout</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">codec</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">rubydebug</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3>Kibana Queries (KQL)</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Find all slow requests (&gt; 5 seconds)</span>
+<span class="n">event:</span><span class="w"> </span><span class="s">&quot;chat_completed&quot;</span><span class="w"> </span><span class="n">AND</span><span class="w"> </span><span class="n">latency_ms</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5000</span>
+
+<span class="c1"># Find errors for a specific model</span>
+<span class="n">event:</span><span class="w"> </span><span class="s">&quot;chat_failed&quot;</span><span class="w"> </span><span class="n">AND</span><span class="w"> </span><span class="n">model:</span><span class="w"> </span><span class="s">&quot;gpt-4o&quot;</span>
+
+<span class="c1"># High token usage requests</span>
+<span class="n">prompt_tokens</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10000</span>
+
+<span class="c1"># Find requests from a specific user</span>
+<span class="n">user_id:</span><span class="w"> </span><span class="s">&quot;user-alice-123&quot;</span>
+
+<span class="c1"># Errors in the last hour (use Kibana time picker)</span>
+<span class="n">event:</span><span class="w"> </span><span class="s">&quot;chat_failed&quot;</span>
+
+<span class="c1"># Expensive requests (cost &gt; $0.01)</span>
+<span class="n">estimated_cost_usd</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.01</span>
+
+<span class="c1"># Kibana Dashboard ideas:</span>
+<span class="c1"># - Requests per minute over time (line chart)</span>
+<span class="c1"># - Error rate % (gauge)</span>
+<span class="c1"># - Average latency by model (bar chart)</span>
+<span class="c1"># - Token usage by user (pie chart)</span>
+<span class="c1"># - Cost per day (area chart)</span>
+</code></pre></div>
+
+<hr />
+<h2>17.5 Datadog (SaaS Observability — All-in-One)</h2>
+<p><strong>Tutor's framing:</strong> Datadog SaaS observability — unified metrics, logs, and APM for teams that want managed tooling.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># StatsD: protocol for sending metrics from apps to monitoring systems</span>
+<span class="c1"># initialize() connects to the local StatsD agent (e.g., Datadog Agent running on port 8125)</span>
+<span class="n">initialize</span><span class="p">(</span>
+    <span class="n">statsd_host</span><span class="o">=</span><span class="s2">&quot;localhost&quot;</span><span class="p">,</span>        <span class="c1"># StatsD agent address</span>
+    <span class="n">statsd_port</span><span class="o">=</span><span class="mi">8125</span><span class="p">,</span>               <span class="c1"># Default StatsD port</span>
+    <span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;DATADOG_API_KEY&quot;</span><span class="p">)</span>  <span class="c1"># API key for authentication</span>
+<span class="p">)</span>
+
+<span class="c1"># ── APM (Application Performance Monitoring) ────────────────────────────────</span>
+<span class="c1"># TraceMiddleware auto-instruments FastAPI: creates spans for every request</span>
+<span class="c1"># This gives you distributed traces without manual code changes</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">add_middleware</span><span class="p">(</span><span class="n">TraceMiddleware</span><span class="p">)</span>
+
+<span class="c1"># ── Custom metrics via StatsD ────────────────────────────────────────────────</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/api/v1/chat&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+    <span class="c1"># statsd.increment(): increment a counter metric</span>
+    <span class="c1"># tags are key:value pairs — Datadog indexes them for filtering</span>
+    <span class="c1"># In Datadog: you can view &quot;genai.requests&quot; and filter by tag model:gpt-4o</span>
+    <span class="n">statsd</span><span class="o">.</span><span class="n">increment</span><span class="p">(</span><span class="s2">&quot;genai.requests&quot;</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span>
+        <span class="sa">f</span><span class="s2">&quot;model:</span><span class="si">{</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">&quot;endpoint:chat&quot;</span>
+    <span class="p">])</span>
+
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+
+        <span class="c1"># statsd.histogram(): tracks a distribution of values (like Prometheus Histogram)</span>
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
+        <span class="n">statsd</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="s2">&quot;genai.latency_ms&quot;</span><span class="p">,</span> <span class="n">elapsed</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;model:</span><span class="si">{</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">])</span>
+
+        <span class="c1"># statsd.count(): increment a counter by a specific amount</span>
+        <span class="c1"># Track token usage: prompt vs. completion separately</span>
+        <span class="n">statsd</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">&quot;genai.tokens&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;type:prompt&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;model:</span><span class="si">{</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">])</span>
+        <span class="n">statsd</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">&quot;genai.tokens&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;type:completion&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;model:</span><span class="si">{</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="c1"># Increment error counter with model and error type tags</span>
+        <span class="n">statsd</span><span class="o">.</span><span class="n">increment</span><span class="p">(</span><span class="s2">&quot;genai.errors&quot;</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;model:</span><span class="si">{</span><span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;error:</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">])</span>
+        <span class="k">raise</span>
+
+<span class="c1"># ── Distributed tracing with ddtrace ─────────────────────────────────────────</span>
+<span class="c1"># @tracer.wrap: automatically creates a span for this function call</span>
+<span class="c1"># service=&quot;genai-api&quot;: the service name in Datadog (how this service appears)</span>
+<span class="c1"># resource=&quot;chat&quot;: the operation/endpoint name</span>
+<span class="nd">@tracer</span><span class="o">.</span><span class="n">wrap</span><span class="p">(</span><span class="n">service</span><span class="o">=</span><span class="s2">&quot;genai-api&quot;</span><span class="p">,</span> <span class="n">resource</span><span class="o">=</span><span class="s2">&quot;chat&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_with_trace</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">ChatRequest</span><span class="p">):</span>
+    <span class="n">span</span> <span class="o">=</span> <span class="n">tracer</span><span class="o">.</span><span class="n">current_span</span><span class="p">()</span>   <span class="c1"># Get the span created by @tracer.wrap</span>
+
+    <span class="c1"># span.set_tag(): add custom metadata to the trace (visible in Datadog UI)</span>
+    <span class="n">span</span><span class="o">.</span><span class="n">set_tag</span><span class="p">(</span><span class="s2">&quot;model&quot;</span><span class="p">,</span> <span class="n">request</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">span</span><span class="o">.</span><span class="n">set_tag</span><span class="p">(</span><span class="s2">&quot;user_id&quot;</span><span class="p">,</span> <span class="n">current_user</span><span class="p">[</span><span class="s2">&quot;sub&quot;</span><span class="p">])</span>
+    <span class="n">span</span><span class="o">.</span><span class="n">set_tag</span><span class="p">(</span><span class="s2">&quot;message_length&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">))</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+
+    <span class="n">span</span><span class="o">.</span><span class="n">set_tag</span><span class="p">(</span><span class="s2">&quot;tokens.prompt&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="p">)</span>
+    <span class="n">span</span><span class="o">.</span><span class="n">set_tag</span><span class="p">(</span><span class="s2">&quot;tokens.completion&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="p">)</span>
+    <span class="n">span</span><span class="o">.</span><span class="n">set_tag</span><span class="p">(</span><span class="s2">&quot;sources_count&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">sources</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+
+<hr />
+<h2>17.6 ServiceNow Integration (Incident Management)</h2>
+<p><strong>Tutor's framing:</strong> ServiceNow integration routes AI incidents through enterprise ITSM workflows.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># AlertManager webhook → auto-create ServiceNow incident</span>
+<span class="c1"># This endpoint is called by Prometheus AlertManager when an alert fires or resolves</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/webhook/alertmanager&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">handle_alert</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Receives alert payload from Prometheus AlertManager → creates ServiceNow ticket.&quot;&quot;&quot;</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="k">await</span> <span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+
+    <span class="c1"># payload[&quot;alerts&quot;] is a list of individual alert objects</span>
+    <span class="k">for</span> <span class="n">alert</span> <span class="ow">in</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;alerts&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+        <span class="c1"># &quot;firing&quot; = alert is active (condition is true); &quot;resolved&quot; = condition is now false</span>
+        <span class="k">if</span> <span class="n">alert</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;firing&quot;</span><span class="p">:</span>
+            <span class="k">await</span> <span class="n">create_servicenow_incident</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_servicenow_incident</span><span class="p">(</span><span class="n">alert</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a ServiceNow incident ticket when a critical alert fires.&quot;&quot;&quot;</span>
+    <span class="n">severity</span> <span class="o">=</span> <span class="n">alert</span><span class="p">[</span><span class="s2">&quot;labels&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;severity&quot;</span><span class="p">,</span> <span class="s2">&quot;warning&quot;</span><span class="p">)</span>  <span class="c1"># Extract severity from Prometheus labels</span>
+
+    <span class="c1"># Map Prometheus severity labels to ServiceNow urgency codes (1-4 scale)</span>
+    <span class="c1"># 1=critical, 2=high, 3=medium, 4=low — lower number = higher priority</span>
+    <span class="n">urgency_map</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;critical&quot;</span><span class="p">:</span> <span class="s2">&quot;1&quot;</span><span class="p">,</span> <span class="s2">&quot;warning&quot;</span><span class="p">:</span> <span class="s2">&quot;2&quot;</span><span class="p">,</span> <span class="s2">&quot;info&quot;</span><span class="p">:</span> <span class="s2">&quot;3&quot;</span><span class="p">}</span>
+    <span class="n">urgency</span> <span class="o">=</span> <span class="n">urgency_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">severity</span><span class="p">,</span> <span class="s2">&quot;2&quot;</span><span class="p">)</span>  <span class="c1"># Default to &quot;2&quot; (high) if unknown severity</span>
+
+    <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">()</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+            <span class="c1"># ServiceNow Table API endpoint for creating incident records</span>
+            <span class="s2">&quot;https://company.service-now.com/api/now/table/incident&quot;</span><span class="p">,</span>
+            <span class="c1"># Basic auth (username + password) for ServiceNow API access</span>
+            <span class="n">auth</span><span class="o">=</span><span class="p">(</span><span class="n">SN_USER</span><span class="p">,</span> <span class="n">SN_PASSWORD</span><span class="p">),</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Content-Type&quot;</span><span class="p">:</span> <span class="s2">&quot;application/json&quot;</span><span class="p">,</span> <span class="s2">&quot;Accept&quot;</span><span class="p">:</span> <span class="s2">&quot;application/json&quot;</span><span class="p">},</span>
+            <span class="n">json</span><span class="o">=</span><span class="p">{</span>
+                <span class="c1"># Short description shown in ticket lists and notifications</span>
+                <span class="s2">&quot;short_description&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;GenAI Alert: </span><span class="si">{</span><span class="n">alert</span><span class="p">[</span><span class="s1">&#39;annotations&#39;</span><span class="p">][</span><span class="s1">&#39;summary&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="c1"># Full details: include alert name, severity, source, timestamps</span>
+                <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Alert: </span><span class="si">{</span><span class="n">alert</span><span class="p">[</span><span class="s1">&#39;labels&#39;</span><span class="p">][</span><span class="s1">&#39;alertname&#39;</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Severity: </span><span class="si">{</span><span class="n">severity</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Source: </span><span class="si">{</span><span class="n">alert</span><span class="p">[</span><span class="s1">&#39;labels&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;endpoint&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;unknown&#39;</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Start time: </span><span class="si">{</span><span class="n">alert</span><span class="p">[</span><span class="s1">&#39;startsAt&#39;</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Runbook: </span><span class="si">{</span><span class="n">alert</span><span class="p">[</span><span class="s1">&#39;annotations&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;runbook&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;N/A&#39;</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Prometheus URL: </span><span class="si">{</span><span class="n">alert</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;generatorURL&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">),</span>
+                <span class="s2">&quot;category&quot;</span><span class="p">:</span> <span class="s2">&quot;AI/ML Platform&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;subcategory&quot;</span><span class="p">:</span> <span class="s2">&quot;GenAI Service&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;urgency&quot;</span><span class="p">:</span> <span class="n">urgency</span><span class="p">,</span>
+                <span class="s2">&quot;impact&quot;</span><span class="p">:</span> <span class="n">urgency</span><span class="p">,</span>  <span class="c1"># Impact = same as urgency for automated alerts</span>
+                <span class="s2">&quot;assignment_group&quot;</span><span class="p">:</span> <span class="s2">&quot;GenAI Platform Team&quot;</span><span class="p">,</span>  <span class="c1"># Auto-assign to the right team</span>
+                <span class="c1"># Set the &quot;caller&quot; to a bot account — distinguishes automated tickets from human reports</span>
+                <span class="s2">&quot;caller_id&quot;</span><span class="p">:</span> <span class="s2">&quot;genai-monitoring-bot&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;u_environment&quot;</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;ENVIRONMENT&quot;</span><span class="p">,</span> <span class="s2">&quot;production&quot;</span><span class="p">)</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+        <span class="c1"># ServiceNow returns the incident number (e.g., &quot;INC0012345&quot;)</span>
+        <span class="n">incident_number</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;result&quot;</span><span class="p">][</span><span class="s2">&quot;number&quot;</span><span class="p">]</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Created ServiceNow incident: </span><span class="si">{</span><span class="n">incident_number</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">incident_number</span>
+
+<span class="c1"># Resolve incident when alert clears</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/webhook/alertmanager&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">handle_alert</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="k">await</span> <span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">alert</span> <span class="ow">in</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;alerts&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+        <span class="k">if</span> <span class="n">alert</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;resolved&quot;</span><span class="p">:</span>
+            <span class="c1"># Alert condition is no longer true → close the ServiceNow ticket</span>
+            <span class="c1"># Find and resolve the corresponding ServiceNow incident</span>
+            <span class="k">await</span> <span class="n">resolve_servicenow_incident</span><span class="p">(</span>
+                <span class="n">alert_name</span><span class="o">=</span><span class="n">alert</span><span class="p">[</span><span class="s2">&quot;labels&quot;</span><span class="p">][</span><span class="s2">&quot;alertname&quot;</span><span class="p">]</span>
+            <span class="p">)</span>
+</code></pre></div>
+
+<h3>Complete Alert → Incident Flow</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">Prometheus</span><span class="w"> </span><span class="n">Alert</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">AlertManager</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Webhook</span><span class="w"> </span><span class="p">(</span><span class="n">your</span><span class="w"> </span><span class="n">service</span><span class="p">)</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">ServiceNow</span><span class="w"> </span><span class="n">API</span>
+<span class="w">        </span><span class="err">↓</span><span class="w">                                                         </span><span class="err">↓</span>
+<span class="w">    </span><span class="n">Grafana</span><span class="w"> </span><span class="n">Dashboard</span><span class="w">                                    </span><span class="n">INC</span><span class="w"> </span><span class="n">ticket</span><span class="w"> </span><span class="n">created</span>
+<span class="w">        </span><span class="err">↓</span><span class="w">                                                         </span><span class="err">↓</span>
+<span class="w">    </span><span class="n">PagerDuty</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Slack</span><span class="w"> </span><span class="n">notification</span><span class="w">                   </span><span class="n">Auto</span><span class="o">-</span><span class="n">assigned</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">team</span>
+</code></pre></div>
+
+<hr />
+<h2>17.7 OpenTelemetry — Unified Tracing</h2>
+<p><strong>Tutor's framing:</strong> OpenTelemetry provides vendor-neutral tracing across retrieval, LLM, and tool calls.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># OpenTelemetry: vendor-agnostic observability standard</span>
+<span class="c1"># Unlike Datadog/Prometheus SDKs, OpenTelemetry lets you swap backends (Jaeger, Grafana Tempo, etc.)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">trace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.sdk.trace</span><span class="w"> </span><span class="kn">import</span> <span class="n">TracerProvider</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.sdk.trace.export</span><span class="w"> </span><span class="kn">import</span> <span class="n">BatchSpanProcessor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.exporter.otlp.proto.grpc.trace_exporter</span><span class="w"> </span><span class="kn">import</span> <span class="n">OTLPSpanExporter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.instrumentation.fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPIInstrumentor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.instrumentation.httpx</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPXClientInstrumentor</span>
+
+<span class="c1"># TracerProvider: the central registry for all traces in this application</span>
+<span class="n">provider</span> <span class="o">=</span> <span class="n">TracerProvider</span><span class="p">()</span>
+
+<span class="c1"># BatchSpanProcessor: buffers spans locally and exports them in batches (more efficient)</span>
+<span class="c1"># OTLPSpanExporter: sends spans over gRPC to an OpenTelemetry Collector</span>
+<span class="c1"># The Collector then routes spans to your chosen backend (Jaeger, Datadog, Grafana Tempo, etc.)</span>
+<span class="n">provider</span><span class="o">.</span><span class="n">add_span_processor</span><span class="p">(</span>
+    <span class="n">BatchSpanProcessor</span><span class="p">(</span>
+        <span class="n">OTLPSpanExporter</span><span class="p">(</span><span class="n">endpoint</span><span class="o">=</span><span class="s2">&quot;http://otel-collector:4317&quot;</span><span class="p">)</span>  <span class="c1"># gRPC port of OTel Collector</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="c1"># Set the global tracer provider — makes trace.get_tracer() use this provider</span>
+<span class="n">trace</span><span class="o">.</span><span class="n">set_tracer_provider</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span>
+
+<span class="c1"># ── Auto-instrumentation ─────────────────────────────────────────────────────</span>
+<span class="c1"># FastAPIInstrumentor: automatically creates a span for every HTTP request/response</span>
+<span class="c1"># No code changes needed — adds trace context headers (traceparent) to responses</span>
+<span class="n">FastAPIInstrumentor</span><span class="o">.</span><span class="n">instrument_app</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
+<span class="c1"># HTTPXClientInstrumentor: automatically traces ALL outbound HTTP calls made by httpx</span>
+<span class="c1"># This connects spans: your FastAPI endpoint → downstream service call → response</span>
+<span class="n">HTTPXClientInstrumentor</span><span class="p">()</span><span class="o">.</span><span class="n">instrument</span><span class="p">()</span>
+
+<span class="c1"># Get a tracer — __name__ = &quot;observability&quot; (your module name becomes the service name)</span>
+<span class="n">tracer</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">get_tracer</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">rag_pipeline</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Traced RAG pipeline — every step is visible in Jaeger/Grafana Tempo.&quot;&quot;&quot;</span>
+
+    <span class="c1"># start_as_current_span: creates a span AND makes it the &quot;current&quot; span</span>
+    <span class="c1"># Any child spans created inside the with block are automatically nested under this parent</span>
+    <span class="k">with</span> <span class="n">tracer</span><span class="o">.</span><span class="n">start_as_current_span</span><span class="p">(</span><span class="s2">&quot;rag_pipeline&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">span</span><span class="p">:</span>
+        <span class="c1"># set_attribute: attach metadata to the span (visible in tracing UI)</span>
+        <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;question.length&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">question</span><span class="p">))</span>
+
+        <span class="c1"># Nested span: &quot;retrieval&quot; is a child of &quot;rag_pipeline&quot;</span>
+        <span class="k">with</span> <span class="n">tracer</span><span class="o">.</span><span class="n">start_as_current_span</span><span class="p">(</span><span class="s2">&quot;retrieval&quot;</span><span class="p">):</span>
+            <span class="n">docs</span> <span class="o">=</span> <span class="k">await</span> <span class="n">retrieve_documents</span><span class="p">(</span><span class="n">question</span><span class="p">)</span>
+            <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;docs.count&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">))</span>
+
+        <span class="c1"># Another child span: &quot;llm_generation&quot; runs after &quot;retrieval&quot;</span>
+        <span class="k">with</span> <span class="n">tracer</span><span class="o">.</span><span class="n">start_as_current_span</span><span class="p">(</span><span class="s2">&quot;llm_generation&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">gen_span</span><span class="p">:</span>
+            <span class="n">answer</span> <span class="o">=</span> <span class="k">await</span> <span class="n">generate_answer</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">docs</span><span class="p">)</span>
+            <span class="n">gen_span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;tokens.used&quot;</span><span class="p">,</span> <span class="n">answer</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">total_tokens</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">answer</span><span class="o">.</span><span class="n">text</span>
+
+<span class="c1"># Visual trace in Jaeger/Grafana Tempo:</span>
+<span class="c1"># rag_pipeline (450ms)</span>
+<span class="c1">#   ├── retrieval (120ms)     ← easy to see where time is spent</span>
+<span class="c1">#   └── llm_generation (330ms) ← the bottleneck</span>
+</code></pre></div>
+
+<hr />
+<h2>17.8 Observability Stack Comparison</h2>
+<p><strong>Tutor's framing:</strong> Stack comparison: when to use Prometheus+Grafana vs Datadog vs LangSmith for AI-specific observability.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Type</th>
+<th>Strength</th>
+<th>Best For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prometheus</strong></td>
+<td>Metrics</td>
+<td>Time-series, alerting, self-hosted</td>
+<td>Custom infra &amp; app metrics</td>
+</tr>
+<tr>
+<td><strong>Grafana</strong></td>
+<td>Dashboards</td>
+<td>Visualize any data source</td>
+<td>Unified dashboards across all tools</td>
+</tr>
+<tr>
+<td><strong>ELK</strong></td>
+<td>Logs</td>
+<td>Full-text search, analytics</td>
+<td>Log aggregation and analysis</td>
+</tr>
+<tr>
+<td><strong>Datadog</strong></td>
+<td>All-in-one SaaS</td>
+<td>APM + logs + metrics + traces</td>
+<td>Teams wanting managed, zero-ops solution</td>
+</tr>
+<tr>
+<td><strong>OpenTelemetry</strong></td>
+<td>Standard</td>
+<td>Vendor-agnostic tracing</td>
+<td>Multi-service distributed tracing</td>
+</tr>
+<tr>
+<td><strong>ServiceNow</strong></td>
+<td>ITSM</td>
+<td>Incident workflow</td>
+<td>Enterprise ticket management</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Interview Questions &amp; Answers</h2>
+<p><strong>Tutor's framing:</strong> Connect these answers to 2026 production reality — compound AI systems, eval gates, and observability — not just textbook definitions.</p>
+<p><strong>Q: What's the difference between metrics, logs, and traces?</strong></p>
+<blockquote>
+<p><strong>Metrics</strong> are aggregated numbers over time — request rate, error %, P99 latency. They tell you <em>that</em> something is wrong ("error rate is 15%"). <strong>Logs</strong> are timestamped records of individual events — they tell you <em>what happened</em> ("request from user X failed with ConnectionError at 14:32:01"). <strong>Traces</strong> follow a request across multiple services — they tell you <em>where the bottleneck is</em> ("the request spent 120ms in retrieval, 330ms waiting for the LLM, 50ms in post-processing"). You need all three: metrics for alerting, logs for diagnosis, traces for root-cause analysis.</p>
+</blockquote>
+<p><strong>Q: How would you set up monitoring for a RAG system specifically?</strong></p>
+<blockquote>
+<p>Beyond standard API monitoring, add GenAI-specific metrics: (1) <strong>Token usage by model/endpoint</strong> — tracks cost. (2) <strong>RAG quality scores</strong> (faithfulness, relevancy) — run async evaluation on sampled requests. (3) <strong>Retrieval metrics</strong>: number of docs retrieved, average similarity score of retrieved docs. (4) <strong>User feedback</strong>: thumbs up/down rate. (5) <strong>Context window usage</strong>: what % of context window is typically used. Track these in Prometheus, visualize in Grafana, alert when quality drops below threshold.</p>
+</blockquote>
+<p><strong>Q: What is cardinality and why does it matter for Prometheus labels?</strong></p>
+<blockquote>
+<p>Cardinality is the number of unique label value combinations. A label like <code>model</code> might have 5 values (low cardinality, fine). A label like <code>user_id</code> could have 1 million values — that would create 1M separate time series, consuming enormous memory in Prometheus. <strong>Rule of thumb</strong>: never use unbounded values (user IDs, request IDs, full URLs) as Prometheus labels. Keep cardinality under ~10,000 per metric. If you need per-user analysis, use logs (which are event-based, not aggregated by label).</p>
+</blockquote>
+<p><strong>Q: How do you trace a request across multiple microservices?</strong></p>
+<blockquote>
+<p>Use distributed tracing with a correlation ID. (1) The API gateway generates a <code>trace-id</code> (UUID) for each request and adds it to headers. (2) Each service passes this header to downstream calls. (3) Each service creates a "span" — a timed segment of work — and reports it with the trace ID to a collector (Jaeger, Zipkin, Datadog). (4) The collector assembles the full trace: you see the entire call tree with timing for each service/operation. OpenTelemetry is the standard SDK for this — use it so you can swap between Jaeger, Datadog, etc. without changing your code.</p>
+</blockquote>
+<hr />
+<!-- interview-addendum-2026 -->
+<h3>2026 interview addendum</h3>
+<p><strong>Interview must-say:</strong> "I'd split the trace into embed → retrieve → rerank → generate spans and fix the slowest segment first — most RAG regressions are retrieval, not the LLM."</p>
+<p><strong>Q: RAG latency is high — how do you decompose it in a system design answer?</strong></p>
+<blockquote>
+<p>Report p50/p95 per stage: query embedding, vector search, rerank, LLM time-to-first-token, total generation. Optimize the dominant segment (often too many chunks sent to the model or missing query embedding cache).</p>
+</blockquote>
+<p><strong>Q: What GenAI metrics belong on a production dashboard?</strong></p>
+<blockquote>
+<p>Faithfulness/relevancy (sampled), retrieval hit rate, avg similarity score, tokens in/out, cost per tenant, p95 end-to-end latency, and thumbs-up/down rate — alert on eval regression, not only HTTP 5xx.</p>
+</blockquote>
+<hr />
+<!-- gap-section-2026 -->
+
+<h2>17.9 LLM-native observability (2026 supplement)</h2>
+<p><strong>Tutor's framing:</strong> Generic APM misses retrieval faithfulness — use LLM-aware tracing.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Langfuse — trace RAG pipeline (conceptual)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langfuse.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">observe</span>
+
+<span class="nd">@observe</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">rag_query</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">question</span><span class="p">)</span>  <span class="c1"># Logged as span</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">format_prompt</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="n">question</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">answer</span>
+</code></pre></div>
+
+<p><strong>LLM-specific metrics to dashboard:</strong> retrieval hit rate, avg similarity score, faithfulness score (sampled), tokens in/out per request, cost USD per tenant, p95 latency by model tier.</p>
+<p><strong>Cost attribution:</strong> Tag every trace with <code>tenant_id</code>, <code>feature</code>, <code>model</code> — finance teams require per-product AI cost reports.</p>
+<p><strong>Next:</strong> <a href="18_cloud_platforms.html">Chapter 18 — Cloud AI Platforms →</a></p>
+<nav class="chapter-nav chapter-nav-bottom" aria-label="Chapter navigation">
+    <div class="chapter-nav-inner">
+      <a class="nav-btn nav-back" href="../index.html">← All chapters</a>
+      <a class="nav-btn nav-muted" href="../index.html#study-path">Study path</a>
+      <a class="nav-btn nav-prev" href="16_cicd_pipelines.html">← Ch 16</a>
+      <a class="nav-btn nav-next" href="18_cloud_platforms.html">Ch 18 →</a>
+      <span class="nav-current">Chapter 17</span>
+    </div>
+  </nav>
+  </main>
+</body>
+</html>
