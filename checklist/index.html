@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SDE-2 Interview Prep — 12-Week Checklist</title>
+  <meta name="description" content="Interactive 12-week SDE-2 interview preparation checklist with progress tracking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f14;
+      --bg-card: #1a1a24;
+      --bg-card-hover: #22222e;
+      --text: #f0f0f5;
+      --text-muted: #8888a0;
+      --border: #2a2a3a;
+      --accent: #6366f1;
+      --dsa: #3b82f6;
+      --lld: #8b5cf6;
+      --hld: #f59e0b;
+      --project: #10b981;
+      --mock: #ef4444;
+      --behavioral: #ec4899;
+      --progress-bg: #1e1e2e;
+      --check-bg: #2a2a3a;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --radius: 12px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8f9fc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f3f4f8;
+      --text: #1a1a2e;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --progress-bg: #e5e7eb;
+      --check-bg: #e5e7eb;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sticky-progress {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      backdrop-filter: blur(10px);
+      transition: background var(--transition);
+    }
+
+    .sticky-progress-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      height: 8px;
+      background: var(--progress-bg);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    .progress-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      transition: all var(--transition);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header .subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .pillar-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .pillar-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pillar-badge.dsa { background: rgba(59,130,246,0.15); color: var(--dsa); }
+    .pillar-badge.lld { background: rgba(139,92,246,0.15); color: var(--lld); }
+    .pillar-badge.hld { background: rgba(245,158,11,0.15); color: var(--hld); }
+    .pillar-badge.project { background: rgba(16,185,129,0.15); color: var(--project); }
+    .pillar-badge.mock { background: rgba(239,68,68,0.15); color: var(--mock); }
+    .pillar-badge.behavioral { background: rgba(236,72,153,0.15); color: var(--behavioral); }
+
+    .allocation-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 48px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .allocation-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 12px;
+    }
+
+    .alloc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .alloc-table th, .alloc-table td {
+      padding: 10px 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .alloc-table th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .alloc-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .alloc-table tr:last-child td { border-bottom: none; }
+
+    .alloc-table .dsa-row td:first-child { color: var(--dsa); }
+    .alloc-table .lld-row td:first-child { color: var(--lld); }
+    .alloc-table .hld-row td:first-child { color: var(--hld); }
+    .alloc-table .project-row td:first-child { color: var(--project); }
+    .alloc-table .mock-row td:first-child { color: var(--mock); }
+
+    .month-section {
+      margin-bottom: 48px;
+    }
+
+    .month-header {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .month-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .month-progress .progress-bar-container {
+      max-width: 200px;
+    }
+
+    .week-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: all var(--transition);
+      overflow: hidden;
+    }
+
+    .week-card:hover {
+      border-color: var(--accent);
+    }
+
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition);
+    }
+
+    .week-header:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .week-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .week-header h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .week-progress-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: var(--progress-bg);
+      color: var(--text-muted);
+    }
+
+    .week-progress-badge.complete {
+      background: rgba(16,185,129,0.15);
+      color: var(--project);
+    }
+
+    .chevron {
+      transition: transform var(--transition);
+      color: var(--text-muted);
+      font-size: 18px;
+    }
+
+    .week-card.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .week-content {
+      padding: 0 20px 20px;
+      max-height: 2000px;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease, opacity 0.3s ease;
+      opacity: 1;
+    }
+
+    .week-card.collapsed .week-content {
+      max-height: 0;
+      padding: 0 20px;
+      opacity: 0;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      transition: opacity var(--transition);
+    }
+
+    .task-item:last-child { border-bottom: none; }
+
+    .task-item.checked {
+      opacity: 0.5;
+    }
+
+    .task-item.checked .task-text {
+      text-decoration: line-through;
+    }
+
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border: 2px solid var(--check-bg);
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+      margin-top: 2px;
+      transition: all var(--transition);
+    }
+
+    .task-checkbox:hover {
+      border-color: var(--accent);
+    }
+
+    .task-checkbox:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .task-text {
+      font-size: 14px;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      vertical-align: middle;
+    }
+
+    .tag.dsa { background: rgba(59,130,246,0.15); color: var(--dsa); }
+    .tag.lld { background: rgba(139,92,246,0.15); color: var(--lld); }
+    .tag.hld { background: rgba(245,158,11,0.15); color: var(--hld); }
+    .tag.project { background: rgba(16,185,129,0.15); color: var(--project); }
+    .tag.mock { background: rgba(239,68,68,0.15); color: var(--mock); }
+    .tag.behavioral { background: rgba(236,72,153,0.15); color: var(--behavioral); }
+
+    .milestone {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: rgba(99,102,241,0.08);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .habits-card, .resources-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .habits-card h3, .resources-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .habits-card ol {
+      padding-left: 20px;
+    }
+
+    .habits-card li {
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .resource-item {
+      padding: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .resource-item h4 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .resource-item.dsa h4 { color: var(--dsa); }
+    .resource-item.lld h4 { color: var(--lld); }
+    .resource-item.hld h4 { color: var(--hld); }
+    .resource-item.behavioral h4 { color: var(--behavioral); }
+    .resource-item.mock h4 { color: var(--mock); }
+
+    .resource-item p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-top: 24px;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--mock);
+      color: var(--mock);
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    @media print {
+      .sticky-progress, .theme-toggle, .reset-btn { display: none; }
+      .week-card.collapsed .week-content { max-height: none; opacity: 1; padding: 0 20px 20px; }
+      .chevron { display: none; }
+      body { background: white; color: black; }
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 24px 16px 60px; }
+      .sticky-progress { padding: 10px 16px; }
+      .allocation-card { padding: 16px; }
+      .alloc-table { font-size: 12px; }
+      .alloc-table th, .alloc-table td { padding: 8px 6px; }
+      .week-header { padding: 14px 16px; }
+      .week-content { padding: 0 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sticky-progress">
+  <div class="sticky-progress-inner">
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="globalProgress"></div>
+    </div>
+    <span class="progress-text" id="globalProgressText">0%</span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <h1>SDE-2 Interview Prep — 12-Week Checklist</h1>
+    <p class="subtitle">18 hrs/week • DSA • LLD • HLD • Projects</p>
+    <div class="pillar-badges">
+      <span class="pillar-badge dsa">DSA</span>
+      <span class="pillar-badge lld">LLD</span>
+      <span class="pillar-badge hld">HLD</span>
+      <span class="pillar-badge project">Projects</span>
+      <span class="pillar-badge mock">Mocks</span>
+      <span class="pillar-badge behavioral">Behavioral</span>
+    </div>
+  </header>
+
+  <div class="allocation-card">
+    <h3>Time Allocation Matrix</h3>
+    <table class="alloc-table">
+      <thead>
+        <tr><th>Pillar</th><th>Month 1</th><th>Month 2</th><th>Month 3</th></tr>
+      </thead>
+      <tbody>
+        <tr class="dsa-row"><td>DSA</td><td>10 hrs (56%)</td><td>7 hrs (39%)</td><td>5 hrs (28%)</td></tr>
+        <tr class="lld-row"><td>LLD</td><td>5 hrs (28%)</td><td>3 hrs (17%)</td><td>2 hrs (11%)</td></tr>
+        <tr class="hld-row"><td>HLD</td><td>1 hr (5%)</td><td>5 hrs (28%)</td><td>6 hrs (33%)</td></tr>
+        <tr class="project-row"><td>Projects</td><td>2 hrs (11%)</td><td>3 hrs (17%)</td><td>2 hrs (11%)</td></tr>
+        <tr class="mock-row"><td>Mocks</td><td>0</td><td>0</td><td>3 hrs (17%)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="checklistContent"></div>
+
+  <div class="habits-card">
+    <h3>Non-Negotiable Habits</h3>
+    <ol>
+      <li><strong>Maintain a Problem Log</strong> — Date, Problem, Pattern, Difficulty, Solved Independently, Key Insight, Review Date</li>
+      <li><strong>Spaced Repetition every Friday</strong> — Revisit 3-5 problems from 2+ weeks ago</li>
+      <li><strong>The 20-Minute Rule</strong> — Read approach after 20 min of no progress</li>
+      <li><strong>Explain Out Loud</strong> — Narrate solutions at least twice a week</li>
+      <li><strong>Weekly Self-Assessment every Sunday</strong> (15 min)</li>
+    </ol>
+  </div>
+
+  <div class="resources-card">
+    <h3>Resources</h3>
+    <div class="resources-grid">
+      <div class="resource-item dsa">
+        <h4>DSA</h4>
+        <p>NeetCode 150, Grokking the Coding Interview, LeetCode Premium, Algorithm Design Manual (Skiena)</p>
+      </div>
+      <div class="resource-item lld">
+        <h4>LLD</h4>
+        <p>Head First Design Patterns, Refactoring Guru, awesome-low-level-design (GitHub), Clean Code (Martin)</p>
+      </div>
+      <div class="resource-item hld">
+        <h4>HLD</h4>
+        <p>DDIA (Kleppmann), system-design-primer (GitHub), ByteByteGo, karanpratapsingh/system-design (GitHub)</p>
+      </div>
+      <div class="resource-item behavioral">
+        <h4>Behavioral</h4>
+        <p>The STAR Interview (Yurchenko), Jeff H. Sipe (YouTube)</p>
+      </div>
+      <div class="resource-item mock">
+        <h4>Mocks</h4>
+        <p>Interviewing.io, Pramp, Exponent</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="resetBtn">↺ Reset All Progress</button>
+
+  <footer>
+    <p>Built for focused preparation. Good luck!</p>
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  {
+    month: "Month 1: Foundations & Pattern Recognition",
+    weeks: [
+      {
+        title: "Week 1 — Arrays, Hashing, Two Pointers",
+        tasks: [
+          { tag: "dsa", text: "Two Sum, Contains Duplicate, Valid Anagram (HashMap basics)" },
+          { tag: "lld", text: "Read SOLID principles — focus on SRP and OCP" },
+          { tag: "dsa", text: "Two Pointers: Valid Palindrome, Two Sum II, 3Sum" },
+          { tag: "lld", text: "Write SRP violation examples and fixes" },
+          { tag: "dsa", text: "Sliding Window: Best Time Buy/Sell Stock, Max Subarray (Kadane's)" },
+          { tag: "lld", text: "LSP and ISP — identify violations" },
+          { tag: "dsa", text: "Sliding Window: Longest Substring Without Repeating, Min Window Substring" },
+          { tag: "lld", text: "DIP — Dependency Injection patterns" },
+          { tag: "dsa", text: "Review all week's problems without solutions" },
+          { tag: "lld", text: "Write SOLID 1-page cheat sheet" },
+          { tag: "dsa", text: "4 new medium problems + Prefix Sum" },
+          { tag: "project", text: "Start Project 1 skeleton: repo, README, architecture diagram" },
+          { tag: "dsa", text: "Binary Search: sorted array, rotated array, search insert position" },
+          { tag: "lld", text: "Strategy Pattern and Observer Pattern with code" }
+        ],
+        milestone: "18-20 problems solved. SOLID explained with examples. Project repo exists."
+      },
+      {
+        title: "Week 2 — Binary Search, Stacks, Queues",
+        tasks: [
+          { tag: "dsa", text: "Binary Search on answer space: Koko Eating Bananas, Capacity to Ship" },
+          { tag: "lld", text: "Factory Pattern" },
+          { tag: "dsa", text: "Stack: Valid Parentheses, Min Stack, Daily Temperatures" },
+          { tag: "lld", text: "Singleton Pattern (and why it's often anti-pattern)" },
+          { tag: "dsa", text: "Monotonic Stack: Next Greater Element, Largest Rectangle in Histogram" },
+          { tag: "lld", text: "Builder Pattern" },
+          { tag: "dsa", text: "Queue + Deque: Sliding Window Maximum, Design Circular Queue" },
+          { tag: "lld", text: "Decorator Pattern vs Inheritance" },
+          { tag: "dsa", text: "Review: re-solve 5 hardest from Wk 1-2" },
+          { tag: "lld", text: "Design NotificationService using Observer + Strategy" },
+          { tag: "dsa", text: "Linked List: Reverse, Merge Two Sorted, Detect Cycle, LRU Cache" },
+          { tag: "project", text: "Implement core data model and storage layer" },
+          { tag: "dsa", text: "More Linked Lists + Recursion fundamentals" },
+          { tag: "lld", text: "Design a Parking Lot system" }
+        ],
+        milestone: "38-40 cumulative problems. 4 design patterns from memory."
+      },
+      {
+        title: "Week 3 — Recursion, Backtracking, Sorting",
+        tasks: [
+          { tag: "dsa", text: "Recursion: Subsets, Permutations (draw recursion tree)" },
+          { tag: "lld", text: "Adapter Pattern, Facade Pattern" },
+          { tag: "dsa", text: "Backtracking: Combination Sum, Word Search" },
+          { tag: "lld", text: "Command Pattern" },
+          { tag: "dsa", text: "Backtracking: N-Queens, Sudoku Solver (pruning)" },
+          { tag: "lld", text: "Design a Rate Limiter (Token Bucket + Sliding Window)" },
+          { tag: "dsa", text: "Sorting: implement Merge Sort and Quick Sort from scratch" },
+          { tag: "lld", text: "State Pattern" },
+          { tag: "dsa", text: "Sorting apps: Merge Intervals, Insert Interval, Meeting Rooms" },
+          { tag: "lld", text: "Create pattern-vs-use-case matrix" },
+          { tag: "dsa", text: "Heap: Kth Largest, Top K Frequent, Merge K Sorted Lists" },
+          { tag: "project", text: "Implement API layer, basic request/response flow" },
+          { tag: "dsa", text: "More Heap + intro to Trees (traversals)" },
+          { tag: "lld", text: "Design a Pub-Sub Message Broker" }
+        ],
+        milestone: "55-60 cumulative problems. 8+ design patterns. Rate limiter designed."
+      },
+      {
+        title: "Week 4 — Trees, Tries, Consolidation",
+        tasks: [
+          { tag: "dsa", text: "BST: Validate BST, LCA, Kth Smallest" },
+          { tag: "hld", text: "CAP theorem — understand with examples" },
+          { tag: "dsa", text: "Tree construction: Build from Preorder/Inorder, Serialize/Deserialize" },
+          { tag: "hld", text: "Horizontal vs Vertical Scaling" },
+          { tag: "dsa", text: "Trie: Implement Trie, Word Search II" },
+          { tag: "lld", text: "Design an Elevator System" },
+          { tag: "dsa", text: "Trie apps + BFS vs DFS on trees review" },
+          { tag: "hld", text: "Load Balancers (Round Robin, Consistent Hashing)" },
+          { tag: "dsa", text: "Month 1 Assessment: 10 random problems, timed" },
+          { tag: "lld", text: "Self-assessment: weakest SOLID principles and patterns" },
+          { tag: "dsa", text: "Fill gaps from assessment" },
+          { tag: "project", text: "Add validation, error handling, logging" },
+          { tag: "dsa", text: "Mixed practice: 6 problems across all Month 1 patterns" },
+          { tag: "project", text: "Write up architecture as interview presentation" }
+        ],
+        milestone: "70-80 problems. All core patterns on sight. 10+ LLD patterns. Project 1 MVP."
+      }
+    ]
+  },
+  {
+    month: "Month 2: Advanced Topics & Integration",
+    weeks: [
+      {
+        title: "Week 5 — Graphs (BFS/DFS), Intro to HLD",
+        tasks: [
+          { tag: "dsa", text: "Graph representations, BFS: Number of Islands" },
+          { tag: "hld", text: "Database fundamentals: SQL vs NoSQL, indexing, replication" },
+          { tag: "dsa", text: "DFS: Clone Graph, Course Schedule (cycle detection)" },
+          { tag: "hld", text: "Caching strategies: Write-through, Write-back, Cache-aside" },
+          { tag: "dsa", text: "BFS apps: Rotten Oranges, Word Ladder" },
+          { tag: "hld", text: "CDN, Redis deep-dive, cache eviction policies" },
+          { tag: "dsa", text: "Connected components: Number of Provinces, Graph Valid Tree" },
+          { tag: "hld", text: "Message Queues: Kafka vs RabbitMQ" },
+          { tag: "dsa", text: "Topological Sort: Course Schedule II, Alien Dictionary" },
+          { tag: "hld", text: "Draw diagram connecting all HLD components" },
+          { tag: "dsa", text: "Dijkstra's + Bellman-Ford: Network Delay Time, Cheapest Flights" },
+          { tag: "project", text: "Project 1: polish, tests, deploy docs" },
+          { tag: "dsa", text: "Union-Find: Connected Components, Redundant Connection" },
+          { tag: "hld", text: "Practice #1: Design a URL Shortener" }
+        ],
+        milestone: "Graph patterns solid. HLD vocabulary building."
+      },
+      {
+        title: "Week 6 — Dynamic Programming Phase 1",
+        tasks: [
+          { tag: "dsa", text: "1D DP: Climbing Stairs, House Robber, Coin Change" },
+          { tag: "hld", text: "Consistent Hashing, Data Partitioning/Sharding" },
+          { tag: "dsa", text: "1D DP: LIS, Word Break" },
+          { tag: "hld", text: "Rate Limiting at scale (distributed)" },
+          { tag: "dsa", text: "2D DP: Unique Paths, Longest Common Subsequence" },
+          { tag: "hld", text: "API Gateway patterns, Auth at scale" },
+          { tag: "dsa", text: "2D DP: Edit Distance, Interleaving String" },
+          { tag: "hld", text: "Practice #2: Design a Rate Limiter (distributed)" },
+          { tag: "dsa", text: "Categorize all DP problems by subproblem structure" },
+          { tag: "hld", text: "Event-Driven Architecture, CQRS" },
+          { tag: "dsa", text: "Knapsack variants: 0/1, Partition Equal Subset Sum, Target Sum" },
+          { tag: "project", text: "Start Project 2: architecture doc and repo setup" },
+          { tag: "dsa", text: "Interval DP, DP on strings" },
+          { tag: "hld", text: "Practice #3: Design a Notification Service" }
+        ],
+        milestone: null
+      },
+      {
+        title: "Week 7 — DP Phase 2, Advanced Graphs, HLD Deep-Dives",
+        tasks: [
+          { tag: "dsa", text: "DP on trees: House Robber III, Diameter of Binary Tree" },
+          { tag: "hld", text: "Distributed Transactions: 2PC, Saga Pattern" },
+          { tag: "dsa", text: "State machine DP: Buy/Sell Stock series (II, III, IV, cooldown)" },
+          { tag: "hld", text: "Leader Election, Consensus (Raft overview)" },
+          { tag: "dsa", text: "Bitmask DP overview" },
+          { tag: "hld", text: "Observability: Logging, Metrics, Tracing" },
+          { tag: "dsa", text: "MST (Prim's, Kruskal's), negative cycle detection" },
+          { tag: "hld", text: "Practice #4: Design Twitter Feed" },
+          { tag: "dsa", text: "3 mediums + 1 hard under interview conditions" },
+          { tag: "hld", text: "Create your \"system design template\"" },
+          { tag: "dsa", text: "Greedy: Jump Game, Gas Station, Task Scheduler, Partition Labels" },
+          { tag: "project", text: "Project 2: core implementation sprint" },
+          { tag: "dsa", text: "Segment Tree/BIT (awareness) + Rabin-Karp, KMP overview" },
+          { tag: "hld", text: "Practice #5: Design WhatsApp/Chat System" }
+        ],
+        milestone: null
+      },
+      {
+        title: "Week 8 — Integration & Month 2 Consolidation",
+        tasks: [
+          { tag: "dsa", text: "Revisit weakest area: 4 targeted problems" },
+          { tag: "hld", text: "Microservices vs Monolith, Service Discovery" },
+          { tag: "dsa", text: "Company-tagged problems from LeetCode" },
+          { tag: "hld", text: "Search Systems: Elasticsearch, inverted index" },
+          { tag: "dsa", text: "2 hard problems, focus on approach breakdown" },
+          { tag: "hld", text: "Blob Storage, Object Storage (S3 design)" },
+          { tag: "dsa", text: "Contest simulation: 4 problems in 90 min" },
+          { tag: "hld", text: "Practice #6: Design Payment Processing System" },
+          { tag: "dsa", text: "Month 2 Assessment: 8 random problems, timed" },
+          { tag: "hld", text: "Self-assessment: 3 weakest HLD areas" },
+          { tag: "dsa", text: "Fill gaps from assessment" },
+          { tag: "project", text: "Project 2: feature completion, testing" },
+          { tag: "dsa", text: "Review all DP + Graph patterns" },
+          { tag: "project", text: "Write design documents for both projects" }
+        ],
+        milestone: "130-150 problems. Most mediums in 20-25 min. 6+ HLD designs. Projects near-complete."
+      }
+    ]
+  },
+  {
+    month: "Month 3: Mastery, Mocking & Scale",
+    weeks: [
+      {
+        title: "Week 9 — Hard Problems & HLD Mastery",
+        tasks: [
+          { tag: "dsa", text: "Hard: Median of Two Sorted Arrays, Trapping Rain Water" },
+          { tag: "hld", text: "Design YouTube/Netflix" },
+          { tag: "dsa", text: "Hard DP: Burst Balloons, Regex Matching" },
+          { tag: "hld", text: "Design Google Docs (OT/CRDT)" },
+          { tag: "dsa", text: "Hard Graphs: Critical Connections, Swim in Rising Water" },
+          { tag: "hld", text: "Design a Distributed Cache" },
+          { tag: "mock", text: "System design mock #1: self-timed 45 min" },
+          { tag: "mock", text: "Review mock: identify communication gaps" },
+          { tag: "mock", text: "DSA mock #1: 2 problems in 45 min, explain out loud" },
+          { tag: "behavioral", text: "Draft STAR stories for 5 situations" },
+          { tag: "dsa", text: "Hard problem marathon: 5 hards" },
+          { tag: "project", text: "Polish: README, architecture diagrams, benchmarks" },
+          { tag: "dsa", text: "HLD deep-dive on 2 weakest areas" },
+          { tag: "mock", text: "Full Mock Interview #1: DSA + HLD back-to-back" }
+        ],
+        milestone: null
+      },
+      {
+        title: "Week 10 — Weak Spot Elimination",
+        tasks: [
+          { tag: "dsa", text: "Re-solve 10 most-failed problems without reference" },
+          { tag: "hld", text: "Design Uber/Ride-Sharing" },
+          { tag: "dsa", text: "Company-specific problems (target companies)" },
+          { tag: "hld", text: "Design Stock Trading Platform" },
+          { tag: "dsa", text: "Advanced: Monotonic Queue, Segment Tree apps" },
+          { tag: "mock", text: "LLD mock: design booking system in 30 min" },
+          { tag: "mock", text: "System design mock #2 (different topic)" },
+          { tag: "behavioral", text: "Refine STAR stories, practice \"why leaving\" narrative" },
+          { tag: "mock", text: "DSA mock #2: 2 mediums + 1 hard in 60 min" },
+          { tag: "hld", text: "Can you draw 8 systems from memory with trade-offs?" },
+          { tag: "dsa", text: "Contest simulation + fill remaining gaps" },
+          { tag: "project", text: "Final touches: 10-min architecture walkthrough ready" },
+          { tag: "mock", text: "Full Mock Interview #2" },
+          { tag: "behavioral", text: "\"Tell me about a time you disagreed with a tech decision\"" }
+        ],
+        milestone: null
+      },
+      {
+        title: "Week 11 — Simulation Mode",
+        tasks: [
+          { tag: "dsa", text: "2 company-tagged mediums under 40 min" },
+          { tag: "hld", text: "Re-do weakest design from scratch" },
+          { tag: "dsa", text: "1 hard with full written explanation" },
+          { tag: "mock", text: "Full Mock Interview #3 (Pramp/Interviewing.io)" },
+          { tag: "dsa", text: "Mixed: 1 DSA + 1 LLD in 60 min" },
+          { tag: "behavioral", text: "Practice 3 STAR stories out loud, timed" },
+          { tag: "mock", text: "Full Mock Interview #4" },
+          { tag: "mock", text: "Review mock feedback, note improvements" },
+          { tag: "dsa", text: "Light review: skim problem log, pattern cheat sheets" },
+          { tag: "hld", text: "Rapid-fire: 3 random systems, outline each in 10 min" },
+          { tag: "mock", text: "Full Mock Interview #5 + debrief" },
+          { tag: "project", text: "Final presentation rehearsal" },
+          { tag: "dsa", text: "Fill any final gaps from mocks" },
+          { tag: null, text: "Compile \"interview day kit\" (cheat sheets, templates)" }
+        ],
+        milestone: null
+      },
+      {
+        title: "Week 12 — Peak & Taper",
+        tasks: [
+          { tag: "dsa", text: "3 easy-medium for confidence. Review HLD template" },
+          { tag: "behavioral", text: "Final rehearsal of all STAR stories" },
+          { tag: "mock", text: "Full mock: DSA + HLD + Behavioral (complete simulation)" },
+          { tag: null, text: "Light review day. Skim pattern sheets. Visualization" },
+          { tag: null, text: "Rest day. Light reading only. Trust your preparation" },
+          { tag: "project", text: "Light review: articulate trade-offs for every design decision" },
+          { tag: null, text: "Rest. Prepare logistics for interview week. Sleep well" }
+        ],
+        milestone: "170-200+ problems. 5+ full mocks. 10+ system designs. 2 polished projects. Behavioral stories refined."
+      }
+    ]
+  }
+];
+
+let checkedState = JSON.parse(localStorage.getItem('sde2-checklist') || '{}');
+let collapsedState = JSON.parse(localStorage.getItem('sde2-collapsed') || '{}');
+
+function getTaskId(monthIdx, weekIdx, taskIdx) {
+  return `m${monthIdx}-w${weekIdx}-t${taskIdx}`;
+}
+
+function getWeekId(monthIdx, weekIdx) {
+  return `m${monthIdx}-w${weekIdx}`;
+}
+
+function saveState() {
+  localStorage.setItem('sde2-checklist', JSON.stringify(checkedState));
+  localStorage.setItem('sde2-collapsed', JSON.stringify(collapsedState));
+}
+
+function getTagHTML(tag) {
+  if (!tag) return '';
+  const labels = { dsa: 'DSA', lld: 'LLD', hld: 'HLD', project: 'Project', mock: 'Mock', behavioral: 'Behavioral' };
+  return `<span class="tag ${tag}">${labels[tag] || tag}</span>`;
+}
+
+function calculateProgress() {
+  let total = 0, checked = 0;
+  DATA.forEach((month, mi) => {
+    month.weeks.forEach((week, wi) => {
+      week.tasks.forEach((_, ti) => {
+        total++;
+        if (checkedState[getTaskId(mi, wi, ti)]) checked++;
+      });
+    });
+  });
+  return { total, checked, pct: total > 0 ? Math.round((checked / total) * 100) : 0 };
+}
+
+function calculateWeekProgress(mi, wi) {
+  const week = DATA[mi].weeks[wi];
+  let total = week.tasks.length, checked = 0;
+  week.tasks.forEach((_, ti) => {
+    if (checkedState[getTaskId(mi, wi, ti)]) checked++;
+  });
+  return { total, checked, pct: total > 0 ? Math.round((checked / total) * 100) : 0 };
+}
+
+function calculateMonthProgress(mi) {
+  const month = DATA[mi];
+  let total = 0, checked = 0;
+  month.weeks.forEach((week, wi) => {
+    week.tasks.forEach((_, ti) => {
+      total++;
+      if (checkedState[getTaskId(mi, wi, ti)]) checked++;
+    });
+  });
+  return { total, checked, pct: total > 0 ? Math.round((checked / total) * 100) : 0 };
+}
+
+function updateProgress() {
+  const { pct } = calculateProgress();
+  document.getElementById('globalProgress').style.width = pct + '%';
+  document.getElementById('globalProgressText').textContent = pct + '%';
+
+  DATA.forEach((month, mi) => {
+    const mp = calculateMonthProgress(mi);
+    const monthEl = document.getElementById(`month-progress-${mi}`);
+    if (monthEl) {
+      monthEl.querySelector('.progress-bar-fill').style.width = mp.pct + '%';
+      monthEl.querySelector('.month-pct').textContent = `${mp.checked}/${mp.total} (${mp.pct}%)`;
+    }
+
+    month.weeks.forEach((_, wi) => {
+      const wp = calculateWeekProgress(mi, wi);
+      const badge = document.getElementById(`week-badge-${mi}-${wi}`);
+      if (badge) {
+        badge.textContent = `${wp.checked}/${wp.total}`;
+        badge.classList.toggle('complete', wp.pct === 100);
+      }
+    });
+  });
+}
+
+function render() {
+  const container = document.getElementById('checklistContent');
+  let html = '';
+
+  DATA.forEach((month, mi) => {
+    html += `<div class="month-section">`;
+    html += `<h2 class="month-header">${month.month}</h2>`;
+    html += `<div class="month-progress" id="month-progress-${mi}">
+      <div class="progress-bar-container"><div class="progress-bar-fill"></div></div>
+      <span class="month-pct">0/0 (0%)</span>
+    </div>`;
+
+    month.weeks.forEach((week, wi) => {
+      const weekId = getWeekId(mi, wi);
+      const isCollapsed = collapsedState[weekId];
+      html += `<div class="week-card${isCollapsed ? ' collapsed' : ''}" id="week-${mi}-${wi}">`;
+      html += `<div class="week-header" onclick="toggleWeek(${mi}, ${wi})">
+        <div class="week-header-left">
+          <h3>${week.title}</h3>
+          <span class="week-progress-badge" id="week-badge-${mi}-${wi}">0/${week.tasks.length}</span>
+        </div>
+        <span class="chevron">▼</span>
+      </div>`;
+      html += `<div class="week-content">`;
+
+      week.tasks.forEach((task, ti) => {
+        const taskId = getTaskId(mi, wi, ti);
+        const isChecked = checkedState[taskId];
+        html += `<div class="task-item${isChecked ? ' checked' : ''}">
+          <input type="checkbox" class="task-checkbox" id="${taskId}" ${isChecked ? 'checked' : ''} onchange="toggleTask('${taskId}', this)">
+          <label class="task-text" for="${taskId}">${getTagHTML(task.tag)}${task.text}</label>
+        </div>`;
+      });
+
+      if (week.milestone) {
+        html += `<div class="milestone">🎯 ${week.milestone}</div>`;
+      }
+
+      html += `</div></div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+}
+
+function toggleTask(taskId, el) {
+  checkedState[taskId] = el.checked;
+  const item = el.closest('.task-item');
+  item.classList.toggle('checked', el.checked);
+  saveState();
+  updateProgress();
+}
+
+function toggleWeek(mi, wi) {
+  const weekId = getWeekId(mi, wi);
+  const card = document.getElementById(`week-${mi}-${wi}`);
+  const isCollapsed = !card.classList.contains('collapsed');
+  card.classList.toggle('collapsed');
+  collapsedState[weekId] = isCollapsed;
+  saveState();
+}
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '🌙' : '☀️';
+  localStorage.setItem('sde2-theme', next);
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    checkedState = {};
+    collapsedState = {};
+    saveState();
+    render();
+  }
+});
+
+(function init() {
+  const savedTheme = localStorage.getItem('sde2-theme');
+  if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+  }
+  render();
+})();
+</script>
+
+</body>
+</html>
